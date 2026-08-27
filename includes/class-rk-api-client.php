@@ -1,0 +1,223 @@
+<?php
+/**
+ * ReceiptKit cloud API client.
+ *
+ * Thin wrapper over the three ReceiptKit Bridge API endpoints the plugin needs.
+ * All calls authenticate with the org's public API key (rk_pub_) as a Bearer
+ * token — the plugin is a public-key-only client and never handles a secret key.
+ * The heavy lifting (render → MQTT → bridge → printer) happens in the ReceiptKit
+ * cloud; this plugin only forwards mapped order data.
+ *
+ * @package ReceiptKit_WooCommerce
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class RKWC_Api_Client {
+
+	/** @var string Base URL, no trailing slash. */
+	private $base_url;
+
+	/** @var string Public API key (rk_pub_...). */
+	private $api_key;
+
+	/**
+	 * @param string $base_url ReceiptKit base URL.
+	 * @param string $api_key  Public API key (rk_pub_...).
+	 */
+	public function __construct( $base_url, $api_key ) {
+		$this->base_url = untrailingslashit( $base_url ? $base_url : RKWC_DEFAULT_API_BASE );
+		$this->api_key  = trim( (string) $api_key );
+	}
+
+	/**
+	 * Whether a key is configured. Does not validate it remotely.
+	 *
+	 * @return bool
+	 */
+	public function has_key() {
+		return '' !== $this->api_key && 0 === strpos( $this->api_key, 'rk_' );
+	}
+
+	/**
+	 * Fetch the org's config in one call: org id/name, bridges, printers
+	 * (each tagged with bridgeId), and templates. Works with a public key —
+	 * this is what lets the plugin be a public-key-only client.
+	 *
+	 * @return array|WP_Error { orgId, orgName, bridges, printers, templates } or error.
+	 */
+	public function get_config() {
+		$res = $this->request( 'GET', '/api/org/config' );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return is_array( $res ) ? $res : array();
+	}
+
+	/**
+	 * Cached wrapper around get_config(). The config (bridges/printers/templates)
+	 * is stable for a page load, so a short transient avoids re-fetching it for
+	 * both the settings render and the bridge-status enqueue. The Connect/Refresh
+	 * flow calls get_config() directly for a fresh, uncached result.
+	 *
+	 * @param string $base_url ReceiptKit base URL.
+	 * @param string $api_key  API key (public or secret).
+	 * @param int    $ttl      Cache lifetime in seconds.
+	 * @return array|WP_Error
+	 */
+	public static function get_config_cached( $base_url, $api_key, $ttl = 60 ) {
+		$base = untrailingslashit( $base_url ? $base_url : RKWC_DEFAULT_API_BASE );
+		$key  = trim( (string) $api_key );
+		if ( '' === $key ) {
+			return new WP_Error( 'rkwc_no_key', __( 'No ReceiptKit API key is configured.', 'receiptkit-for-woocommerce' ) );
+		}
+
+		$cache_key = 'rkwc_cfg_' . md5( $base . '|' . $key );
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+
+		$client = new self( $base, $key );
+		$config = $client->get_config();
+		if ( is_wp_error( $config ) ) {
+			return $config;
+		}
+		set_transient( $cache_key, $config, $ttl );
+		return $config;
+	}
+
+	/**
+	 * Send a print job.
+	 *
+	 * @param string $printer_endpoint Canonical printer endpoint (e.g. "tcp:00:11:62:...").
+	 * @param string $template_id      Template UUID.
+	 * @param array  $data             Template data (mapped order fields).
+	 * @param string $drawer           Drawer mode: START|END|BOTH|NONE.
+	 * @param string $bridge_id        Owning bridge ID. When supplied, lets the cloud skip
+	 *                                 the per-print DB lookup that resolves the printer's bridge.
+	 * @return array|WP_Error Decoded response, or WP_Error.
+	 */
+	public function print_receipt( $printer_endpoint, $template_id, array $data, $drawer = 'NONE', $bridge_id = '' ) {
+		$body = array(
+			'printerEndpoint' => $printer_endpoint,
+			'templateId'      => $template_id,
+			'data'            => $data,
+			'drawer'          => in_array( $drawer, array( 'START', 'END', 'BOTH', 'NONE' ), true ) ? $drawer : 'NONE',
+			'source'          => 'woocommerce',
+		);
+
+		// Passing bridgeId lets /api/bridge/print skip the Supabase lookup that would
+		// otherwise resolve the printer's bridge on every print. A stale value just
+		// means the job routes nowhere, so we re-resolve it whenever settings are saved.
+		$bridge_id = trim( (string) $bridge_id );
+		if ( '' !== $bridge_id ) {
+			$body['bridgeId'] = $bridge_id;
+		}
+
+		return $this->request( 'POST', '/api/bridge/print', $body );
+	}
+
+	/**
+	 * Submit a printer-support request via ReceiptKit's public contact endpoint.
+	 *
+	 * Deliberately unauthenticated: a merchant asking for an unsupported printer
+	 * typically has no API key yet. Reuses /api/contact so it emails the owner
+	 * through existing infrastructure — no new endpoint or table.
+	 *
+	 * @param string $base_url ReceiptKit base URL.
+	 * @param array  $payload  { name, email, subject, message }.
+	 * @return array|WP_Error
+	 */
+	public static function submit_contact( $base_url, array $payload ) {
+		$base = untrailingslashit( $base_url ? $base_url : RKWC_DEFAULT_API_BASE );
+
+		$response = wp_remote_post(
+			$base . '/api/contact',
+			array(
+				'timeout' => 15,
+				'headers' => array(
+					'Content-Type' => 'application/json',
+					'Accept'       => 'application/json',
+				),
+				'body'    => wp_json_encode( $payload ),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		$json = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( $code < 200 || $code >= 300 ) {
+			$message = is_array( $json ) && ! empty( $json['error'] )
+				? $json['error']
+				: sprintf(
+					/* translators: %d: HTTP status code. */
+					__( 'Request failed (HTTP %d).', 'receiptkit-for-woocommerce' ),
+					$code
+				);
+			return new WP_Error( 'rkwc_contact_http_' . $code, $message );
+		}
+
+		return is_array( $json ) ? $json : array();
+	}
+
+	/**
+	 * Perform an authenticated request against the ReceiptKit API.
+	 *
+	 * @param string     $method HTTP method.
+	 * @param string     $path   API path beginning with "/".
+	 * @param array|null $body   Optional JSON body.
+	 * @return array|WP_Error Decoded JSON on success, WP_Error on failure.
+	 */
+	private function request( $method, $path, $body = null ) {
+		if ( ! $this->has_key() ) {
+			return new WP_Error(
+				'rkwc_no_key',
+				__( 'No ReceiptKit API key is configured. Add your public key (rk_pub_…) in the settings.', 'receiptkit-for-woocommerce' )
+			);
+		}
+
+		$args = array(
+			'method'  => $method,
+			'timeout' => 15,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $this->api_key,
+				'Content-Type'  => 'application/json',
+				'Accept'        => 'application/json',
+			),
+		);
+
+		if ( null !== $body ) {
+			$args['body'] = wp_json_encode( $body );
+		}
+
+		$response = wp_remote_request( $this->base_url . $path, $args );
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		$raw  = wp_remote_retrieve_body( $response );
+		$json = json_decode( $raw, true );
+
+		if ( $code < 200 || $code >= 300 ) {
+			$message = is_array( $json ) && ! empty( $json['error'] )
+				? $json['error']
+				: sprintf(
+					/* translators: %d: HTTP status code. */
+					__( 'ReceiptKit API returned HTTP %d.', 'receiptkit-for-woocommerce' ),
+					$code
+				);
+			return new WP_Error( 'rkwc_http_' . $code, $message, array( 'status' => $code, 'body' => $json ) );
+		}
+
+		return is_array( $json ) ? $json : array();
+	}
+}

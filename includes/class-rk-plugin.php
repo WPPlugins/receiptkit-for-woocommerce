@@ -1,0 +1,92 @@
+<?php
+/**
+ * Main plugin orchestrator (singleton).
+ *
+ * @package ReceiptKit_WooCommerce
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class RKWC_Plugin {
+
+	const OPTION_KEY = 'rkwc_options';
+
+	/** @var RKWC_Plugin|null */
+	private static $instance = null;
+
+	/** @var RKWC_Settings */
+	private $settings;
+
+	/**
+	 * Singleton accessor.
+	 *
+	 * @return RKWC_Plugin
+	 */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	private function __construct() {
+		$options = self::get_options();
+
+		// Admin settings UI.
+		$this->settings = new RKWC_Settings( $options );
+		$this->settings->register();
+
+		// Rule engine: evaluates every enabled rule's When/If and prints its single
+		// destination, and registers per-rule "Order actions" for manual/reprintable
+		// rules.
+		$engine = new RKWC_Rule_Engine( $options );
+		$engine->register();
+
+		// Live device status on the settings page (browser MQTT). Powers the
+		// devices overview panel and the per-rule health in the rules table.
+		// Self-contained — remove this block, includes/class-rk-bridge-status.php,
+		// assets/js/bridge-status.js and assets/js/vendor/mqtt.min.js to fully remove.
+		$bridge_status = new RKWC_Bridge_Status( $options );
+		$bridge_status->register();
+
+		// "Settings" link on the Plugins screen.
+		add_filter( 'plugin_action_links_' . RKWC_PLUGIN_BASENAME, array( $this, 'action_links' ) );
+	}
+
+	/**
+	 * Default option values merged with stored ones.
+	 *
+	 * @return array
+	 */
+	public static function get_options() {
+		$defaults = array(
+			'api_base'  => RKWC_DEFAULT_API_BASE,
+			'api_key'   => '',
+			'meta_keys' => array(),
+		);
+		$stored  = get_option( self::OPTION_KEY, array() );
+		$stored  = is_array( $stored ) ? $stored : array();
+		$options = wp_parse_args( $stored, $defaults );
+
+		// Rules are the new home for what/where/when to print. Legacy single-route
+		// installs are migrated in-memory until the merchant saves via the new UI.
+		$options['rules'] = RKWC_Rules::from_options( $stored );
+
+		return $options;
+	}
+
+	/**
+	 * Add a Settings link to the plugin row.
+	 *
+	 * @param array $links Existing links.
+	 * @return array
+	 */
+	public function action_links( $links ) {
+		$url  = admin_url( 'admin.php?page=receiptkit-woocommerce' );
+		$link = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'receiptkit-for-woocommerce' ) . '</a>';
+		array_unshift( $links, $link );
+		return $links;
+	}
+}

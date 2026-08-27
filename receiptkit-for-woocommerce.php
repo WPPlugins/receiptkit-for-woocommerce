@@ -1,0 +1,89 @@
+<?php
+/**
+ * Plugin Name:       ReceiptKit for WooCommerce
+ * Plugin URI:        https://www.receiptkit.io/docs/woocommerce
+ * Description:        Print receipts for online orders automatically on thermal printers. No PDFs, no browser print dialogs, no manual clicks. Use pre-made, custom-designed, or AI-generated templates.
+ * Version:           1.0.5
+ * Requires at least: 6.2
+ * Requires PHP:      7.4
+ * Requires Plugins:  woocommerce
+ * Author:            ReceiptKit
+ * Author URI:        https://www.receiptkit.io
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       receiptkit-for-woocommerce
+ *
+ * WC requires at least: 8.0
+ * WC tested up to:      9.9
+ *
+ * @package ReceiptKit_WooCommerce
+ */
+
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'RKWC_VERSION', '1.0.5' );
+define( 'RKWC_PLUGIN_FILE', __FILE__ );
+define( 'RKWC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'RKWC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'RKWC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+
+// Default ReceiptKit cloud endpoint. Overridable via the settings screen so
+// staging/self-hosted deployments can point elsewhere.
+define( 'RKWC_DEFAULT_API_BASE', 'https://www.receiptkit.io' );
+
+/**
+ * Declare High-Performance Order Storage (HPOS) compatibility.
+ *
+ * This plugin only reads orders through the abstract CRUD API
+ * (wc_get_order + WC_Order getters), so it is compatible with both the
+ * legacy post storage and HPOS custom tables.
+ */
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+				'custom_order_tables',
+				RKWC_PLUGIN_FILE,
+				true
+			);
+		}
+	}
+);
+
+/**
+ * Boot the plugin once all plugins (including WooCommerce) are loaded.
+ */
+add_action(
+	'plugins_loaded',
+	static function () {
+		// Hard dependency: WooCommerce must be active.
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			add_action(
+				'admin_notices',
+				static function () {
+					echo '<div class="notice notice-error"><p>';
+					echo esc_html__( 'ReceiptKit for WooCommerce requires WooCommerce to be installed and active.', 'receiptkit-for-woocommerce' );
+					echo '</p></div>';
+				}
+			);
+			return;
+		}
+
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-api-client.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rules.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-order-mapper.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-context.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-evaluator.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-catalog.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-engine.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-bridge-status.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-settings.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-plugin.php';
+
+		RKWC_Plugin::instance();
+	}
+);

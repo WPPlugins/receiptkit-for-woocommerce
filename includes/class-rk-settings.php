@@ -1,0 +1,1063 @@
+<?php
+/**
+ * Settings screen (WooCommerce → ReceiptKit).
+ *
+ * Two writers persist the single option array:
+ *   - the classic options.php form saves the Connection + Advanced fields
+ *     (api_key, api_base) and preserves the rules untouched;
+ *   - the reactive rule builder autosaves the `rules[]` via wp_ajax_rkwc_save_rules
+ *     and preserves the connection fields untouched.
+ *
+ * @package ReceiptKit_WooCommerce
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class RKWC_Settings {
+
+	const PAGE_SLUG    = 'receiptkit-woocommerce';
+	const OPTION_GROUP = 'rkwc_settings_group';
+
+	/** @var array */
+	private $options;
+
+	/** @var array|WP_Error|null Cached org config (bridges/printers/templates) for this request. */
+	private $config_cache = null;
+
+	/** @var string Admin page hook suffix, for scoping asset enqueues. */
+	private $hook_suffix = '';
+
+	/**
+	 * @param array $options Plugin options.
+	 */
+	public function __construct( array $options ) {
+		$this->options = $options;
+	}
+
+	/**
+	 * Wire up admin hooks.
+	 */
+	public function register() {
+		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'wp_ajax_rkwc_test_print', array( $this, 'ajax_test_print' ) );
+		add_action( 'wp_ajax_rkwc_load_lists', array( $this, 'ajax_load_lists' ) );
+		add_action( 'wp_ajax_rkwc_save_rules', array( $this, 'ajax_save_rules' ) );
+		add_action( 'wp_ajax_rkwc_test_rule', array( $this, 'ajax_test_rule' ) );
+		add_action( 'admin_post_rkwc_printer_request', array( $this, 'handle_printer_request' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_notices', array( $this, 'maybe_render_test_notice' ) );
+	}
+
+	/**
+	 * Add the submenu under WooCommerce.
+	 */
+	public function add_menu() {
+		$this->hook_suffix = add_submenu_page(
+			'woocommerce',
+			__( 'ReceiptKit', 'receiptkit-for-woocommerce' ),
+			__( 'ReceiptKit', 'receiptkit-for-woocommerce' ),
+			'manage_woocommerce',
+			self::PAGE_SLUG,
+			array( $this, 'render_page' )
+		);
+	}
+
+	/**
+	 * Enqueue the settings-page assets. Scoped to our page only.
+	 *
+	 * @param string $hook Current admin page hook suffix.
+	 */
+	public function enqueue_assets( $hook ) {
+		if ( '' === $this->hook_suffix || $hook !== $this->hook_suffix ) {
+			return;
+		}
+
+		$css_path = RKWC_PLUGIN_DIR . 'assets/css/admin.css';
+		$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : RKWC_VERSION;
+		wp_enqueue_style( 'rkwc-admin', RKWC_PLUGIN_URL . 'assets/css/admin.css', array(), $css_ver );
+
+		$admin_js_path = RKWC_PLUGIN_DIR . 'assets/js/admin.js';
+		$admin_js_ver  = file_exists( $admin_js_path ) ? (string) filemtime( $admin_js_path ) : RKWC_VERSION;
+		wp_enqueue_script( 'rkwc-admin', RKWC_PLUGIN_URL . 'assets/js/admin.js', array(), $admin_js_ver, true );
+
+		$config = $this->get_config();
+
+		wp_localize_script(
+			'rkwc-admin',
+			'rkwcLists',
+			array(
+				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
+				'nonce'          => wp_create_nonce( 'rkwc_load_lists' ),
+				'connecting'     => __( 'Connecting…', 'receiptkit-for-woocommerce' ),
+				'refreshing'     => __( 'Refreshing…', 'receiptkit-for-woocommerce' ),
+				'connected'      => __( 'Connected — your bridges, printers and templates are loaded below.', 'receiptkit-for-woocommerce' ),
+				'refreshed'      => __( 'Lists refreshed.', 'receiptkit-for-woocommerce' ),
+				'failed'         => __( 'Could not connect:', 'receiptkit-for-woocommerce' ),
+				'noKey'          => __( 'Enter your public key first.', 'receiptkit-for-woocommerce' ),
+				'unknown'        => __( 'Unknown error.', 'receiptkit-for-woocommerce' ),
+			)
+		);
+
+		// Everything the rule builder needs: the current rules, the org's lists,
+		// the field/operator/recipe catalog, and its save/test endpoints.
+		wp_localize_script(
+			'rkwc-admin',
+			'rkwcRules',
+			array(
+				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
+				'saveNonce'      => wp_create_nonce( 'rkwc_save_rules' ),
+				'testNonce'      => wp_create_nonce( 'rkwc_test_rule' ),
+				'testPrintNonce' => wp_create_nonce( 'rkwc_test_print_ajax' ),
+				'rules'      => array_values( $this->options['rules'] ),
+				'bridges'    => $this->bridges_for_js( $config ),
+				'printers'   => $this->printers_for_js( $config ),
+				'templates'  => $this->templates_for_js( $config ),
+				'catalog'    => RKWC_Rule_Catalog::to_js(),
+				'i18n'       => $this->builder_i18n(),
+			)
+		);
+	}
+
+	/**
+	 * Translatable strings for the rule builder.
+	 *
+	 * @return array
+	 */
+	private function builder_i18n() {
+		return array(
+			'saving'          => __( 'Saving…', 'receiptkit-for-woocommerce' ),
+			'saved'           => __( 'Saved', 'receiptkit-for-woocommerce' ),
+			'saveFailed'      => __( 'Could not save:', 'receiptkit-for-woocommerce' ),
+			'addRule'         => __( 'Add print rule', 'receiptkit-for-woocommerce' ),
+			'addCondition'    => __( 'Add condition', 'receiptkit-for-woocommerce' ),
+			'deleteRule'      => __( 'Delete rule', 'receiptkit-for-woocommerce' ),
+			'deleteConfirm'   => __( 'Delete this print rule?', 'receiptkit-for-woocommerce' ),
+			'duplicate'       => __( 'Duplicate', 'receiptkit-for-woocommerce' ),
+			'edit'            => __( 'Edit', 'receiptkit-for-woocommerce' ),
+			'done'            => __( 'Done', 'receiptkit-for-woocommerce' ),
+			'test'            => __( 'Test', 'receiptkit-for-woocommerce' ),
+			'testing'         => __( 'Testing…', 'receiptkit-for-woocommerce' ),
+			'testPrint'       => __( 'Test print', 'receiptkit-for-woocommerce' ),
+			'testSending'     => __( 'Sending…', 'receiptkit-for-woocommerce' ),
+			'testSent'        => __( 'Sent ✓', 'receiptkit-for-woocommerce' ),
+			'testFailed'      => __( 'Failed:', 'receiptkit-for-woocommerce' ),
+			'testNotReady'    => __( 'Set a bridge, printer and template first', 'receiptkit-for-woocommerce' ),
+			'enabled'         => __( 'Enabled', 'receiptkit-for-woocommerce' ),
+			'allowManual'     => __( 'Also add to the order “Print” actions menu', 'receiptkit-for-woocommerce' ),
+			'runOnce'         => __( 'Only once per order', 'receiptkit-for-woocommerce' ),
+			'when'            => __( 'When', 'receiptkit-for-woocommerce' ),
+			'ifLead'          => __( 'If', 'receiptkit-for-woocommerce' ),
+			'thenLead'        => __( 'Then print to', 'receiptkit-for-woocommerce' ),
+			'ifAll'           => __( 'Match ALL of these', 'receiptkit-for-woocommerce' ),
+			'ifAny'           => __( 'Match ANY of these', 'receiptkit-for-woocommerce' ),
+			'matchLead'       => __( 'Print when', 'receiptkit-for-woocommerce' ),
+			'noCondTitle'     => __( 'No conditions configured', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: order status label, e.g. "Processing". */
+			'noCondStatus'    => __( 'This rule prints every time an order changes to %s.', 'receiptkit-for-woocommerce' ),
+			'noCondRefunded'  => __( 'This rule prints every time an order is refunded.', 'receiptkit-for-woocommerce' ),
+			'noCondCreated'   => __( 'This rule prints every time an order is created.', 'receiptkit-for-woocommerce' ),
+			'noCondManual'    => __( 'This rule prints only when you run it from the order’s “Actions” menu.', 'receiptkit-for-woocommerce' ),
+			'noCondAdd'       => __( 'Add a condition to limit it to only some orders.', 'receiptkit-for-woocommerce' ),
+			'colField'        => __( 'Field', 'receiptkit-for-woocommerce' ),
+			'colOperator'     => __( 'Condition', 'receiptkit-for-woocommerce' ),
+			'colValue'        => __( 'Value', 'receiptkit-for-woocommerce' ),
+			'selectField'     => __( '— Choose a field —', 'receiptkit-for-woocommerce' ),
+			'selectTemplate'  => __( '— Select a template —', 'receiptkit-for-woocommerce' ),
+			'selectPrinter'   => __( '— Select a printer —', 'receiptkit-for-woocommerce' ),
+			'selectBridge'    => __( '— Select a bridge —', 'receiptkit-for-woocommerce' ),
+			'toStatus'        => __( 'to', 'receiptkit-for-woocommerce' ),
+			'copies'          => __( 'Copies', 'receiptkit-for-woocommerce' ),
+			'drawerLabel'     => __( 'Cash drawer', 'receiptkit-for-woocommerce' ),
+			'bridge'          => __( 'Bridge', 'receiptkit-for-woocommerce' ),
+			'printer'         => __( 'Printer', 'receiptkit-for-woocommerce' ),
+			'template'        => __( 'Template', 'receiptkit-for-woocommerce' ),
+			'destination'     => __( 'Print destination', 'receiptkit-for-woocommerce' ),
+			'startFromRecipe' => __( 'Start from a recipe', 'receiptkit-for-woocommerce' ),
+			'ruleName'        => __( 'Rule name', 'receiptkit-for-woocommerce' ),
+			'newRule'         => __( 'New print rule', 'receiptkit-for-woocommerce' ),
+			'editRule'        => __( 'Edit print rule', 'receiptkit-for-woocommerce' ),
+			'emptyTitle'      => __( 'No print rules yet', 'receiptkit-for-woocommerce' ),
+			'emptyBody'       => __( 'A print rule decides what prints, where, and when. Add your first one, or start from a ready-made recipe.', 'receiptkit-for-woocommerce' ),
+			'colRule'         => __( 'Rule', 'receiptkit-for-woocommerce' ),
+			'colWhen'         => __( 'When', 'receiptkit-for-woocommerce' ),
+			'colPrints'       => __( 'Prints to', 'receiptkit-for-woocommerce' ),
+			'colStatus'       => __( 'Status', 'receiptkit-for-woocommerce' ),
+			'colActions'      => __( 'Actions', 'receiptkit-for-woocommerce' ),
+			'notSet'          => __( 'No printer set', 'receiptkit-for-woocommerce' ),
+			'checking'        => __( 'Checking…', 'receiptkit-for-woocommerce' ),
+			'off'             => __( 'Disabled', 'receiptkit-for-woocommerce' ),
+			'notReady'        => __( 'Not ready', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: a natural-language list of what's missing, e.g. "bridge, printer and template". */
+			'selectMissing'   => __( 'Select a %s', 'receiptkit-for-woocommerce' ),
+			'andWord'         => __( 'and', 'receiptkit-for-woocommerce' ),
+			'nBridge'         => __( 'bridge', 'receiptkit-for-woocommerce' ),
+			'nPrinter'        => __( 'printer', 'receiptkit-for-woocommerce' ),
+			'nTemplate'       => __( 'template', 'receiptkit-for-woocommerce' ),
+				'templateMissingOption' => __( '⚠ Unavailable template', 'receiptkit-for-woocommerce' ),
+				'templateMissingChip'   => __( 'Template unavailable', 'receiptkit-for-woocommerce' ),
+				'templateMissingNote'   => __( 'This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe.', 'receiptkit-for-woocommerce' ),
+			'noPrinterYet'    => __( 'Choose a template and printer', 'receiptkit-for-woocommerce' ),
+			'destOnline'      => __( 'Bridge online', 'receiptkit-for-woocommerce' ),
+			'destOffline'     => __( 'Bridge offline — start the Receipt Bridge app', 'receiptkit-for-woocommerce' ),
+			'oneBridge'       => __( 'One bridge on your account', 'receiptkit-for-woocommerce' ),
+			'noPrintersOnBridge' => __( 'No printers on this bridge.', 'receiptkit-for-woocommerce' ),
+			'connectFirst'    => __( 'Connect your account above to load your bridges, printers and templates.', 'receiptkit-for-woocommerce' ),
+			'testWouldPrint'  => __( 'This rule WOULD print for the tested order.', 'receiptkit-for-woocommerce' ),
+			'testWouldNot'    => __( 'This rule would NOT print for the tested order.', 'receiptkit-for-woocommerce' ),
+			'testNoOrder'     => __( 'No recent order found to test against.', 'receiptkit-for-woocommerce' ),
+			'remove'          => __( 'Remove', 'receiptkit-for-woocommerce' ),
+		);
+	}
+
+	/**
+	 * Shape the config's bridges for the browser: { value, label }.
+	 *
+	 * @param array|WP_Error|null $config Config result.
+	 * @return array
+	 */
+	private function bridges_for_js( $config ) {
+		$out = array();
+		foreach ( $this->config_list( $config, 'bridges' ) as $b ) {
+			$bid = isset( $b['bridgeId'] ) ? $b['bridgeId'] : '';
+			if ( '' === $bid ) {
+				continue;
+			}
+			$out[] = array( 'value' => $bid, 'label' => ! empty( $b['name'] ) ? $b['name'] : $bid );
+		}
+		return $out;
+	}
+
+	/**
+	 * Shape the config's printers for the browser: { value, label, bridgeId }.
+	 *
+	 * @param array|WP_Error|null $config Config result.
+	 * @return array
+	 */
+	private function printers_for_js( $config ) {
+		$out = array();
+		foreach ( $this->config_list( $config, 'printers' ) as $p ) {
+			$endpoint = isset( $p['printerEndpoint'] ) ? $p['printerEndpoint'] : '';
+			if ( '' === $endpoint ) {
+				continue;
+			}
+			$label = ! empty( $p['name'] ) ? $p['name'] : $endpoint;
+			if ( ! empty( $p['model'] ) ) {
+				$label .= ' (' . $p['model'] . ')';
+			}
+			$out[] = array(
+				'value'    => $endpoint,
+				'label'    => $label,
+				'bridgeId' => isset( $p['bridgeId'] ) ? $p['bridgeId'] : '',
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Shape the config's templates for the browser: { value, label }.
+	 *
+	 * @param array|WP_Error|null $config Config result.
+	 * @return array
+	 */
+	private function templates_for_js( $config ) {
+		$out = array();
+		foreach ( $this->config_list( $config, 'templates' ) as $t ) {
+			$id = isset( $t['id'] ) ? $t['id'] : '';
+			if ( '' === $id ) {
+				continue;
+			}
+			$out[] = array( 'value' => $id, 'label' => ! empty( $t['name'] ) ? $t['name'] : $id );
+		}
+		return $out;
+	}
+
+	/**
+	 * Register the single option array + its sanitizer.
+	 */
+	public function register_settings() {
+		register_setting(
+			self::OPTION_GROUP,
+			RKWC_Plugin::OPTION_KEY,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( $this, 'sanitize' ),
+				'default'           => array(),
+			)
+		);
+	}
+
+	/**
+	 * Sanitize the stored option. This runs on EVERY update_option() for our key,
+	 * not just the Connection/Advanced form submit — register_setting() hooks it
+	 * onto sanitize_option_{key}, and admin_init (where we register it) fires on
+	 * admin-ajax.php too. So the rule-builder's own AJAX save flows through here as
+	 * well, and we must honor the rules it sends:
+	 *
+	 *   • Full save (AJAX rule builder) — $input carries the rules; trust them.
+	 *   • Connection/Advanced form — $input has only api_base/api_key (no rules);
+	 *     preserve whatever is already stored so the form never wipes them.
+	 *
+	 * Reading rules unconditionally from the DB here was the bug: it silently
+	 * reverted every rule-builder save back to the previously stored copy.
+	 *
+	 * @param array $input Raw input.
+	 * @return array
+	 */
+	public function sanitize( $input ) {
+		$input = is_array( $input ) ? $input : array();
+
+		$api_base = isset( $input['api_base'] ) ? esc_url_raw( trim( $input['api_base'] ) ) : RKWC_DEFAULT_API_BASE;
+		if ( '' === $api_base ) {
+			$api_base = RKWC_DEFAULT_API_BASE;
+		}
+
+		if ( array_key_exists( 'rules', $input ) && is_array( $input['rules'] ) ) {
+			$rules = RKWC_Rules::sanitize_rules( $input['rules'] );
+		} else {
+			$stored = get_option( RKWC_Plugin::OPTION_KEY, array() );
+			$rules  = RKWC_Rules::from_options( is_array( $stored ) ? $stored : array() );
+		}
+
+		// Extra order fields: the settings form posts a textarea (one meta key per
+		// line, optional "| Label"); other writers (the rules AJAX save) omit the
+		// field entirely, so preserve whatever is stored.
+		if ( array_key_exists( 'meta_keys', $input ) ) {
+			$meta_keys = self::sanitize_meta_keys( $input['meta_keys'] );
+		} else {
+			$stored_mk = get_option( RKWC_Plugin::OPTION_KEY, array() );
+			$meta_keys = ( is_array( $stored_mk ) && ! empty( $stored_mk['meta_keys'] ) && is_array( $stored_mk['meta_keys'] ) ) ? $stored_mk['meta_keys'] : array();
+		}
+
+		return array(
+			'api_base'  => $api_base,
+			'api_key'   => isset( $input['api_key'] ) ? trim( sanitize_text_field( $input['api_key'] ) ) : '',
+			'rules'     => $rules,
+			'meta_keys' => $meta_keys,
+		);
+	}
+
+	/**
+	 * Normalize the "Extra order fields" textarea into an array of clean
+	 * "meta_key" / "meta_key | Label" lines.
+	 *
+	 * @param mixed $raw Textarea string (or already-parsed array).
+	 * @return array
+	 */
+	private static function sanitize_meta_keys( $raw ) {
+		$lines = is_array( $raw ) ? $raw : preg_split( '/[\r\n]+/', (string) $raw );
+		$out   = array();
+		foreach ( (array) $lines as $line ) {
+			$line = trim( sanitize_text_field( (string) $line ) );
+			if ( '' !== $line ) {
+				$out[] = $line;
+			}
+		}
+		return array_slice( array_values( array_unique( $out ) ), 0, 50 );
+	}
+
+	/**
+	 * Org config (bridges/printers/templates + orgId), fetched once per request
+	 * and briefly cached.
+	 *
+	 * @return array|WP_Error
+	 */
+	private function get_config() {
+		if ( null === $this->config_cache ) {
+			$this->config_cache = RKWC_Api_Client::get_config_cached( $this->options['api_base'], $this->options['api_key'] );
+		}
+		return $this->config_cache;
+	}
+
+	/**
+	 * Extract a list ('bridges'|'printers'|'templates') from a config result.
+	 *
+	 * @param array|WP_Error|null $config Config result.
+	 * @param string              $key    List key.
+	 * @return array
+	 */
+	private function config_list( $config, $key ) {
+		return ( is_array( $config ) && isset( $config[ $key ] ) && is_array( $config[ $key ] ) ) ? $config[ $key ] : array();
+	}
+
+	/**
+	 * Render the settings page.
+	 */
+	public function render_page() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		$o         = $this->options;
+		$has_key   = '' !== $o['api_key'] && 0 === strpos( $o['api_key'], 'rk_' );
+		$config    = $has_key ? $this->get_config() : null;
+		$connected = is_array( $config );
+		$org_name  = ( $connected && ! empty( $config['orgName'] ) ) ? $config['orgName'] : '';
+		?>
+		<div class="wrap rkwc-wrap" data-rkwc-connected="<?php echo $connected ? '1' : '0'; ?>">
+			<div class="rkwc-hero">
+				<span class="rkwc-hero__mark"><?php echo $this->receipt_icon_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG. ?></span>
+				<div class="rkwc-hero__text">
+					<h1><?php esc_html_e( 'ReceiptKit for WooCommerce', 'receiptkit-for-woocommerce' ); ?></h1>
+					<p><?php esc_html_e( 'Automatically print WooCommerce orders and refunds to a Star Micronics, Epson, Rongta, Munbyn, or ESC/POS-compatible thermal printer — designed templates, sub-second printing, driven by rules you control.', 'receiptkit-for-woocommerce' ); ?></p>
+				</div>
+				<div class="rkwc-hero__actions">
+					<?php if ( $connected ) : ?>
+						<span class="rkwc-connpill" title="<?php esc_attr_e( 'Connected to ReceiptKit', 'receiptkit-for-woocommerce' ); ?>">
+							<span class="rkwc-connpill__dot"></span>
+							<?php
+							if ( '' !== $org_name ) {
+								/* translators: %s: organization name. */
+								printf( esc_html__( 'Connected · %s', 'receiptkit-for-woocommerce' ), esc_html( $org_name ) );
+							} else {
+								esc_html_e( 'Connected', 'receiptkit-for-woocommerce' );
+							}
+							?>
+						</span>
+					<?php endif; ?>
+					<button type="button" class="button rkwc-settings-btn" data-rkwc-open-settings aria-haspopup="dialog">
+						<?php echo $this->gear_icon_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG. ?>
+						<span><?php esc_html_e( 'Settings', 'receiptkit-for-woocommerce' ); ?></span>
+					</button>
+				</div>
+			</div>
+			<hr class="wp-header-end" />
+
+			<?php $this->render_printer_notice(); ?>
+
+			<?php if ( $connected ) : ?>
+				<?php $this->render_rules_section( true ); ?>
+				<?php $this->render_handraise(); ?>
+			<?php else : ?>
+				<div class="rkwc-connect-cta">
+					<h2><?php esc_html_e( 'Connect your ReceiptKit account to start printing', 'receiptkit-for-woocommerce' ); ?></h2>
+					<p><?php esc_html_e( 'Paste your public key to link this store, then build print rules that send WooCommerce orders to your receipt printer.', 'receiptkit-for-woocommerce' ); ?></p>
+					<button type="button" class="button button-primary" data-rkwc-open-settings><?php esc_html_e( 'Connect ReceiptKit', 'receiptkit-for-woocommerce' ); ?></button>
+				</div>
+			<?php endif; ?>
+
+			<?php $this->render_settings_modal( $o, $has_key, $config ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The Settings modal — connection, advanced, and the setup guide. Hidden by
+	 * default; opened by the hero's gear button, and auto-opened by admin.js when
+	 * the account isn't connected yet. Saving posts to options.php (page reload),
+	 * which is also what starts the live-status MQTT after a first connect.
+	 *
+	 * @param array               $o       Plugin options.
+	 * @param bool                $has_key Whether a key is set.
+	 * @param array|WP_Error|null $config  Config result, or null.
+	 */
+	private function render_settings_modal( $o, $has_key, $config ) {
+		$connected = is_array( $config );
+		?>
+		<div id="rkwc-settings-modal" class="rkwc-modal-overlay rkwc-settings-overlay">
+			<div class="rkwc-modal" role="dialog" aria-modal="true" aria-labelledby="rkwc-settings-title">
+				<div class="rkwc-modal__head">
+					<h2 id="rkwc-settings-title" class="rkwc-modal__title">
+						<?php echo $connected ? esc_html__( 'Settings', 'receiptkit-for-woocommerce' ) : esc_html__( 'Connect ReceiptKit', 'receiptkit-for-woocommerce' ); ?>
+					</h2>
+					<button type="button" class="rkwc-modal__close" data-rkwc-close-settings aria-label="<?php esc_attr_e( 'Close', 'receiptkit-for-woocommerce' ); ?>">✕</button>
+				</div>
+				<div class="rkwc-modal__body">
+					<?php $this->render_connection_notice( $has_key, $config ); ?>
+
+					<form method="post" action="options.php">
+						<?php settings_fields( self::OPTION_GROUP ); ?>
+
+						<h3 class="rkwc-modal__section"><?php esc_html_e( 'Connection', 'receiptkit-for-woocommerce' ); ?></h3>
+						<div class="rkwc-frow">
+							<label class="rkwc-frow__label" for="rkwc_api_key"><?php esc_html_e( 'ReceiptKit public key', 'receiptkit-for-woocommerce' ); ?></label>
+							<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[api_key]" id="rkwc_api_key" type="password" class="regular-text" autocomplete="off" value="<?php echo esc_attr( $o['api_key'] ); ?>" placeholder="rk_pub_…" />
+							<span class="rkwc-frow__hint description">
+								<?php
+								printf(
+									/* translators: %s: URL to the API keys settings page. */
+									wp_kses( __( 'Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href="%s" target="_blank" rel="noopener">ReceiptKit dashboard → API Keys</a>. Safe to store here — it can print and read status, nothing more.', 'receiptkit-for-woocommerce' ), array( 'code' => array(), 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
+									esc_url( untrailingslashit( $o['api_base'] ) . '/dashboard/api-keys' )
+								);
+								?>
+							</span>
+						</div>
+
+						<h3 class="rkwc-modal__section"><?php esc_html_e( 'Extra order fields', 'receiptkit-for-woocommerce' ); ?></h3>
+						<div class="rkwc-frow">
+							<label class="rkwc-frow__label" for="rkwc_meta_keys"><?php esc_html_e( 'Order meta keys to print', 'receiptkit-for-woocommerce' ); ?></label>
+							<textarea name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[meta_keys]" id="rkwc_meta_keys" class="large-text code" rows="4" placeholder="<?php echo esc_attr( "_delivery_date | Delivery date\npickup_time" ); ?>"><?php echo esc_textarea( implode( "\n", ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ) ); ?></textarea>
+							<span class="rkwc-frow__hint description">
+								<?php esc_html_e( 'One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}.', 'receiptkit-for-woocommerce' ); ?>
+							</span>
+						</div>
+
+						<details class="rkwc-disclosure">
+							<summary><?php esc_html_e( 'Advanced', 'receiptkit-for-woocommerce' ); ?></summary>
+							<div class="rkwc-frow">
+								<label class="rkwc-frow__label" for="rkwc_api_base"><?php esc_html_e( 'ReceiptKit URL', 'receiptkit-for-woocommerce' ); ?></label>
+								<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[api_base]" id="rkwc_api_base" type="url" class="regular-text" value="<?php echo esc_attr( $o['api_base'] ); ?>" />
+								<span class="rkwc-frow__hint description"><?php esc_html_e( 'Leave as the default unless directed otherwise.', 'receiptkit-for-woocommerce' ); ?></span>
+							</div>
+						</details>
+
+						<div class="rkwc-modal__foot rkwc-modal__foot--inline">
+							<?php submit_button( $connected ? __( 'Save', 'receiptkit-for-woocommerce' ) : __( 'Save & connect', 'receiptkit-for-woocommerce' ), 'primary', 'submit', false ); ?>
+						</div>
+					</form>
+
+					<details class="rkwc-disclosure rkwc-setupguide"<?php echo $connected ? '' : ' open'; ?>>
+						<summary><?php esc_html_e( 'Setup guide', 'receiptkit-for-woocommerce' ); ?></summary>
+						<?php $this->render_getting_started_steps(); ?>
+					</details>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The Print Rules card. The rich builder is rendered by admin.js into
+	 * #rkwc-rules-app; this provides the shell, heading, and a no-JS fallback.
+	 *
+	 * @param bool $connected Whether the account is connected.
+	 */
+	private function render_rules_section( $connected ) {
+		echo '<div class="rkwc-card rkwc-rules-card">';
+		echo '<div class="rkwc-card__head">';
+		echo '<h2>' . esc_html__( 'Print rules', 'receiptkit-for-woocommerce' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Decide what prints, where, and when. Each rule runs when an order event happens, checks any conditions you set against the order’s data, then prints one or more receipts. Changes save automatically.', 'receiptkit-for-woocommerce' ) . '</p>';
+		echo '</div>';
+
+		// Mount point for the reactive builder.
+		echo '<div id="rkwc-rules-app" class="rkwc-rules-app" data-connected="' . ( $connected ? '1' : '0' ) . '">';
+
+		// No-JS fallback: a readable summary of the stored rules.
+		echo '<noscript>';
+		if ( empty( $this->options['rules'] ) ) {
+			echo '<p class="description">' . esc_html__( 'No print rules configured yet. Enable JavaScript to add rules.', 'receiptkit-for-woocommerce' ) . '</p>';
+		} else {
+			echo '<ul class="rkwc-rules-fallback">';
+			foreach ( $this->options['rules'] as $rule ) {
+				echo '<li>' . esc_html( $rule['name'] ) . ' — ' . ( ! empty( $rule['enabled'] ) ? esc_html__( 'enabled', 'receiptkit-for-woocommerce' ) : esc_html__( 'disabled', 'receiptkit-for-woocommerce' ) ) . '</li>';
+			}
+			echo '</ul>';
+			echo '<p class="description">' . esc_html__( 'Enable JavaScript to edit these rules.', 'receiptkit-for-woocommerce' ) . '</p>';
+		}
+		echo '</noscript>';
+
+		echo '</div>'; // #rkwc-rules-app
+		echo '</div>'; // card
+	}
+
+	/**
+	 * Small refresh button (reused by the builder toolbar via JS).
+	 *
+	 * @param string $target Data attribute value.
+	 */
+	private function render_refresh_button( $target ) {
+		$title = __( 'Refresh lists', 'receiptkit-for-woocommerce' );
+		echo '<button type="button" class="button rkwc-refresh rkwc-icon-btn" data-rkwc-target="' . esc_attr( $target ) . '" title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( $title ) . '">';
+		echo $this->refresh_icon_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG.
+		echo '</button>';
+	}
+
+	/**
+	 * Inline "refresh" glyph.
+	 *
+	 * @return string SVG markup.
+	 */
+	private function refresh_icon_svg() {
+		return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+			. '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />'
+			. '<path d="M21 3v5h-5" />'
+			. '<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />'
+			. '<path d="M3 21v-5h5" />'
+			. '</svg>';
+	}
+
+	/**
+	 * Inline "receipt" glyph for the header mark.
+	 *
+	 * @return string SVG markup.
+	 */
+	private function receipt_icon_svg() {
+		return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+			. '<path d="M4 2v20l2.5-1.5L9 22l2.5-1.5L14 22l2.5-1.5L19 22l1-.6V2l-1 .6L16.5 2 14 3.5 11.5 2 9 3.5 6.5 2 4 3.5Z" />'
+			. '<path d="M8 7.5h8" />'
+			. '<path d="M8 11.5h8" />'
+			. '<path d="M8 15.5h5" />'
+			. '</svg>';
+	}
+
+	/**
+	 * The "Getting started" steps, rendered inside the Settings modal's Setup guide
+	 * disclosure (no card wrapper).
+	 */
+	private function render_getting_started_steps() {
+		$base          = untrailingslashit( ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE );
+		$site_url      = esc_url( $base );
+		$downloads_url = esc_url( $base . '/dashboard/downloads' );
+		$templates_url = esc_url( $base . '/dashboard/templates' );
+		$keys_url      = esc_url( $base . '/dashboard/api-keys' );
+		$docs_url      = esc_url( $base . '/docs/getting-started' );
+		$link          = array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) );
+
+		echo '<p class="description">' . esc_html__( 'Four steps to print your first WooCommerce order — about five minutes.', 'receiptkit-for-woocommerce' ) . '</p>';
+
+		echo '<ol class="rkwc-steps">';
+
+		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Create your ReceiptKit account', 'receiptkit-for-woocommerce' ) . '</span>';
+		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
+			/* translators: %s: receiptkit.io URL. */
+			__( 'Sign up free at <a href="%s" target="_blank" rel="noopener">receiptkit.io</a>.', 'receiptkit-for-woocommerce' ),
+			$site_url
+		), $link ) . '</span></li>';
+
+		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Install a Receipt Bridge', 'receiptkit-for-woocommerce' ) . '</span>';
+		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
+			/* translators: %s: downloads page URL. */
+			__( 'Download the <a href="%s" target="_blank" rel="noopener">Receipt Bridge</a> onto the computer or Raspberry Pi next to your receipt printer — it links the printer to ReceiptKit.', 'receiptkit-for-woocommerce' ),
+			$downloads_url
+		), $link ) . '</span></li>';
+
+		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Create a receipt template', 'receiptkit-for-woocommerce' ) . '</span>';
+		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
+			/* translators: %s: templates page URL. */
+			__( 'Design your receipt in the <a href="%s" target="_blank" rel="noopener">template editor</a>, or start from a ready-made "WooCommerce Order" or "WooCommerce Refund" template in the gallery.', 'receiptkit-for-woocommerce' ),
+			$templates_url
+		), $link ) . '</span></li>';
+
+		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Paste your public key above', 'receiptkit-for-woocommerce' ) . '</span>';
+		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
+			/* translators: %s: API keys page URL. */
+			__( 'Copy your public key from <a href="%s" target="_blank" rel="noopener">Settings → API Keys</a>, paste it into the Connection field above, and save. Then build your print rules.', 'receiptkit-for-woocommerce' ),
+			$keys_url
+		), $link ) . '</span></li>';
+
+		echo '</ol>';
+
+		echo '<p class="rkwc-onboard__cta">';
+		echo '<a class="button button-primary" href="' . esc_url( $site_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Create your free account →', 'receiptkit-for-woocommerce' ) . '</a>';
+		echo '<a class="rkwc-onboard__docs" href="' . esc_url( $docs_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Read the 5-minute setup guide', 'receiptkit-for-woocommerce' ) . '</a>';
+		echo '</p>';
+	}
+
+	/**
+	 * Inline "gear" glyph for the Settings button.
+	 *
+	 * @return string SVG markup.
+	 */
+	private function gear_icon_svg() {
+		return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+			. '<circle cx="12" cy="12" r="3" />'
+			. '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />'
+			. '</svg>';
+	}
+
+	/**
+	 * Connection status banner.
+	 *
+	 * @param bool                $has_key Whether a key is set.
+	 * @param array|WP_Error|null $config  Result of a config fetch, or null.
+	 */
+	private function render_connection_notice( $has_key, $config ) {
+		if ( ! $has_key ) {
+			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Add your ReceiptKit public key below and save to connect your account.', 'receiptkit-for-woocommerce' ) . '</p></div>';
+			return;
+		}
+		if ( is_wp_error( $config ) ) {
+			echo '<div class="notice notice-error inline"><p>' . esc_html( sprintf(
+				/* translators: %s: error message. */
+				__( 'Could not connect to ReceiptKit: %s', 'receiptkit-for-woocommerce' ),
+				$config->get_error_message()
+			) ) . '</p></div>';
+			return;
+		}
+		$bridges  = $this->config_list( $config, 'bridges' );
+		$printers = $this->config_list( $config, 'printers' );
+		echo '<div class="notice notice-success inline"><p>' . esc_html( sprintf(
+			/* translators: 1: bridge count, 2: printer count. */
+			__( 'Connected to ReceiptKit — %1$d bridge(s), %2$d printer(s) available.', 'receiptkit-for-woocommerce' ),
+			count( $bridges ),
+			count( $printers )
+		) ) . '</p></div>';
+	}
+
+	/**
+	 * AJAX: save the full rules array. Preserves connection fields.
+	 */
+	public function ajax_save_rules() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) ), 403 );
+		}
+		check_ajax_referer( 'rkwc_save_rules' );
+
+		$raw = isset( $_POST['rules'] ) ? wp_unslash( $_POST['rules'] ) : '[]'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded + deep-sanitized below.
+		$decoded = json_decode( is_string( $raw ) ? $raw : '', true );
+		if ( ! is_array( $decoded ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid rules payload.', 'receiptkit-for-woocommerce' ) ) );
+		}
+
+		$rules = RKWC_Rules::sanitize_rules( $decoded );
+
+		$stored          = get_option( RKWC_Plugin::OPTION_KEY, array() );
+		$stored          = is_array( $stored ) ? $stored : array();
+		$stored['rules'] = $rules;
+
+		update_option( RKWC_Plugin::OPTION_KEY, $stored );
+
+		wp_send_json_success( array( 'rules' => array_values( $rules ) ) );
+	}
+
+	/**
+	 * AJAX: evaluate a (possibly unsaved) rule against the most recent order and
+	 * report, per condition, what passed — without printing anything.
+	 */
+	public function ajax_test_rule() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) ), 403 );
+		}
+		check_ajax_referer( 'rkwc_test_rule' );
+
+		$raw     = isset( $_POST['rule'] ) ? wp_unslash( $_POST['rule'] ) : '{}'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded + sanitized below.
+		$decoded = json_decode( is_string( $raw ) ? $raw : '', true );
+		if ( ! is_array( $decoded ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid rule payload.', 'receiptkit-for-woocommerce' ) ) );
+		}
+		$rule = RKWC_Rules::sanitize_rule( $decoded );
+
+		$orders = wc_get_orders( array( 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'objects' ) );
+		if ( empty( $orders ) ) {
+			wp_send_json_success( array( 'hasOrder' => false ) );
+		}
+		$order = $orders[0];
+
+		$args = array();
+		if ( 'refunded' === $rule['event'] ) {
+			$refunds = $order->get_refunds();
+			if ( ! empty( $refunds ) ) {
+				$args['refund'] = $refunds[0];
+			}
+		} elseif ( 'status_changed' === $rule['event'] ) {
+			$args['previous_status'] = '';
+		}
+
+		$context = RKWC_Rule_Context::build( $order, $rule['event'], $args );
+
+		$results = array();
+		foreach ( $rule['conditions'] as $condition ) {
+			$actual    = array_key_exists( $condition['field'], $context ) ? $context[ $condition['field'] ] : null;
+			$results[] = array(
+				'field'    => $condition['field'],
+				'operator' => $condition['operator'],
+				'value'    => $condition['value'],
+				'actual'   => is_array( $actual ) ? implode( ', ', array_map( 'strval', $actual ) ) : (string) $actual,
+				'passed'   => RKWC_Rule_Evaluator::evaluate_condition( $condition, $context ),
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'hasOrder'    => true,
+				'orderNumber' => $order->get_order_number(),
+				'matched'     => RKWC_Rule_Evaluator::matches( $rule, $context ),
+				'conditions'  => $results,
+			)
+		);
+	}
+
+	/**
+	 * AJAX: send a test print to a specific rule's destination. The rule (as shown
+	 * in the table, possibly with unsaved edits) is posted as JSON, sanitized, and
+	 * printed to its own bridge/printer/template with representative sample data —
+	 * refund-shaped for a refund rule, order-shaped otherwise.
+	 */
+	public function ajax_test_print() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) ), 403 );
+		}
+		check_ajax_referer( 'rkwc_test_print_ajax' );
+
+		$raw     = isset( $_POST['rule'] ) ? wp_unslash( $_POST['rule'] ) : '{}'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded + sanitized below.
+		$decoded = json_decode( is_string( $raw ) ? $raw : '', true );
+		if ( ! is_array( $decoded ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid rule payload.', 'receiptkit-for-woocommerce' ) ) );
+		}
+		$rule = RKWC_Rules::sanitize_rule( $decoded );
+
+		if ( ! RKWC_Rules::rule_is_printable( $rule ) ) {
+			wp_send_json_error( array( 'message' => __( 'This rule needs a printer and a template before it can be tested.', 'receiptkit-for-woocommerce' ) ) );
+		}
+
+		$client = new RKWC_Api_Client( $this->options['api_base'], $this->options['api_key'] );
+
+		$data   = 'refunded' === $rule['event'] ? self::sample_refund_data() : self::sample_data();
+		$start  = microtime( true );
+		$result = $client->print_receipt(
+			$rule['printer_endpoint'],
+			$rule['template_id'],
+			$data,
+			! empty( $rule['drawer'] ) ? $rule['drawer'] : 'NONE',
+			! empty( $rule['bridge_id'] ) ? $rule['bridge_id'] : ''
+		);
+		$elapsed_ms = (int) round( ( microtime( true ) - $start ) * 1000 );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		wp_send_json_success( array( 'elapsedMs' => $elapsed_ms ) );
+	}
+
+	/**
+	 * AJAX handler for the "Connect" / "Refresh" buttons.
+	 */
+	public function ajax_load_lists() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) ), 403 );
+		}
+		check_ajax_referer( 'rkwc_load_lists' );
+
+		$api_key  = isset( $_POST['api_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) ) : '';
+		$api_base = isset( $_POST['api_base'] ) ? trim( esc_url_raw( wp_unslash( $_POST['api_base'] ) ) ) : '';
+		if ( '' === $api_base ) {
+			$api_base = RKWC_DEFAULT_API_BASE;
+		}
+
+		if ( '' === $api_key || 0 !== strpos( $api_key, 'rk_' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Enter a valid key (it starts with rk_pub_ or rk_live_).', 'receiptkit-for-woocommerce' ) ) );
+		}
+
+		$client = new RKWC_Api_Client( $api_base, $api_key );
+		$config = $client->get_config();
+		if ( is_wp_error( $config ) ) {
+			wp_send_json_error( array( 'message' => $config->get_error_message() ) );
+		}
+
+		wp_send_json_success(
+			array(
+				'bridges'   => $this->bridges_for_js( $config ),
+				'printers'  => $this->printers_for_js( $config ),
+				'templates' => $this->templates_for_js( $config ),
+			)
+		);
+	}
+
+	/**
+	 * A short printer-compatibility callout shown near the top of the page.
+	 * Names the tested models, links the public compatibility matrix, and
+	 * points merchants at the "Using a different printer?" form for anything else.
+	 */
+	private function render_printer_notice() {
+		$matrix_url = untrailingslashit( ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE ) . '/docs/supported-printers';
+		echo '<div class="notice notice-info inline rkwc-printer-notice"><p>';
+		echo wp_kses(
+			sprintf(
+				/* translators: 1: recommended printer model pre-wrapped in <strong>, 2: supported-printers docs URL. */
+				__( 'Recommended printer: %1$s — the model we run in production. We have also tested the Star TSP100/TSP143 series, Epson TM-T88 series, Rongta RP326, and Munbyn 80mm printers end-to-end, and most other ESC/POS-compatible printers are supported. Look up your model in the <a href="%2$s" target="_blank" rel="noopener">printer compatibility matrix</a>. Printer not working? Tell us with the “Using a different printer?” form below; we prioritize support by demand and will contact you once it’s added.', 'receiptkit-for-woocommerce' ),
+				'<strong>Star Micronics mC-Print3</strong>',
+				esc_url( $matrix_url )
+			),
+			array( 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+		);
+		echo '</p></div>';
+	}
+
+	/**
+	 * "Hand-raise" request form for printers we don't support yet.
+	 */
+	private function render_handraise() {
+		echo '<div class="rkwc-card">';
+		echo '<div class="rkwc-card__head"><h2>' . esc_html__( 'Using a different printer?', 'receiptkit-for-woocommerce' ) . '</h2>';
+		echo '<p>' . esc_html__( 'ReceiptKit prints to Star Micronics, Epson, Rongta, Munbyn, and most ESC/POS-compatible thermal printers. If yours isn’t working or isn’t covered, tell us what you have — we add printer support based on demand, and we will email you when yours is supported.', 'receiptkit-for-woocommerce' ) . '</p></div>';
+
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		echo '<input type="hidden" name="action" value="rkwc_printer_request" />';
+		wp_nonce_field( 'rkwc_printer_request' );
+		echo '<table class="form-table" role="presentation"><tbody>';
+
+		echo '<tr><th scope="row"><label for="rkwc_req_model">' . esc_html__( 'Printer make & model', 'receiptkit-for-woocommerce' ) . '</label></th>';
+		echo '<td><input name="printer_model" id="rkwc_req_model" type="text" class="regular-text" required placeholder="' . esc_attr__( 'e.g. Epson TM-T20III', 'receiptkit-for-woocommerce' ) . '" /></td></tr>';
+
+		echo '<tr><th scope="row"><label for="rkwc_req_volume">' . esc_html__( 'Orders per month', 'receiptkit-for-woocommerce' ) . '</label></th>';
+		echo '<td><input name="order_volume" id="rkwc_req_volume" type="text" class="regular-text" placeholder="' . esc_attr__( 'e.g. 300', 'receiptkit-for-woocommerce' ) . '" /></td></tr>';
+
+		echo '<tr><th scope="row"><label for="rkwc_req_email">' . esc_html__( 'Your email', 'receiptkit-for-woocommerce' ) . '</label></th>';
+		echo '<td><input name="email" id="rkwc_req_email" type="email" class="regular-text" required value="' . esc_attr( get_option( 'admin_email' ) ) . '" /></td></tr>';
+
+		echo '<tr><th scope="row"><label for="rkwc_req_note">' . esc_html__( 'Anything else?', 'receiptkit-for-woocommerce' ) . '</label></th>';
+		echo '<td><textarea name="note" id="rkwc_req_note" class="large-text" rows="3"></textarea></td></tr>';
+
+		echo '</tbody></table>';
+		submit_button( __( 'Request printer support', 'receiptkit-for-woocommerce' ), 'secondary', 'submit', false );
+		echo '</form>';
+		echo '</div>';
+	}
+
+	/**
+	 * Handle a "Request printer support" submission.
+	 */
+	public function handle_printer_request() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) );
+		}
+		check_admin_referer( 'rkwc_printer_request' );
+
+		$model  = isset( $_POST['printer_model'] ) ? sanitize_text_field( wp_unslash( $_POST['printer_model'] ) ) : '';
+		$volume = isset( $_POST['order_volume'] ) ? sanitize_text_field( wp_unslash( $_POST['order_volume'] ) ) : '';
+		$email  = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$note   = isset( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
+
+		if ( '' === $model || '' === $email || ! is_email( $email ) ) {
+			$this->redirect_request( 'error', __( 'Please provide a printer model and a valid email.', 'receiptkit-for-woocommerce' ) );
+			return;
+		}
+
+		$message = sprintf(
+			"WooCommerce printer support request\n\nPrinter: %s\nOrders/month: %s\nStore: %s\nPlugin version: %s\n\nNote:\n%s",
+			$model,
+			'' !== $volume ? $volume : '(not provided)',
+			home_url(),
+			RKWC_VERSION,
+			'' !== $note ? $note : '(none)'
+		);
+
+		$result = RKWC_Api_Client::submit_contact(
+			! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE,
+			array(
+				'name'    => get_bloginfo( 'name' ),
+				'email'   => $email,
+				'subject' => 'WooCommerce printer request: ' . $model,
+				'message' => $message,
+			)
+		);
+
+		if ( is_wp_error( $result ) ) {
+			$this->redirect_request( 'error', $result->get_error_message() );
+			return;
+		}
+		$this->redirect_request( 'ok', '' );
+	}
+
+	/**
+	 * Redirect back to the settings page with a request-result flag.
+	 *
+	 * @param string $status "ok" or "error".
+	 * @param string $message Optional error message.
+	 */
+	private function redirect_request( $status, $message ) {
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'         => self::PAGE_SLUG,
+					'rkwc_req'     => $status,
+					'rkwc_message' => rawurlencode( $message ),
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * A representative sample payload for test prints.
+	 *
+	 * @return array
+	 */
+	private static function sample_data() {
+		$money = static function ( $amount ) {
+			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
+		};
+		return array(
+			'storeName'      => get_bloginfo( 'name' ),
+			'orderNumber'    => 'TEST-1001',
+			'orderDate'      => wc_format_datetime( new WC_DateTime() ),
+			'orderStatus'    => __( 'Processing', 'receiptkit-for-woocommerce' ),
+			'shippingMethod' => __( 'Local pickup', 'receiptkit-for-woocommerce' ),
+			'items'          => array(
+				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '2', 'price' => $money( 9.99 ), 'total' => $money( 19.98 ), 'meta' => "Size: Large\nColor: Blue" ),
+				array( 'name' => 'Sample Gadget', 'sku' => 'SKU-002', 'qty' => '1', 'price' => $money( 4.50 ), 'total' => $money( 4.50 ), 'meta' => '' ),
+			),
+			'subtotal'       => $money( 24.48 ),
+			'discount'       => $money( 0 ),
+			'coupons'        => '',
+			'shipping'       => $money( 5.00 ),
+			'fees'           => '',
+			'tax'            => $money( 2.45 ),
+			'taxLines'       => array(
+				array( 'label' => __( 'Tax', 'receiptkit-for-woocommerce' ), 'amount' => $money( 2.45 ) ),
+			),
+			'total'          => $money( 31.93 ),
+			'paymentMethod'  => __( 'Test payment', 'receiptkit-for-woocommerce' ),
+			'customerName'   => 'Jane Sample',
+			'customerEmail'  => 'jane@example.com',
+			'customerPhone'  => '',
+			'shippingAddress' => '',
+			'billingAddress' => '',
+			'customerNote'   => __( 'This is a ReceiptKit test print.', 'receiptkit-for-woocommerce' ),
+			'metaFields'     => array(
+				array( 'label' => __( 'Pickup time', 'receiptkit-for-woocommerce' ), 'value' => '6:30 PM' ),
+			),
+			// Matches the "Delivery/Pickup Ticket" starter's Extra-order-fields example.
+			'deliveryTime'   => __( 'Today 6:30 PM', 'receiptkit-for-woocommerce' ),
+		);
+	}
+
+	/**
+	 * A representative sample refund payload for test prints of refund rules.
+	 * Keys match the "WooCommerce Refund" starter template.
+	 *
+	 * @return array
+	 */
+	private static function sample_refund_data() {
+		$money = static function ( $amount ) {
+			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
+		};
+		return array(
+			'context'       => 'refund',
+			'storeName'     => get_bloginfo( 'name' ),
+			'orderNumber'   => 'TEST-1001',
+			'refundNumber'  => 'TEST-R-2001',
+			'refundDate'    => wc_format_datetime( new WC_DateTime() ),
+			'refundReason'  => __( 'Damaged in transit (test)', 'receiptkit-for-woocommerce' ),
+			'refundAmount'  => $money( 9.99 ),
+			'refundedItems' => array(
+				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '1', 'total' => $money( 9.99 ) ),
+			),
+			'originalTotal' => $money( 31.93 ),
+			'paymentMethod' => __( 'Test payment', 'receiptkit-for-woocommerce' ),
+			'customerName'  => 'Jane Sample',
+			'customerEmail' => 'jane@example.com',
+		);
+	}
+
+	/**
+	 * Show the result of a printer-support request after a redirect.
+	 */
+	public function maybe_render_test_notice() {
+		// Read-only status display after our own wp_safe_redirect() — no state change,
+		// so nonce verification is unnecessary here (mirrors core's settings-updated=true).
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['page'] ) || self::PAGE_SLUG !== $_GET['page'] ) {
+			return;
+		}
+
+		if ( ! empty( $_GET['rkwc_req'] ) ) {
+			$status = sanitize_key( wp_unslash( $_GET['rkwc_req'] ) );
+			if ( 'ok' === $status ) {
+				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Thanks — your printer request was sent. We will email you when it is supported.', 'receiptkit-for-woocommerce' ) . '</p></div>';
+			} else {
+				$msg = isset( $_GET['rkwc_message'] ) ? sanitize_text_field( wp_unslash( $_GET['rkwc_message'] ) ) : '';
+				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( sprintf(
+					/* translators: %s: error message. */
+					__( 'Could not send request: %s', 'receiptkit-for-woocommerce' ),
+					$msg
+				) ) . '</p></div>';
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	}
+}
