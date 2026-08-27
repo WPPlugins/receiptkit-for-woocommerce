@@ -362,10 +362,26 @@
 		return items.slice( 0, -1 ).join( ', ' ) + ' ' + and + ' ' + items[ items.length - 1 ];
 	}
 
-	// Table readiness. A rule needs a bridge, a printer and a template to work.
+	// Table status. A switched-off rule never prints, so it shows a neutral
+	// "Off" chip instead of device health — a green "Ready" next to an off
+	// toggle reads as "this rule is working". Any "what's missing" detail is
+	// kept so the merchant can fix and enable in one visit.
+	function ruleStatus( rule ) {
+		var s = ruleReadiness( rule );
+		if ( rule.enabled ) {
+			return s;
+		}
+		return {
+			cls: 'neutral',
+			chip: i18n.offChip || 'Off',
+			detail: s.detail || i18n.offDetail || 'This rule won’t print — switch it on when you’re ready.'
+		};
+	}
+
+	// Rule readiness. A rule needs a bridge, a printer and a template to work.
 	// Returns { cls, chip, detail } — when incomplete, `detail` names exactly what's
 	// missing; when complete, falls through to live device health.
-	function ruleStatus( rule ) {
+	function ruleReadiness( rule ) {
 		var missing = [];
 		if ( ! rule.bridge_id ) {
 			missing.push( i18n.nBridge || 'bridge' );
@@ -506,6 +522,7 @@
 		toggle.addEventListener( 'change', function () {
 			rule.enabled = toggle.checked;
 			row.className = rule.enabled ? '' : 'is-disabled';
+			updateHealth();
 			scheduleSave();
 		} );
 		var toggleWrap = el( 'label', { 'class': 'rkwc-switch', title: i18n.enabled || 'Enabled' }, [ toggle, el( 'span', { 'class': 'rkwc-switch__track' } ) ] );
@@ -688,6 +705,12 @@
 		}
 		modalBody.innerHTML = '';
 		modalTestResult = null;
+
+		// A freshly added blank rule starts switched off (recipes start on) —
+		// say so up front, so the off toggle in the table reads as intent.
+		if ( editingIsNew && ! rule.enabled ) {
+			modalBody.appendChild( el( 'p', { 'class': 'rkwc-newrule-note description', text: i18n.newRuleOff || 'New rules start switched off — set it up, send a test print, then switch it on from the rules table.' } ) );
+		}
 
 		/* Name */
 		var nameInput = el( 'input', { type: 'text', 'class': 'regular-text rkwc-modal__name', value: rule.name, placeholder: 'e.g. Order receipt' } );
