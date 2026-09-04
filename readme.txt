@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Print receipts for online orders automatically on thermal printers. No PDFs, no 
 
 Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line items with variations and product add-ons, totals, logo, QR codes, barcodes, huge order numbers your kitchen can read across the room — and pushes it to your printer over a fast cloud connection through a small bridge app running on your own network. Design the receipt once in the ReceiptKit editor; change it any time without touching code, and size every element independently.
 
-**Supported printers:** ReceiptKit prints to **Star Micronics**, **Epson**, **Rongta**, **Munbyn**, and most **ESC/POS-compatible** thermal printers (via the ReceiptKit bridge). Tested end-to-end: the **Star mC-Print3** (our production model) and **TSP100/TSP143** series, **Epson TM-T88** series, **Rongta RP326**, and **Munbyn 80mm** models; other ESC/POS printers are supported generically. Look up your model in the [printer compatibility matrix](https://www.receiptkit.io/docs/supported-printers) — and if yours doesn't work, there's a form in the settings to tell us.
+**Supported printers:** ReceiptKit prints to **Star Micronics**, **Epson**, **Rongta**, **Munbyn**, and most **ESC/POS-compatible** thermal printers (via the ReceiptKit bridge). Tested end-to-end: the **Star mC-Print3** (our production model) and **TSP100/TSP143** series, **Epson TM-T88** series, **Rongta RP326**, and **Munbyn 80mm** models; other ESC/POS printers are supported generically. Look up your model in the [printer compatibility matrix](https://www.receiptkit.io/docs/supported-printers?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme) — and if yours doesn't work, there's a form in the settings to tell us.
 
 = What you can do =
 
@@ -45,7 +45,7 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 
 = Requirements =
 
-* An active [ReceiptKit](https://www.receiptkit.io) account and public API key.
+* An active [ReceiptKit](https://www.receiptkit.io/?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme) account and public API key.
 * The ReceiptKit bridge running next to a supported thermal printer (Star Micronics, Epson, or ESC/POS-compatible).
 * WooCommerce 8.0+ (High-Performance Order Storage supported).
 
@@ -62,7 +62,7 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 
 = Do I need a specific printer? =
 
-You need a thermal printer that speaks StarPRNT, Star Raster, or ESC/POS — that covers **Star Micronics**, **Epson**, **Rongta**, **Munbyn**, and most generic ESC/POS-compatible models. Tested end-to-end: the **Star mC-Print3** and **TSP100/TSP143** series, the **Epson TM-T88** series, the **Rongta RP326**, and **Munbyn 80mm** models. Check your exact model in the [printer compatibility matrix](https://www.receiptkit.io/docs/supported-printers). If your printer doesn't work — an impact/dot-matrix model, or a brand that doesn't follow ESC/POS — use the **Request printer support** form on the settings screen to tell us the make and model, and we will email you when yours is supported.
+You need a thermal printer that speaks StarPRNT, Star Raster, or ESC/POS — that covers **Star Micronics**, **Epson**, **Rongta**, **Munbyn**, and most generic ESC/POS-compatible models. Tested end-to-end: the **Star mC-Print3** and **TSP100/TSP143** series, the **Epson TM-T88** series, the **Rongta RP326**, and **Munbyn 80mm** models. Check your exact model in the [printer compatibility matrix](https://www.receiptkit.io/docs/supported-printers?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme). If your printer doesn't work — an impact/dot-matrix model, or a brand that doesn't follow ESC/POS — use the **Request printer support** form on the settings screen to tell us the make and model, and we will email you when yours is supported.
 
 = Where do I get an API key? =
 
@@ -111,6 +111,9 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 3. The connection panel — link your store with your ReceiptKit public key; it shows live bridge and printer counts once connected.
 
 == Changelog ==
+
+= 1.0.7 =
+* Improved: links from the plugin to receiptkit.io are now tagged so we can see which customers arrived through the plugin.
 
 = 1.0.6 =
 * Improved: the rules table now shows a clear "Off" status for switched-off rules instead of the printer-health chip, so a disabled rule can't read as "Ready".

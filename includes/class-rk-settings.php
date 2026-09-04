@@ -482,7 +482,7 @@ class RKWC_Settings {
 								printf(
 									/* translators: %s: URL to the API keys settings page. */
 									wp_kses( __( 'Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href="%s" target="_blank" rel="noopener">ReceiptKit dashboard → API Keys</a>. Safe to store here — it can print and read status, nothing more.', 'receiptkit-for-woocommerce' ), array( 'code' => array(), 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
-									esc_url( untrailingslashit( $o['api_base'] ) . '/dashboard/api-keys' )
+									self::tracked_url( $o['api_base'], '/dashboard/api-keys', 'connection-hint' )
 								);
 								?>
 							</span>
@@ -600,12 +600,12 @@ class RKWC_Settings {
 	 * disclosure (no card wrapper).
 	 */
 	private function render_getting_started_steps() {
-		$base          = untrailingslashit( ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE );
-		$site_url      = esc_url( $base );
-		$downloads_url = esc_url( $base . '/dashboard/downloads' );
-		$templates_url = esc_url( $base . '/dashboard/templates' );
-		$keys_url      = esc_url( $base . '/dashboard/api-keys' );
-		$docs_url      = esc_url( $base . '/docs/getting-started' );
+		$base          = ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE;
+		$site_url      = self::tracked_url( $base, '/', 'setup-guide' );
+		$downloads_url = self::tracked_url( $base, '/dashboard/downloads', 'setup-guide' );
+		$templates_url = self::tracked_url( $base, '/dashboard/templates', 'setup-guide' );
+		$keys_url      = self::tracked_url( $base, '/dashboard/api-keys', 'setup-guide' );
+		$docs_url      = self::tracked_url( $base, '/docs/getting-started', 'setup-guide' );
 		$link          = array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) );
 
 		echo '<p class="description">' . esc_html__( 'Four steps to print your first WooCommerce order — about five minutes.', 'receiptkit-for-woocommerce' ) . '</p>';
@@ -646,6 +646,29 @@ class RKWC_Settings {
 		echo '<a class="button button-primary" href="' . esc_url( $site_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Create your free account →', 'receiptkit-for-woocommerce' ) . '</a>';
 		echo '<a class="rkwc-onboard__docs" href="' . esc_url( $docs_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Read the 5-minute setup guide', 'receiptkit-for-woocommerce' ) . '</a>';
 		echo '</p>';
+	}
+
+	/**
+	 * A receiptkit.io link tagged so the ReceiptKit side can attribute signups
+	 * to this plugin (utm_source=woocommerce-plugin). Escaped for use in href.
+	 *
+	 * @param string $base     API base URL (from options or RKWC_DEFAULT_API_BASE).
+	 * @param string $path     Path on the site, e.g. '/dashboard/api-keys'.
+	 * @param string $campaign Which plugin screen/link this is, for utm_campaign.
+	 * @return string Escaped URL.
+	 */
+	private static function tracked_url( $base, $path, $campaign ) {
+		$url = untrailingslashit( $base ) . $path;
+		return esc_url(
+			add_query_arg(
+				array(
+					'utm_source'   => 'woocommerce-plugin',
+					'utm_medium'   => 'plugin',
+					'utm_campaign' => $campaign,
+				),
+				$url
+			)
+		);
 	}
 
 	/**
