@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,9 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 3. The connection panel — link your store with your ReceiptKit public key; it shows live bridge and printer counts once connected.
 
 == Changelog ==
+
+= 1.0.8 =
+* Fixed: the WordPress.org listing banner now says "Auto-print receipts" instead of "Auto-print orders".
 
 = 1.0.7 =
 * Improved: links from the plugin to receiptkit.io are now tagged so we can see which customers arrived through the plugin.
