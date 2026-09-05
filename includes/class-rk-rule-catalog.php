@@ -54,7 +54,7 @@ class RKWC_Rule_Catalog {
 			array( 'value' => 'no', 'label' => __( 'No', 'receiptkit-for-woocommerce' ) ),
 		);
 
-		return array(
+		$groups = array(
 			array(
 				'group'  => __( 'Event', 'receiptkit-for-woocommerce' ),
 				'fields' => array(
@@ -107,6 +107,14 @@ class RKWC_Rule_Catalog {
 				),
 			),
 		);
+
+		// Integration groups appear only when the third-party plugin is active.
+		$orderable = RKWC_Integration_Orderable::catalog_group();
+		if ( $orderable ) {
+			$groups[] = $orderable;
+		}
+
+		return $groups;
 	}
 
 	/**
@@ -116,7 +124,7 @@ class RKWC_Rule_Catalog {
 	 * @return array
 	 */
 	public static function recipes() {
-		return array(
+		$recipes = array(
 			array(
 				'id'          => 'refund_receipt',
 				'label'       => __( 'Refund receipt', 'receiptkit-for-woocommerce' ),
@@ -217,6 +225,9 @@ class RKWC_Rule_Catalog {
 				),
 			),
 		);
+
+		// Integration recipes appear only when the third-party plugin is active.
+		return array_merge( $recipes, RKWC_Integration_Orderable::recipes() );
 	}
 
 	/**

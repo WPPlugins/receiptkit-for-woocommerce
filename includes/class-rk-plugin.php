@@ -34,6 +34,9 @@ class RKWC_Plugin {
 	private function __construct() {
 		$options = self::get_options();
 
+		// Third-party integrations. Each one no-ops unless its plugin is active.
+		RKWC_Integration_Orderable::register();
+
 		// Admin settings UI.
 		$this->settings = new RKWC_Settings( $options );
 		$this->settings->register();

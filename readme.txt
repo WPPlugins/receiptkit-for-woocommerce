@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,7 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 * Print **item variations and product add-ons** ("Size: Large", "No onions") under each line item, plus the customer's note — so kitchen tickets never miss a modifier.
 * Include **data other plugins attach to orders** — delivery/pickup dates and times, tips, gift flags — by listing the meta keys you want in settings. Only the keys you choose are sent, never an all-or-nothing dump of hidden fields.
 * Print the order's **fulfillment method** (shipping vs. local pickup), status, coupon codes, fees, and a **per-rate tax breakdown** for VAT/GST tax-invoice receipts.
+* **Works with Orderable** out of the box: when the Orderable restaurant plugin is active, the service type (delivery / pickup / table), requested date and time slot, location, table number and tip are available in your templates automatically, with matching "Orderable" templates in the gallery and one-click recipes for kitchen, delivery, pickup and table tickets.
 * Open a cash drawer before/after printing, and print multiple copies.
 * Add any rule to the order screen's **Print** actions menu for on-demand (re)printing.
 * **Test a rule** against a recent order to see exactly which conditions pass before you enable it.
@@ -80,6 +81,10 @@ Yes. Add a rule whose event is **Order is refunded** and point it at a refund te
 
 Yes. Many plugins (delivery-slot pickers, tip add-ons, gift options) store their data as order meta. In **WooCommerce → ReceiptKit → Settings → Extra order fields**, list the meta keys you want on your receipts — one per line, with an optional label after a `|` (for example `_delivery_time | Delivery time`). Each order then sends those values to your templates two ways: a repeatable `metaFields` list (label + value) you can drop into any template, and an individual field per key (`_delivery_time` becomes `{{deliveryTime}}`) for prominent placement — like a big pickup time at the top of a kitchen ticket. Only the keys you list are sent.
 
+= Does it work with Orderable? =
+
+Yes. Orderable orders are WooCommerce orders, so they print like any other. When Orderable is active the plugin also adds the Orderable service type (delivery, pickup or table), the requested date and time slot, the fulfilment location, and — with Orderable Pro — the table number and checkout tip to every receipt as template fields, with nothing to configure. Start from the "Orderable – Kitchen Ticket", "Orderable – Delivery/Pickup Ticket" or "Orderable – Customer Receipt" templates in the ReceiptKit gallery, then add a rule from one of the "Orderable" recipes. Unlike Orderable's built-in print button, receipts print automatically the moment an order is paid, on a kitchen printer that doesn't need a screen next to it. See the [Orderable setup guide](https://www.receiptkit.io/docs/orderable?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme).
+
 = Do item variations and add-ons print? =
 
 Yes. Each line item includes a `meta` field with its variations and product add-on selections ("Size: Large", "No onions"), one per line. The WooCommerce gallery templates render it under the item name; on kitchen tickets it's bold so modifiers never get missed.
@@ -111,6 +116,9 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 3. The connection panel — link your store with your ReceiptKit public key; it shows live bridge and printer counts once connected.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: Orderable integration. When the Orderable restaurant plugin is active, the service type, delivery/pickup date and time slot, location, table number and tip are added to every receipt as template fields automatically ({{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}}, {{tip}}), the rule builder gains an "Orderable" condition group, and one-click recipes for kitchen, delivery, pickup, table and customer-receipt rules appear. Pairs with the new "Orderable" templates in the ReceiptKit gallery.
 
 = 1.0.8 =
 * Fixed: the WordPress.org listing banner now says "Auto-print receipts" instead of "Auto-print orders".

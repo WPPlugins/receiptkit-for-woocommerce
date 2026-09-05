@@ -429,6 +429,7 @@ class RKWC_Settings {
 			<hr class="wp-header-end" />
 
 			<?php $this->render_printer_notice(); ?>
+			<?php $this->render_orderable_notice(); ?>
 
 			<?php if ( $connected ) : ?>
 				<?php $this->render_rules_section( true ); ?>
@@ -893,6 +894,30 @@ class RKWC_Settings {
 	}
 
 	/**
+	 * Orderable detected: tell the merchant the integration is on and where the
+	 * matching templates and recipes are. Silent when Orderable isn't active.
+	 */
+	private function render_orderable_notice() {
+		if ( ! RKWC_Integration_Orderable::is_active() ) {
+			return;
+		}
+		$base        = untrailingslashit( ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE );
+		$gallery_url = self::tracked_url( $base, '/dashboard/templates/gallery', 'orderable-notice' );
+		$docs_url    = self::tracked_url( $base, '/docs/orderable', 'orderable-notice' );
+		echo '<div class="notice notice-success inline rkwc-printer-notice"><p>';
+		echo wp_kses(
+			sprintf(
+				/* translators: 1: template gallery URL, 2: Orderable docs URL. */
+				__( '<strong>Orderable detected.</strong> Service type, delivery/pickup date and time slot, location, table number and tip are available in your templates as {{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}} and {{tip}} — nothing to configure. Start from the <a href="%1$s" target="_blank" rel="noopener">“Orderable” templates in the gallery</a> and the “Orderable” recipes below. <a href="%2$s" target="_blank" rel="noopener">Orderable setup guide</a>.', 'receiptkit-for-woocommerce' ),
+				esc_url( $gallery_url ),
+				esc_url( $docs_url )
+			),
+			array( 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+		);
+		echo '</p></div>';
+	}
+
+	/**
 	 * "Hand-raise" request form for printers we don't support yet.
 	 */
 	private function render_handraise() {
@@ -997,7 +1022,7 @@ class RKWC_Settings {
 		$money = static function ( $amount ) {
 			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
 		};
-		return array(
+		$data = array(
 			'storeName'      => get_bloginfo( 'name' ),
 			'orderNumber'    => 'TEST-1001',
 			'orderDate'      => wc_format_datetime( new WC_DateTime() ),
@@ -1030,6 +1055,13 @@ class RKWC_Settings {
 			// Matches the "Delivery/Pickup Ticket" starter's Extra-order-fields example.
 			'deliveryTime'   => __( 'Today 6:30 PM', 'receiptkit-for-woocommerce' ),
 		);
+
+		// Integration fields, so the "Orderable" starters render fully on a test print.
+		if ( RKWC_Integration_Orderable::is_active() ) {
+			$data = array_merge( $data, RKWC_Integration_Orderable::sample_fields() );
+		}
+
+		return $data;
 	}
 
 	/**
