@@ -305,7 +305,9 @@ class RKWC_Rule_Engine {
 				! empty( $rule['bridge_id'] ) ? $rule['bridge_id'] : ''
 			);
 
-			if ( is_wp_error( $result ) ) {
+			$failed = is_wp_error( $result );
+
+			if ( $failed ) {
 				$order->add_order_note( sprintf(
 					/* translators: 1: rule name, 2: error message. */
 					__( 'ReceiptKit: “%1$s” print failed — %2$s', 'receiptkit-for-woocommerce' ),
@@ -320,6 +322,22 @@ class RKWC_Rule_Engine {
 					$rule['printer_endpoint']
 				) );
 			}
+
+			// Per-order print history (shown in the order's ReceiptKit meta box).
+			RKWC_Print_Log::append(
+				$order,
+				array(
+					'mode'             => 'bridge',
+					'template_id'      => $rule['template_id'],
+					'template_name'    => $this->template_name( $rule['template_id'] ),
+					'rule_id'          => $rule['id'],
+					'rule_name'        => $rule['name'],
+					'ok'               => ! $failed,
+					'error'            => $failed ? $result->get_error_message() : '',
+					'printer_endpoint' => $rule['printer_endpoint'],
+					'refund_id'        => $is_refund ? $args['refund']->get_id() : 0,
+				)
+			);
 		}
 
 		return true;
@@ -368,6 +386,28 @@ class RKWC_Rule_Engine {
 	 */
 	private function has_key() {
 		return ! empty( $this->options['api_key'] ) && 0 === strpos( $this->options['api_key'], 'rk_' );
+	}
+
+	/**
+	 * Display name of a template, from the briefly cached org config. Falls back
+	 * to the id so the log is still readable when the config is unavailable.
+	 *
+	 * @param string $template_id Template UUID.
+	 * @return string
+	 */
+	private function template_name( $template_id ) {
+		$config = RKWC_Api_Client::get_config_cached(
+			! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE,
+			! empty( $this->options['api_key'] ) ? $this->options['api_key'] : ''
+		);
+		if ( is_array( $config ) && ! empty( $config['templates'] ) && is_array( $config['templates'] ) ) {
+			foreach ( $config['templates'] as $t ) {
+				if ( isset( $t['id'] ) && (string) $t['id'] === (string) $template_id && ! empty( $t['name'] ) ) {
+					return (string) $t['name'];
+				}
+			}
+		}
+		return (string) $template_id;
 	}
 
 	/**

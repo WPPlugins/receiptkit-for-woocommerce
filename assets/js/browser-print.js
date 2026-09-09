@@ -1,0 +1,138 @@
+/**
+ * Browser print page glue.
+ *
+ * Waits for ReceiptKit's hosted renderer (window.ReceiptKitBrowserPrint), renders
+ * the inlined template + receipt data to SVG, shows a preview, and drives the
+ * Print / Download buttons. After a print, logs it to the order via admin-ajax.
+ */
+( function () {
+	'use strict';
+
+	var cfg = window.rkwcBrowserPrint || {};
+	var i18n = cfg.i18n || {};
+
+	var statusEl   = document.getElementById( 'rkwc-print-status' );
+	var previewEl  = document.getElementById( 'rkwc-print-preview' );
+	var printBtn   = document.getElementById( 'rkwc-print-btn' );
+	var downloadBt = document.getElementById( 'rkwc-download-btn' );
+
+	if ( ! cfg.ok || ! statusEl || ! previewEl ) {
+		return;
+	}
+
+	function setStatus( text, cls ) {
+		statusEl.textContent = text || '';
+		statusEl.className = 'rkwc-print-status' + ( cls ? ' is-' + cls : '' );
+	}
+
+	function showError( text ) {
+		setStatus( text, 'error' );
+		var notice = document.createElement( 'div' );
+		notice.className = 'notice notice-error inline';
+		var p = document.createElement( 'p' );
+		p.textContent = text;
+		notice.appendChild( p );
+		previewEl.parentNode.insertBefore( notice, previewEl );
+	}
+
+	/* Wait for the hosted renderer; it is enqueued before this file, but a slow
+	   or blocked network must degrade to a clear message, not a blank page. */
+	function waitForRenderer( attempts ) {
+		if ( window.ReceiptKitBrowserPrint && typeof window.ReceiptKitBrowserPrint.render === 'function' ) {
+			return Promise.resolve( window.ReceiptKitBrowserPrint );
+		}
+		if ( attempts <= 0 ) {
+			return Promise.reject( new Error( i18n.scriptError || 'Could not load the ReceiptKit renderer.' ) );
+		}
+		return new Promise( function ( resolve ) {
+			setTimeout( resolve, 150 );
+		} ).then( function () {
+			return waitForRenderer( attempts - 1 );
+		} );
+	}
+
+	var rendered = null;
+
+	function logPrint( ok, error ) {
+		try {
+			var body = new URLSearchParams();
+			body.append( 'action', 'rkwc_log_browser_print' );
+			body.append( '_wpnonce', cfg.logNonce || '' );
+			body.append( 'order_id', String( cfg.orderId || 0 ) );
+			body.append( 'refund_id', String( cfg.refundId || 0 ) );
+			body.append( 'template_id', cfg.templateId || '' );
+			body.append( 'template_name', cfg.templateName || '' );
+			body.append( 'ok', ok ? '1' : '0' );
+			if ( error ) {
+				body.append( 'error', String( error ).slice( 0, 300 ) );
+			}
+			fetch( cfg.ajaxUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: body.toString(),
+				keepalive: true
+			} ).catch( function () {} );
+		} catch ( e ) {
+			/* logging must never break printing */
+		}
+	}
+
+	function doPrint( rk ) {
+		if ( ! rendered ) {
+			return;
+		}
+		printBtn.disabled = true;
+		setStatus( i18n.printing || 'Opening the print dialog…', 'busy' );
+		rk.print( { svg: rendered.svg, width: rendered.width, height: rendered.height, title: cfg.title || 'Receipt' } )
+			.then( function () {
+				setStatus( i18n.printed || 'Sent to the print dialog.', 'ok' );
+				logPrint( true, '' );
+			} )
+			.catch( function ( err ) {
+				var msg = ( err && err.message ) ? err.message : String( err );
+				setStatus( ( i18n.renderError || 'Could not print:' ) + ' ' + msg, 'error' );
+				logPrint( false, msg );
+			} )
+			.then( function () {
+				printBtn.disabled = false;
+			} );
+	}
+
+	function safeFilename() {
+		var base = ( cfg.title || 'receipt' ).replace( /[^a-z0-9]+/gi, '-' ).replace( /^-+|-+$/g, '' ).toLowerCase();
+		return ( base || 'receipt' ) + '.svg';
+	}
+
+	setStatus( i18n.loading || 'Rendering receipt…', 'busy' );
+
+	waitForRenderer( 80 )
+		.then( function ( rk ) {
+			return rk.render( { template: cfg.template, data: cfg.data, fontBaseUrl: cfg.fontBaseUrl } ).then( function ( result ) {
+				rendered = result;
+				rk.mount( previewEl, { svg: result.svg, width: result.width, height: result.height } );
+				printBtn.disabled = false;
+				downloadBt.disabled = false;
+				setStatus( i18n.ready || 'Ready to print.', 'ok' );
+
+				printBtn.addEventListener( 'click', function () {
+					doPrint( rk );
+				} );
+				downloadBt.addEventListener( 'click', function () {
+					rk.download( { svg: result.svg, filename: safeFilename() } );
+				} );
+
+				if ( cfg.autoprint ) {
+					doPrint( rk );
+				}
+			} );
+		} )
+		.catch( function ( err ) {
+			var msg = ( err && err.message ) ? err.message : String( err );
+			if ( ! window.ReceiptKitBrowserPrint ) {
+				showError( i18n.scriptError || msg );
+			} else {
+				showError( ( i18n.renderError || 'Could not render the receipt:' ) + ' ' + msg );
+			}
+		} );
+} )();

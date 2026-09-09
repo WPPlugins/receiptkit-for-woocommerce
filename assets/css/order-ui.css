@@ -1,0 +1,70 @@
+/* Order edit screen meta box + orders list row action. */
+
+.rkwc-mb-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.rkwc-mb-hint {
+	margin-top: 4px;
+}
+
+.rkwc-mb-logtitle {
+	margin: 14px 0 6px;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: #50575e;
+}
+
+.rkwc-mb-log {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rkwc-mb-log li {
+	display: flex;
+	gap: 6px;
+	padding: 6px 0;
+	border-top: 1px solid #f0f0f1;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.rkwc-mb-log__status {
+	flex: 0 0 auto;
+	font-weight: 700;
+}
+
+.rkwc-mb-log li.is-ok .rkwc-mb-log__status {
+	color: #007017;
+}
+
+.rkwc-mb-log li.is-failed .rkwc-mb-log__status {
+	color: #b32d2e;
+}
+
+.rkwc-mb-log__body {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.rkwc-mb-log__meta,
+.rkwc-mb-log__time {
+	color: #646970;
+}
+
+.rkwc-mb-log__error {
+	color: #b32d2e;
+	word-break: break-word;
+}
+
+/* Orders list: printer icon for our row action (WooCommerce hides the label
+   and shows a Dashicon via ::after keyed on the action class). */
+.column-wc_actions a.rkwc_print::after,
+.wc-action-button-rkwc_print::after {
+	font-family: Dashicons !important;
+	content: "\f193" !important;
+}

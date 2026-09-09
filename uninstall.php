@@ -2,8 +2,9 @@
 /**
  * Uninstall cleanup for ReceiptKit for WooCommerce.
  *
- * Removes plugin options. Order meta (_rkwc_printed) is intentionally left in
- * place — it is harmless and preserves the print history on existing orders.
+ * Removes plugin options. Order meta (_rkwc_printed, _rkwc_print_log) is
+ * intentionally left in place — it is harmless and preserves the print history
+ * on existing orders.
  *
  * @package ReceiptKit_WooCommerce
  */
@@ -13,3 +14,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 delete_option( 'rkwc_options' );
+delete_option( 'rkwc_template_cache' );
+delete_option( 'rkwc_last_browser_template' );

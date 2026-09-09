@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       ReceiptKit for WooCommerce
  * Plugin URI:        https://www.receiptkit.io/docs/woocommerce?utm_source=woocommerce-plugin&utm_medium=plugin&utm_campaign=plugin-uri
- * Description:        Print receipts for online orders automatically on thermal printers. No PDFs, no browser print dialogs, no manual clicks. Use pre-made, custom-designed, or AI-generated templates.
- * Version:           1.1.0
+ * Description:        Print designed receipts for online orders on thermal printers. Print from your browser for free on any printer with a driver, or add the Receipt Bridge for silent automatic printing. Pre-made, custom-designed, or AI-generated templates.
+ * Version:           1.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -24,7 +24,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RKWC_VERSION', '1.1.0' );
+define( 'RKWC_VERSION', '1.2.0' );
+
+// Version of ReceiptKit's hosted browser-print renderer this plugin loads
+// (the path is versioned, so a plugin release always gets the build it was
+// tested with). See readme "External services".
+define( 'RKWC_BROWSER_PRINT_VERSION', '1.0.0' );
 define( 'RKWC_PLUGIN_FILE', __FILE__ );
 define( 'RKWC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RKWC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -82,6 +87,10 @@ add_action(
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-catalog.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-engine.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-bridge-status.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-print-log.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-template-cache.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-browser-print.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-order-ui.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-settings.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-plugin.php';
 

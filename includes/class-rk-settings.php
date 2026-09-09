@@ -111,6 +111,9 @@ class RKWC_Settings {
 				'saveNonce'      => wp_create_nonce( 'rkwc_save_rules' ),
 				'testNonce'      => wp_create_nonce( 'rkwc_test_rule' ),
 				'testPrintNonce' => wp_create_nonce( 'rkwc_test_print_ajax' ),
+				// Sample-receipt browser print (opens in a new tab); the row button
+				// appends &template=<rule's template>.
+				'browserPrintUrl' => RKWC_Browser_Print::url( array( 'sample' => 1 ) ),
 				'rules'      => array_values( $this->options['rules'] ),
 				'bridges'    => $this->bridges_for_js( $config ),
 				'printers'   => $this->printers_for_js( $config ),
@@ -128,6 +131,9 @@ class RKWC_Settings {
 	 */
 	private function builder_i18n() {
 		return array(
+			'browserPrint'    => __( 'Print in browser', 'receiptkit-for-woocommerce' ),
+			'browserPrintTip' => __( 'Print a sample receipt with this rule’s template from your browser — no bridge needed.', 'receiptkit-for-woocommerce' ),
+			'browserPrintNoTemplate' => __( 'Choose a template first', 'receiptkit-for-woocommerce' ),
 			'saving'          => __( 'Saving…', 'receiptkit-for-woocommerce' ),
 			'saved'           => __( 'Saved', 'receiptkit-for-woocommerce' ),
 			'saveFailed'      => __( 'Could not save:', 'receiptkit-for-woocommerce' ),
@@ -334,9 +340,19 @@ class RKWC_Settings {
 			$meta_keys = ( is_array( $stored_mk ) && ! empty( $stored_mk['meta_keys'] ) && is_array( $stored_mk['meta_keys'] ) ) ? $stored_mk['meta_keys'] : array();
 		}
 
+		$api_key = isset( $input['api_key'] ) ? trim( sanitize_text_field( $input['api_key'] ) ) : '';
+
+		// A different key or host means a different org: cached templates are stale.
+		$prev = get_option( RKWC_Plugin::OPTION_KEY, array() );
+		$prev = is_array( $prev ) ? $prev : array();
+		if ( ( isset( $prev['api_key'] ) ? $prev['api_key'] : '' ) !== $api_key || ( isset( $prev['api_base'] ) ? $prev['api_base'] : '' ) !== $api_base ) {
+			RKWC_Template_Cache::clear();
+			delete_option( RKWC_Browser_Print::LAST_TEMPLATE );
+		}
+
 		return array(
 			'api_base'  => $api_base,
-			'api_key'   => isset( $input['api_key'] ) ? trim( sanitize_text_field( $input['api_key'] ) ) : '',
+			'api_key'   => $api_key,
 			'rules'     => $rules,
 			'meta_keys' => $meta_keys,
 		);
@@ -609,7 +625,10 @@ class RKWC_Settings {
 		$docs_url      = self::tracked_url( $base, '/docs/getting-started', 'setup-guide' );
 		$link          = array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) );
 
-		echo '<p class="description">' . esc_html__( 'Four steps to print your first WooCommerce order — about five minutes.', 'receiptkit-for-woocommerce' ) . '</p>';
+		$has_key   = ! empty( $this->options['api_key'] ) && 0 === strpos( $this->options['api_key'], 'rk_' );
+		$sample_url = $has_key ? RKWC_Browser_Print::url( array( 'sample' => 1 ) ) : '';
+
+		echo '<p class="description">' . esc_html__( 'Print your first receipt in about two minutes — no printer software needed. Add the Receipt Bridge later for automatic printing.', 'receiptkit-for-woocommerce' ) . '</p>';
 
 		echo '<ol class="rkwc-steps">';
 
@@ -618,13 +637,6 @@ class RKWC_Settings {
 			/* translators: %s: receiptkit.io URL. */
 			__( 'Sign up free at <a href="%s" target="_blank" rel="noopener">receiptkit.io</a>.', 'receiptkit-for-woocommerce' ),
 			$site_url
-		), $link ) . '</span></li>';
-
-		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Install a Receipt Bridge', 'receiptkit-for-woocommerce' ) . '</span>';
-		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
-			/* translators: %s: downloads page URL. */
-			__( 'Download the <a href="%s" target="_blank" rel="noopener">Receipt Bridge</a> onto the computer or Raspberry Pi next to your receipt printer — it links the printer to ReceiptKit.', 'receiptkit-for-woocommerce' ),
-			$downloads_url
 		), $link ) . '</span></li>';
 
 		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Create a receipt template', 'receiptkit-for-woocommerce' ) . '</span>';
@@ -637,8 +649,26 @@ class RKWC_Settings {
 		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Paste your public key above', 'receiptkit-for-woocommerce' ) . '</span>';
 		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
 			/* translators: %s: API keys page URL. */
-			__( 'Copy your public key from <a href="%s" target="_blank" rel="noopener">Settings → API Keys</a>, paste it into the Connection field above, and save. Then build your print rules.', 'receiptkit-for-woocommerce' ),
+			__( 'Copy your public key from <a href="%s" target="_blank" rel="noopener">Settings → API Keys</a>, paste it into the Connection field above, and save.', 'receiptkit-for-woocommerce' ),
 			$keys_url
+		), $link ) . '</span></li>';
+
+		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Print your first receipt from your browser', 'receiptkit-for-woocommerce' ) . '</span>';
+		if ( '' !== $sample_url ) {
+			echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
+				/* translators: %s: sample print page URL. */
+				__( '<a href="%s" target="_blank" rel="noopener">Print a sample receipt</a> to any printer installed on this computer, or open any order and click Print in its ReceiptKit box.', 'receiptkit-for-woocommerce' ),
+				esc_url( $sample_url )
+			), $link ) . '</span></li>';
+		} else {
+			echo '<span class="rkwc-step-d">' . esc_html__( 'Once connected, print a sample receipt to any printer installed on this computer, or open any order and click Print in its ReceiptKit box.', 'receiptkit-for-woocommerce' ) . '</span></li>';
+		}
+
+		echo '<li><span class="rkwc-step-t">' . esc_html__( 'Optional: install a Receipt Bridge for automatic printing', 'receiptkit-for-woocommerce' ) . '</span>';
+		echo '<span class="rkwc-step-d">' . wp_kses( sprintf(
+			/* translators: %s: downloads page URL. */
+			__( 'Download the free <a href="%s" target="_blank" rel="noopener">Receipt Bridge</a> onto the computer or Raspberry Pi next to your receipt printer, then add a print rule. Orders then print by themselves — no dialog, no clicks.', 'receiptkit-for-woocommerce' ),
+			$downloads_url
 		), $link ) . '</span></li>';
 
 		echo '</ol>';
@@ -864,6 +894,10 @@ class RKWC_Settings {
 			wp_send_json_error( array( 'message' => $config->get_error_message() ) );
 		}
 
+		// A Connect/Refresh is the merchant asking for fresh data: drop the
+		// browser-print template cache too so edited templates show up next print.
+		RKWC_Template_Cache::clear();
+
 		wp_send_json_success(
 			array(
 				'bridges'   => $this->bridges_for_js( $config ),
@@ -1018,7 +1052,7 @@ class RKWC_Settings {
 	 *
 	 * @return array
 	 */
-	private static function sample_data() {
+	public static function sample_data() {
 		$money = static function ( $amount ) {
 			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
 		};
@@ -1070,7 +1104,7 @@ class RKWC_Settings {
 	 *
 	 * @return array
 	 */
-	private static function sample_refund_data() {
+	public static function sample_refund_data() {
 		$money = static function ( $amount ) {
 			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
 		};

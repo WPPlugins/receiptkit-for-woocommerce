@@ -4,15 +4,15 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Print receipts for online orders automatically on thermal printers. No PDFs, no browser dialogs, no manual clicks. Designed templates included.
+Print designed receipts for online orders on thermal printers. Free browser printing on any printer with a driver; silent automatic printing with the bridge.
 
 == Description ==
 
-**Print real receipts for your online orders** — not invoices, receipts. Rule-based printing of WooCommerce orders to thermal printers via ReceiptKit: silent printing on the events you choose, with no PDF step and no browser print dialog to click through. Start with polished pre-made templates (customer receipts, kitchen tickets, delivery/pickup tickets, gift receipts, packing slips, refund slips), design image- and font-rich receipts in our visual designer, or generate with AI authoring tools.
+**Print real receipts for your online orders** — not invoices, receipts. Two ways to print, with the same designed templates: **print from your browser** on any printer installed on your computer (free, unlimited, nothing to install), or add the free **Receipt Bridge** for **silent automatic printing** on the events you choose — no PDF step, no print dialog, no clicks. Start with polished pre-made templates (customer receipts, kitchen tickets, delivery/pickup tickets, gift receipts, packing slips, refund slips), design image- and font-rich receipts in our visual designer, or generate with AI authoring tools.
 
 Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line items with variations and product add-ons, totals, logo, QR codes, barcodes, huge order numbers your kitchen can read across the room — and pushes it to your printer over a fast cloud connection through a small bridge app running on your own network. Design the receipt once in the ReceiptKit editor; change it any time without touching code, and size every element independently.
 
@@ -20,6 +20,7 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 
 = What you can do =
 
+* **Print any order from your browser** — open an order, pick a template, click Print. The receipt is rendered in your browser and sent to whichever printer you choose in the print dialog, so it works with any printer that has a driver installed, thermal or not. Free and unlimited on every ReceiptKit plan. Each order also shows its **print history**.
 * Build **print rules**: *when* an order event happens (status change, refund, order created, or a manual button), *if* conditions on the order data are met, *then* print to the bridge, printer and template you choose.
 * Manage all your rules from one **overview table** — each with an enable/disable toggle and a **live health indicator** — and edit them in a focused pop-up.
 * See **live status** for every bridge and printer on your account, right on the settings screen, so you know a rule can actually reach its printer.
@@ -39,15 +40,16 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 = How it works =
 
 1. Design a receipt template in your ReceiptKit dashboard (or clone a "WooCommerce Order" or "WooCommerce Refund" template from the gallery).
-2. Install the free ReceiptKit bridge on a computer on the same network as your printer.
-3. Install this plugin, paste your ReceiptKit public key, and click Connect.
-4. Add a print rule (or start from a recipe) — choose when it runs, any conditions, and what to print. Changes save automatically.
-5. Orders print automatically.
+2. Install this plugin, paste your ReceiptKit public key, and click Connect.
+3. Open any order and click **Print** in its ReceiptKit box — the receipt prints from your browser to any printer on your computer. That's it for attended printing.
+4. Want receipts to print by themselves? Install the free ReceiptKit bridge on a computer on the same network as your printer, then add a print rule (or start from a recipe) — choose when it runs, any conditions, and what to print.
+5. Orders print automatically, silently, with no dialog.
 
 = Requirements =
 
 * An active [ReceiptKit](https://www.receiptkit.io/?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme) account and public API key.
-* The ReceiptKit bridge running next to a supported thermal printer (Star Micronics, Epson, or ESC/POS-compatible).
+* For browser printing: any printer installed on your computer with its manufacturer's driver.
+* For automatic printing: the ReceiptKit bridge running next to a supported thermal printer (Star Micronics, Epson, or ESC/POS-compatible).
 * WooCommerce 8.0+ (High-Performance Order Storage supported).
 
 == Installation ==
@@ -61,9 +63,13 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 
 == Frequently Asked Questions ==
 
+= How does browser printing work? =
+
+Open an order and click **Print** in the ReceiptKit box (or the printer icon in the orders list). The plugin renders your designed template with the order's data right in your browser and opens the normal print dialog; choose your receipt printer and print. It needs a printer installed on that computer with its manufacturer's driver (Star, Epson, and most others provide Windows and macOS drivers) — the driver converts the receipt for the printer, so there is nothing else to install. Set the paper size to your roll width (80 mm or 58 mm), margins to none, and turn off headers and footers. Cutting and the cash drawer are controlled by the driver's settings. On a dedicated counter PC, Chrome's `--kiosk-printing` flag prints straight to the default printer without a dialog. Browser printing is free and unlimited on every plan. For printing with no dialog and nobody at the computer — a kitchen printer, for example — install the Receipt Bridge and add a print rule.
+
 = Do I need a specific printer? =
 
-You need a thermal printer that speaks StarPRNT, Star Raster, or ESC/POS — that covers **Star Micronics**, **Epson**, **Rongta**, **Munbyn**, and most generic ESC/POS-compatible models. Tested end-to-end: the **Star mC-Print3** and **TSP100/TSP143** series, the **Epson TM-T88** series, the **Rongta RP326**, and **Munbyn 80mm** models. Check your exact model in the [printer compatibility matrix](https://www.receiptkit.io/docs/supported-printers?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme). If your printer doesn't work — an impact/dot-matrix model, or a brand that doesn't follow ESC/POS — use the **Request printer support** form on the settings screen to tell us the make and model, and we will email you when yours is supported.
+For **browser printing**, any printer installed on your computer works — thermal, inkjet or laser. For **automatic printing** through the bridge, you need a thermal printer that speaks StarPRNT, Star Raster, or ESC/POS — that covers **Star Micronics**, **Epson**, **Rongta**, **Munbyn**, and most generic ESC/POS-compatible models. Tested end-to-end: the **Star mC-Print3** and **TSP100/TSP143** series, the **Epson TM-T88** series, the **Rongta RP326**, and **Munbyn 80mm** models. Check your exact model in the [printer compatibility matrix](https://www.receiptkit.io/docs/supported-printers?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme). If your printer doesn't work — an impact/dot-matrix model, or a brand that doesn't follow ESC/POS — use the **Request printer support** form on the settings screen to tell us the make and model, and we will email you when yours is supported.
 
 = Where do I get an API key? =
 
@@ -99,13 +105,17 @@ No. Each rule prints an order (or refund) once, when its event happens after the
 
 == External services ==
 
-This plugin is a connector for **ReceiptKit** (https://www.receiptkit.io), the cloud receipt-printing service, and requires a ReceiptKit account. It communicates with ReceiptKit in three ways:
+This plugin is a connector for **ReceiptKit** (https://www.receiptkit.io), the cloud receipt-printing service, and requires a ReceiptKit account. It communicates with ReceiptKit in these ways:
 
-**1. Printing orders.** When a print rule runs (or you click Test print), the plugin sends the mapped order data — line items, totals, order and customer details, and any extra order fields you configure — to ReceiptKit's print API at `www.receiptkit.io`, authenticated with your public API key, so the receipt can be rendered and delivered to your printer.
+**1. Automatic printing (bridge).** When a print rule runs (or you click Test print), the plugin sends the mapped order data — line items, totals, order and customer details, and any extra order fields you configure — to ReceiptKit's print API at `www.receiptkit.io`, authenticated with your public API key, so the receipt can be rendered and delivered to your printer.
 
-**2. Settings screen (data + live status).** The settings screen loads your bridges, printers and templates from ReceiptKit's API to populate the rule editor. It also opens a single read-only WebSocket connection (MQTT over WSS) to ReceiptKit's live-status message broker at `a3cdv9umpaq1po-ats.iot.us-east-1.amazonaws.com` — an AWS IoT Core endpoint operated for ReceiptKit — authorized with your public API key, to show live bridge and printer status (online/offline, out of paper, cover open). This connection only receives status messages for your account; no order or customer data is sent over it. The MQTT client library (`mqtt.min.js`) is bundled with the plugin — no remote scripts, styles or images are loaded from this or any other host.
+**2. Browser printing.** Browser printing renders the receipt in your own browser; the order data never leaves it. To do that, the "Print receipt" page loads three things from your configured ReceiptKit host (`www.receiptkit.io` by default) over HTTPS, authenticated with your public API key where noted: (a) the **template definition** (your receipt design — layout, text and fields; authenticated), fetched by your server and cached locally for an hour; (b) ReceiptKit's **renderer script** (`/renderer/v1.0.0/receiptkit-browser-print.js`), the service's client-side component that turns a template plus order data into a printable receipt — loading it sends no order data, only the ordinary HTTP request; and (c) the **font files** your template uses, fetched by hash from ReceiptKit's public font endpoint. After a receipt is printed, the plugin sends a small **usage event** to ReceiptKit's API (event type, the template id, the order id, and "woocommerce" as the source) so your dashboard can show printing activity; no order contents are included.
 
-**3. Printer support requests.** If you submit the "Request printer support" form, the details you enter (printer make and model, order volume, your email, an optional note, and your store URL) are sent to ReceiptKit so we can follow up.
+**3. Settings screen (data + live status).** The settings screen loads your bridges, printers and templates from ReceiptKit's API to populate the rule editor. It also opens a single read-only WebSocket connection (MQTT over WSS) to ReceiptKit's live-status message broker at `a3cdv9umpaq1po-ats.iot.us-east-1.amazonaws.com` — an AWS IoT Core endpoint operated for ReceiptKit — authorized with your public API key, to show live bridge and printer status (online/offline, out of paper, cover open). This connection only receives status messages for your account; no order or customer data is sent over it. The MQTT client library (`mqtt.min.js`) is bundled with the plugin.
+
+**4. Printer support requests.** If you submit the "Request printer support" form, the details you enter (printer make and model, order volume, your email, an optional note, and your store URL) are sent to ReceiptKit so we can follow up.
+
+Apart from the ReceiptKit renderer script and font files described in (2), which are part of the ReceiptKit service and load only on the "Print receipt" page, no remote scripts, styles or images are loaded from any host.
 
 ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy](https://www.receiptkit.io/privacy). The live-status endpoint runs on Amazon Web Services: [AWS privacy notice](https://aws.amazon.com/privacy/), [AWS service terms](https://aws.amazon.com/service-terms/).
 
@@ -116,6 +126,12 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 3. The connection panel — link your store with your ReceiptKit public key; it shows live bridge and printer counts once connected.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: **Browser printing.** Print any order (or refund) from the order screen with your designed template, through your browser's print dialog, to any printer installed on your computer — no bridge required. Free and unlimited. Every order gets a **ReceiptKit** box with template choice, Preview and Print buttons, and a **print history** (bridge and browser prints, with who printed and whether it succeeded); the orders list gets a print icon; each rule row gets a "Print in browser" sample print.
+* New: template definitions are cached locally for an hour so browser prints keep working during a brief ReceiptKit outage.
+* Changed: the setup guide now gets you to a first browser print before suggesting the Receipt Bridge; the bridge is optional and only needed for silent automatic printing.
+* Docs: "External services" documents the hosted renderer script, template and font loads, and the usage event used by browser printing.
 
 = 1.1.0 =
 * New: Orderable integration. When the Orderable restaurant plugin is active, the service type, delivery/pickup date and time slot, location, table number and tip are added to every receipt as template fields automatically ({{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}}, {{tip}}), the rule builder gains an "Orderable" condition group, and one-click recipes for kitchen, delivery, pickup, table and customer-receipt rules appear. Pairs with the new "Orderable" templates in the ReceiptKit gallery.

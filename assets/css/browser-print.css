@@ -1,0 +1,108 @@
+/* Browser print page (WooCommerce → hidden "Print receipt" page). */
+
+.rkwc-print-wrap {
+	max-width: 1100px;
+}
+
+.rkwc-print-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-top: 8px;
+}
+
+.rkwc-print-title {
+	margin: 0 0 4px;
+	font-size: 22px;
+	line-height: 1.3;
+}
+
+.rkwc-print-sub {
+	margin: 0;
+}
+
+.rkwc-print-tplform {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+.rkwc-print-tplform select {
+	min-width: 220px;
+}
+
+.rkwc-print-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 16px 0 12px;
+}
+
+.rkwc-print-status {
+	color: #50575e;
+	font-size: 13px;
+}
+
+.rkwc-print-status.is-ok {
+	color: #007017;
+}
+
+.rkwc-print-status.is-error {
+	color: #b32d2e;
+}
+
+.rkwc-print-body {
+	display: grid;
+	grid-template-columns: minmax(280px, 460px) 1fr;
+	gap: 24px;
+	align-items: start;
+}
+
+@media ( max-width: 782px ) {
+	.rkwc-print-body {
+		grid-template-columns: 1fr;
+	}
+}
+
+.rkwc-print-preview {
+	background: #f0f0f1;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 16px;
+	min-height: 200px;
+	overflow: auto;
+}
+
+.rkwc-print-preview svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba( 0, 0, 0, 0.15 );
+}
+
+.rkwc-print-tips {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 4px 16px 12px;
+}
+
+.rkwc-print-tips h2 {
+	font-size: 14px;
+	margin: 12px 0 6px;
+}
+
+.rkwc-print-tips ul {
+	margin: 0;
+	padding-left: 18px;
+	list-style: disc;
+}
+
+.rkwc-print-tips li {
+	margin-bottom: 6px;
+}

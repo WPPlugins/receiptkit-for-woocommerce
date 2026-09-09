@@ -2,7 +2,8 @@
 /**
  * ReceiptKit cloud API client.
  *
- * Thin wrapper over the three ReceiptKit Bridge API endpoints the plugin needs.
+ * Thin wrapper over the ReceiptKit API endpoints the plugin needs (org config,
+ * bridge print, template JSON for browser printing, usage events).
  * All calls authenticate with the org's public API key (rk_pub_) as a Bearer
  * token — the plugin is a public-key-only client and never handles a secret key.
  * The heavy lifting (render → MQTT → bridge → printer) happens in the ReceiptKit
@@ -118,6 +119,58 @@ class RKWC_Api_Client {
 		}
 
 		return $this->request( 'POST', '/api/bridge/print', $body );
+	}
+
+	/**
+	 * Fetch a template's definition (settings, elements, properties) for
+	 * browser printing. Public-key readable; org-scoped server-side.
+	 *
+	 * @param string $template_id Template UUID.
+	 * @return array|WP_Error { id, name, updated_at, archived_at, settings, elements, properties } or error.
+	 */
+	public function get_template( $template_id ) {
+		$template_id = trim( (string) $template_id );
+		if ( '' === $template_id || ! preg_match( '/^[A-Za-z0-9_-]+$/', $template_id ) ) {
+			return new WP_Error( 'rkwc_bad_template_id', __( 'Invalid template id.', 'receiptkit-for-woocommerce' ) );
+		}
+		$res = $this->request( 'GET', '/api/org/templates/' . rawurlencode( $template_id ) );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return is_array( $res ) ? $res : array();
+	}
+
+	/**
+	 * Send a fire-and-forget usage event (e.g. a browser print) so ReceiptKit
+	 * can show activity in the dashboard. Non-blocking: never delays or fails
+	 * the caller. Nothing about the order beyond its id is sent.
+	 *
+	 * @param array $event { type, templateId, source, meta }.
+	 */
+	public function send_event( array $event ) {
+		if ( ! $this->has_key() ) {
+			return;
+		}
+		$event = wp_parse_args(
+			$event,
+			array(
+				'type'   => 'browser_print',
+				'source' => 'woocommerce',
+			)
+		);
+		wp_remote_post(
+			$this->base_url . '/api/org/events',
+			array(
+				'blocking' => false,
+				'timeout'  => 2,
+				'headers'  => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+					'Accept'        => 'application/json',
+				),
+				'body'     => wp_json_encode( $event ),
+			)
+		);
 	}
 
 	/**

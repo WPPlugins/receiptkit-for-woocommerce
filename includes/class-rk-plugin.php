@@ -54,6 +54,16 @@ class RKWC_Plugin {
 		$bridge_status = new RKWC_Bridge_Status( $options );
 		$bridge_status->register();
 
+		// Browser printing: the hidden "Print receipt" page (renders the designed
+		// receipt in the browser via ReceiptKit's hosted renderer and prints
+		// through the OS dialog) plus the order-screen meta box, list action, and
+		// print history.
+		$browser_print = new RKWC_Browser_Print( $options );
+		$browser_print->register();
+
+		$order_ui = new RKWC_Order_UI( $options, $browser_print );
+		$order_ui->register();
+
 		// "Settings" link on the Plugins screen.
 		add_filter( 'plugin_action_links_' . RKWC_PLUGIN_BASENAME, array( $this, 'action_links' ) );
 	}

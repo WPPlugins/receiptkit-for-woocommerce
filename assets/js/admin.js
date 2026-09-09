@@ -546,9 +546,28 @@
 			onclick: function ( e ) { testPrintRule( rule, e.target, testMsg ); }
 		} );
 
+		// Browser print: a sample receipt with this rule's template, printed from
+		// this browser through the OS dialog — works before any bridge exists.
+		var hasTemplate = !! rule.template_id;
+		var browserBtn = el( 'button', {
+			type: 'button',
+			'class': 'button button-small rkwc-act-browser',
+			text: i18n.browserPrint || 'Print in browser',
+			title: hasTemplate ? ( i18n.browserPrintTip || '' ) : ( i18n.browserPrintNoTemplate || 'Choose a template first' ),
+			disabled: ( hasTemplate && R.browserPrintUrl ) ? false : 'disabled',
+			onclick: function () {
+				if ( ! R.browserPrintUrl || ! rule.template_id ) {
+					return;
+				}
+				var url = R.browserPrintUrl + ( R.browserPrintUrl.indexOf( '?' ) === -1 ? '?' : '&' ) + 'template=' + encodeURIComponent( rule.template_id );
+				window.open( url, '_blank', 'noopener' );
+			}
+		} );
+
 		var actions = el( 'td', { 'class': 'rkwc-cell-actions' }, [
 			el( 'div', { 'class': 'rkwc-rowbtns' }, [
 				testBtn,
+				browserBtn,
 				el( 'button', { type: 'button', 'class': 'button button-small rkwc-act-edit', text: i18n.edit || 'Edit', onclick: function () { openModal( rule, false ); } } ),
 				el( 'button', { type: 'button', 'class': 'button-link rkwc-act-dup', text: i18n.duplicate || 'Duplicate', onclick: function () {
 					var copy = JSON.parse( JSON.stringify( rule ) );
