@@ -62,7 +62,7 @@ class RKWC_Order_UI {
 				array( $this, 'render_meta_box' ),
 				$screen,
 				'side',
-				'default'
+				'high'
 			);
 		}
 	}

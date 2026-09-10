@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,9 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.2.2 =
+* Improved: the ReceiptKit box on the order screen now sits at the top of the sidebar, next to Order actions, instead of below the order notes.
 
 = 1.2.1 =
 * Fix: the "Print receipt" page returned "Sorry, you are not allowed to access this page" in 1.2.0 (hidden admin page registration). Browser printing now works from the order screen, the orders list, and the settings sample button.
