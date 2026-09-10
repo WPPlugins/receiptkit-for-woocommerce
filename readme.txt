@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,12 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: **Print any receipt to any printer from the order screen.** The ReceiptKit box is now a simple chooser — pick a receipt and a printer, click Print. "This computer" prints through your browser's print dialog; a named printer prints through your Receipt Bridge in place, with the result shown right there and no page reload. Your last choice becomes the default.
+* New: a **Receipt** column in the orders list: one click prints the default receipt to the default printer; the caret opens the chooser. Shows by default on both order storage modes.
+* Changed: the "Print receipt" preview page has the same Receipt and Printer choices, prefilled from where you opened it, and its Print button sends to the selected printer.
+* Changed: the print history names the printer for bridge prints.
 
 = 1.2.3 =
 * New: when a store prints 10 or more receipts from the browser in a week and has no Receipt Bridge yet, the settings page suggests installing the free bridge for automatic printing (with a "Remind me later" that hides it for two weeks). The counts come from ReceiptKit; browser prints are never metered.

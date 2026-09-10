@@ -78,8 +78,64 @@
 		}
 	}
 
+	/* Printer select: "browser" = this computer's print dialog; anything else is
+	   a printer on the account, reached through the bridge via admin-ajax. */
+	var printerSel = document.getElementById( 'rkwc-print-printer' );
+
+	function selectedPrinter() {
+		return printerSel ? printerSel.value : 'browser';
+	}
+
+	function syncTips() {
+		var mode = selectedPrinter() === 'browser' ? 'browser' : 'bridge';
+		document.querySelectorAll( '[data-rkwc-tips]' ).forEach( function ( el ) {
+			el.hidden = el.getAttribute( 'data-rkwc-tips' ) !== mode;
+		} );
+	}
+
+	if ( printerSel ) {
+		printerSel.addEventListener( 'change', syncTips );
+		syncTips();
+	}
+
+	function bridgePrint() {
+		printBtn.disabled = true;
+		setStatus( i18n.sending || 'Sending to the printer…', 'busy' );
+		var body = new URLSearchParams();
+		body.append( 'action', cfg.printAction || 'rkwc_print_now' );
+		body.append( '_wpnonce', cfg.printNonce || '' );
+		body.append( 'order_id', String( cfg.orderId || 0 ) );
+		body.append( 'refund_id', String( cfg.refundId || 0 ) );
+		body.append( 'template_id', cfg.templateId || '' );
+		body.append( 'printer', selectedPrinter() );
+		fetch( cfg.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: body.toString()
+		} )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) {
+				if ( j && j.success ) {
+					setStatus( ( j.data && j.data.message ) || 'Sent.', 'ok' );
+				} else {
+					setStatus( ( i18n.sendFailed || 'Print failed:' ) + ' ' + ( ( j && j.data && j.data.message ) || '' ), 'error' );
+				}
+			} )
+			.catch( function () {
+				setStatus( i18n.network || 'Could not reach the site. Try again.', 'error' );
+			} )
+			.then( function () {
+				printBtn.disabled = false;
+			} );
+	}
+
 	function doPrint( rk ) {
 		if ( ! rendered ) {
+			return;
+		}
+		if ( selectedPrinter() !== 'browser' ) {
+			bridgePrint();
 			return;
 		}
 		printBtn.disabled = true;
@@ -122,7 +178,8 @@
 					rk.download( { svg: result.svg, filename: safeFilename() } );
 				} );
 
-				if ( cfg.autoprint ) {
+				// Auto-print only means "open the dialog now"; never auto-send to a bridge.
+				if ( cfg.autoprint && selectedPrinter() === 'browser' ) {
 					doPrint( rk );
 				}
 			} );

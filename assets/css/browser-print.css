@@ -106,3 +106,18 @@
 .rkwc-print-tips li {
 	margin-bottom: 6px;
 }
+
+/* Receipt + Printer fields in the header form */
+.rkwc-print-field {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.rkwc-print-field[hidden] {
+	display: none;
+}
+
+.rkwc-print-tips p {
+	margin: 0;
+}

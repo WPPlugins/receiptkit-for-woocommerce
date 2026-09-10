@@ -72,6 +72,9 @@ class RKWC_Browser_Print {
 		if ( ! empty( $args['sample'] ) ) {
 			$query['sample'] = '1';
 		}
+		if ( ! empty( $args['printer'] ) ) {
+			$query['printer'] = sanitize_text_field( (string) $args['printer'] );
+		}
 		// Not wp_nonce_url(): that HTML-escapes the result, and callers put this
 		// through esc_url()/wp_localize_script() themselves.
 		$query['_wpnonce'] = wp_create_nonce( self::NONCE_ACTION );
@@ -161,11 +164,18 @@ class RKWC_Browser_Print {
 			'refundId'    => 0,
 			'templateId'  => '',
 			'templateName' => '',
+			'printer'     => 'browser',
+			'printers'    => array(),
+			'printAction' => 'rkwc_print_now',
+			'printNonce'  => wp_create_nonce( 'rkwc_print_now' ),
 			'i18n'        => array(
 				'loading'     => __( 'Rendering receipt…', 'receiptkit-for-woocommerce' ),
 				'ready'       => __( 'Ready to print.', 'receiptkit-for-woocommerce' ),
 				'printing'    => __( 'Opening the print dialog…', 'receiptkit-for-woocommerce' ),
 				'printed'     => __( 'Sent to the print dialog.', 'receiptkit-for-woocommerce' ),
+				'sending'     => __( 'Sending to the printer…', 'receiptkit-for-woocommerce' ),
+				'sendFailed'  => __( 'Print failed:', 'receiptkit-for-woocommerce' ),
+				'network'     => __( 'Could not reach the site. Try again.', 'receiptkit-for-woocommerce' ),
 				'renderError' => __( 'Could not render the receipt:', 'receiptkit-for-woocommerce' ),
 				'scriptError' => sprintf(
 					/* translators: %s: ReceiptKit host URL. */
@@ -253,6 +263,21 @@ class RKWC_Browser_Print {
 		$data['templateId']   = $template_id;
 		$data['templateName'] = isset( $template['name'] ) ? (string) $template['name'] : '';
 
+		// Printer: from the link that opened this page, else the store's last
+		// choice, else "This computer". Only known printers are accepted.
+		$printers  = $this->printers();
+		$endpoints = wp_list_pluck( $printers, 'endpoint' );
+		$printer   = isset( $_GET['printer'] ) ? sanitize_text_field( wp_unslash( $_GET['printer'] ) ) : '';
+		if ( '' === $printer ) {
+			$saved   = get_option( 'rkwc_manual_print_defaults', array() );
+			$printer = is_array( $saved ) && ! empty( $saved['printer'] ) ? (string) $saved['printer'] : 'browser';
+		}
+		if ( 'browser' !== $printer && ! in_array( $printer, $endpoints, true ) ) {
+			$printer = 'browser';
+		}
+		$data['printer']  = $printer;
+		$data['printers'] = $printers;
+
 		return $data;
 	}
 
@@ -297,12 +322,24 @@ class RKWC_Browser_Print {
 							<input type="hidden" name="sample" value="1" />
 						<?php endif; ?>
 						<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>" />
-						<label for="rkwc-print-template"><?php esc_html_e( 'Template', 'receiptkit-for-woocommerce' ); ?></label>
-						<select name="template" id="rkwc-print-template" onchange="this.form.submit()">
-							<?php foreach ( $templates as $t ) : ?>
-								<option value="<?php echo esc_attr( $t['id'] ); ?>" <?php selected( $t['id'], $current_tid ); ?>><?php echo esc_html( $t['name'] ); ?></option>
-							<?php endforeach; ?>
-						</select>
+						<span class="rkwc-print-field">
+							<label for="rkwc-print-template"><?php esc_html_e( 'Receipt', 'receiptkit-for-woocommerce' ); ?></label>
+							<select name="template" id="rkwc-print-template" onchange="this.form.submit()">
+								<?php foreach ( $templates as $t ) : ?>
+									<option value="<?php echo esc_attr( $t['id'] ); ?>" <?php selected( $t['id'], $current_tid ); ?>><?php echo esc_html( $t['name'] ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</span>
+						<?php // Sample prints have no order to send to a bridge — browser only. ?>
+						<span class="rkwc-print-field" <?php echo $order_id ? '' : 'hidden'; ?>>
+							<label for="rkwc-print-printer"><?php esc_html_e( 'Printer', 'receiptkit-for-woocommerce' ); ?></label>
+							<select name="printer" id="rkwc-print-printer">
+								<option value="browser" <?php selected( 'browser', $d['printer'] ); ?>><?php esc_html_e( 'This computer (print dialog)', 'receiptkit-for-woocommerce' ); ?></option>
+								<?php foreach ( (array) $d['printers'] as $p ) : ?>
+									<option value="<?php echo esc_attr( $p['endpoint'] ); ?>" <?php selected( $p['endpoint'], $d['printer'] ); ?>><?php echo esc_html( $p['label'] ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</span>
 						<noscript><button type="submit" class="button"><?php esc_html_e( 'Change', 'receiptkit-for-woocommerce' ); ?></button></noscript>
 					</form>
 				<?php endif; ?>
@@ -319,7 +356,11 @@ class RKWC_Browser_Print {
 				</div>
 				<div class="rkwc-print-body">
 					<div class="rkwc-print-preview" id="rkwc-print-preview" aria-label="<?php esc_attr_e( 'Receipt preview', 'receiptkit-for-woocommerce' ); ?>"></div>
-					<div class="rkwc-print-tips">
+					<div class="rkwc-print-tips" data-rkwc-tips="bridge" <?php echo 'browser' === $d['printer'] ? 'hidden' : ''; ?>>
+						<h2><?php esc_html_e( 'Printing through your bridge', 'receiptkit-for-woocommerce' ); ?></h2>
+						<p><?php esc_html_e( 'Print sends this receipt to the selected printer through your Receipt Bridge — no dialog, cut and drawer as configured on the bridge. The result appears next to the button and in the order’s print history.', 'receiptkit-for-woocommerce' ); ?></p>
+					</div>
+					<div class="rkwc-print-tips" data-rkwc-tips="browser" <?php echo 'browser' === $d['printer'] ? '' : 'hidden'; ?>>
 						<h2><?php esc_html_e( 'Printing tips', 'receiptkit-for-woocommerce' ); ?></h2>
 						<ul>
 							<li><?php esc_html_e( 'Choose your receipt printer as the destination. It must be installed with its manufacturer driver.', 'receiptkit-for-woocommerce' ); ?></li>
@@ -450,6 +491,68 @@ class RKWC_Browser_Print {
 			);
 		}
 		return $out;
+	}
+
+	/** @var array|null Memoized printers list. */
+	private $printers_cache = null;
+
+	/**
+	 * Printers on the org, from the briefly cached config, labelled for humans:
+	 * "Kitchen (Star mC-Print3) · McGregor Pi" — name, model when it adds
+	 * information, and the bridge so identical models stay tellable apart.
+	 *
+	 * @return array [ { endpoint, label, bridgeId } ]
+	 */
+	public function printers() {
+		if ( null !== $this->printers_cache ) {
+			return $this->printers_cache;
+		}
+		$this->printers_cache = array();
+		if ( ! $this->has_key() ) {
+			return $this->printers_cache;
+		}
+		$config = RKWC_Api_Client::get_config_cached( $this->api_base(), $this->options['api_key'] );
+		if ( is_array( $config ) && ! empty( $config['printers'] ) && is_array( $config['printers'] ) ) {
+			foreach ( $config['printers'] as $p ) {
+				if ( empty( $p['printerEndpoint'] ) ) {
+					continue;
+				}
+				$name   = ! empty( $p['name'] ) ? (string) $p['name'] : '';
+				$model  = ! empty( $p['model'] ) ? (string) $p['model'] : '';
+				$bridge = ! empty( $p['bridgeName'] ) ? (string) $p['bridgeName'] : '';
+				$label  = '' !== $name ? $name : ( '' !== $model ? $model : __( 'Unnamed printer', 'receiptkit-for-woocommerce' ) );
+				if ( '' !== $name && '' !== $model && $name !== $model ) {
+					$label .= ' (' . $model . ')';
+				}
+				if ( '' !== $bridge ) {
+					$label .= ' · ' . $bridge;
+				}
+				$this->printers_cache[] = array(
+					'endpoint' => (string) $p['printerEndpoint'],
+					'label'    => $label,
+					'bridgeId' => ! empty( $p['bridgeId'] ) ? (string) $p['bridgeId'] : '',
+				);
+			}
+		}
+		return $this->printers_cache;
+	}
+
+	/**
+	 * Label for a printer endpoint, or "This computer" for the browser.
+	 *
+	 * @param string $endpoint Printer endpoint or 'browser'.
+	 * @return string
+	 */
+	public function printer_label( $endpoint ) {
+		if ( 'browser' === $endpoint ) {
+			return __( 'This computer', 'receiptkit-for-woocommerce' );
+		}
+		foreach ( $this->printers() as $p ) {
+			if ( $p['endpoint'] === $endpoint ) {
+				return $p['label'];
+			}
+		}
+		return (string) $endpoint;
 	}
 
 	/**

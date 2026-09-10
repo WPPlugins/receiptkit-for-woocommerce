@@ -17,3 +17,4 @@ delete_option( 'rkwc_options' );
 delete_option( 'rkwc_template_cache' );
 delete_option( 'rkwc_last_browser_template' );
 delete_option( 'rkwc_nudge_dismissed_until' );
+delete_option( 'rkwc_manual_print_defaults' );

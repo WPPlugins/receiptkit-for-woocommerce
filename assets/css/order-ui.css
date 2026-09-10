@@ -1,17 +1,70 @@
-/* Order edit screen meta box + orders list row action. */
+/* Manual printing: order-screen meta box + orders-list "Receipt" column. */
 
-.rkwc-mb-actions {
+/* Chooser (shared by the meta box and the row popover) */
+.rkwc-chooser__row {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	margin-bottom: 8px;
+}
+
+.rkwc-chooser__row label {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: #50575e;
+}
+
+.rkwc-chooser__row select {
+	width: 100%;
+	max-width: none;
+}
+
+.rkwc-chooser__actions {
 	display: flex;
 	gap: 6px;
+	align-items: center;
 }
 
-.rkwc-mb-hint {
-	margin-top: 4px;
+.rkwc-chooser__actions .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 1.6;
+	vertical-align: text-bottom;
+	margin-right: 2px;
 }
 
+.rkwc-chooser__status {
+	margin: 6px 0 0;
+	min-height: 1.2em;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.rkwc-chooser__status.is-busy,
+.rkwc-row__status.is-busy {
+	color: #646970;
+}
+
+.rkwc-chooser__status.is-ok,
+.rkwc-row__status.is-ok {
+	color: #007017;
+}
+
+.rkwc-chooser__status.is-error,
+.rkwc-row__status.is-error {
+	color: #b32d2e;
+}
+
+.rkwc-chooser__hint {
+	margin: 6px 0 0;
+}
+
+/* Print history */
 .rkwc-mb-logtitle {
 	margin: 14px 0 6px;
-	font-size: 12px;
+	font-size: 11px;
 	text-transform: uppercase;
 	letter-spacing: 0.02em;
 	color: #50575e;
@@ -61,10 +114,118 @@
 	word-break: break-word;
 }
 
-/* Orders list: printer icon for our row action (WooCommerce hides the label
-   and shows a Dashicon via ::after keyed on the action class). */
-.column-wc_actions a.rkwc_print::after,
-.wc-action-button-rkwc_print::after {
-	font-family: Dashicons !important;
-	content: "\f193" !important;
+/* Orders list: "Receipt" column */
+.wp-list-table .column-rkwc_print {
+	width: 110px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.rkwc-row {
+	position: relative;
+	display: inline-block;
+	text-align: left;
+}
+
+.rkwc-row__group {
+	display: inline-flex;
+}
+
+.rkwc-row__group .button {
+	min-height: 30px;
+	padding: 0 6px;
+	line-height: 28px;
+}
+
+.rkwc-row__print {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.rkwc-row__more {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	margin-left: -1px;
+	padding: 0 3px !important;
+}
+
+.rkwc-row__group .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	line-height: 28px;
+	vertical-align: top;
+}
+
+.rkwc-row__more .dashicons {
+	font-size: 14px;
+	width: 14px;
+}
+
+/* Result badge: icon only, message in the tooltip (and in the popover). */
+.rkwc-row__status {
+	display: inline-block;
+	vertical-align: top;
+	width: 30px;
+	height: 30px;
+	margin-left: 2px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	font-size: 0;
+}
+
+.rkwc-row__status[hidden] {
+	display: none;
+}
+
+.rkwc-row__status::before {
+	font-family: dashicons;
+	font-size: 20px;
+	line-height: 30px;
+	display: block;
+	width: 30px;
+	text-align: center;
+}
+
+.rkwc-row__status.is-busy::before {
+	content: "\f463";
+	color: #646970;
+	animation: rkwc-spin 1s linear infinite;
+}
+
+.rkwc-row__status.is-ok::before {
+	content: "\f147";
+	color: #007017;
+}
+
+.rkwc-row__status.is-error::before {
+	content: "\f534";
+	color: #b32d2e;
+}
+
+@keyframes rkwc-spin {
+	to { transform: rotate(360deg); }
+}
+
+.rkwc-row__menu {
+	position: absolute;
+	z-index: 100;
+	top: calc(100% + 4px);
+	left: 0;
+	width: 280px;
+	padding: 10px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.rkwc-row__menu[hidden] {
+	display: none;
+}
+
+.rkwc-row__menu .rkwc-chooser__hint {
+	display: none;
 }
