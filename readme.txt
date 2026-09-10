@@ -4,11 +4,11 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Print designed receipts for online orders on thermal printers. Free browser printing on any printer with a driver; silent automatic printing with the bridge.
+Print designed receipts for online orders on thermal printers. Free browser printing on any printer; silent automatic printing with the bridge.
 
 == Description ==
 
@@ -124,8 +124,12 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 1. The ReceiptKit settings screen — your print rules, each with an enable/disable toggle, a live health indicator, and a per-row Test print, plus the "request printer support" form for printers not yet on the supported list.
 2. The print rule editor — a When / If / Then automation in a focused pop-up, with a bridge → printer → template print destination.
 3. The connection panel — link your store with your ReceiptKit public key; it shows live bridge and printer counts once connected.
+4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.2.1 =
+* Fix: the "Print receipt" page returned "Sorry, you are not allowed to access this page" in 1.2.0 (hidden admin page registration). Browser printing now works from the order screen, the orders list, and the settings sample button.
 
 = 1.2.0 =
 * New: **Browser printing.** Print any order (or refund) from the order screen with your designed template, through your browser's print dialog, to any printer installed on your computer — no bridge required. Free and unlimited. Every order gets a **ReceiptKit** box with template choice, Preview and Print buttons, and a **print history** (bridge and browser prints, with who printed and whether it succeeded); the orders list gets a print icon; each rule row gets a "Print in browser" sample print.

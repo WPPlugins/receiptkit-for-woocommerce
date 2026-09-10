@@ -499,7 +499,7 @@ class RKWC_Settings {
 								printf(
 									/* translators: %s: URL to the API keys settings page. */
 									wp_kses( __( 'Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href="%s" target="_blank" rel="noopener">ReceiptKit dashboard → API Keys</a>. Safe to store here — it can print and read status, nothing more.', 'receiptkit-for-woocommerce' ), array( 'code' => array(), 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
-									self::tracked_url( $o['api_base'], '/dashboard/api-keys', 'connection-hint' )
+									esc_url( self::tracked_url( $o['api_base'], '/dashboard/api-keys', 'connection-hint' ) )
 								);
 								?>
 							</span>

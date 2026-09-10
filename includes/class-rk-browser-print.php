@@ -92,19 +92,21 @@ class RKWC_Browser_Print {
 	/* ──────────────────────────── Admin page ─────────────────────────── */
 
 	/**
-	 * Register the page under WooCommerce, then hide it from the menu. The page
-	 * stays reachable by URL (both legacy and HPOS order screens link to it).
+	 * Register the page without a menu entry. An empty parent slug is the
+	 * documented way to hide a page while keeping it reachable by URL; removing
+	 * a registered submenu instead makes WordPress recompute the page's parent
+	 * and deny access ("Sorry, you are not allowed to access this page").
+	 * Both legacy and HPOS order screens link to it.
 	 */
 	public function add_page() {
 		$this->hook_suffix = add_submenu_page(
-			'woocommerce',
+			'',
 			__( 'Print receipt', 'receiptkit-for-woocommerce' ),
 			__( 'Print receipt', 'receiptkit-for-woocommerce' ),
 			'manage_woocommerce',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
 		);
-		remove_submenu_page( 'woocommerce', self::PAGE_SLUG );
 	}
 
 	/**
