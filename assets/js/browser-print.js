@@ -108,6 +108,9 @@
 		body.append( 'refund_id', String( cfg.refundId || 0 ) );
 		body.append( 'template_id', cfg.templateId || '' );
 		body.append( 'printer', selectedPrinter() );
+		if ( cfg.sample ) {
+			body.append( 'sample', '1' );
+		}
 		fetch( cfg.ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',

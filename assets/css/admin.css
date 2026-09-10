@@ -1383,3 +1383,203 @@ body.rkwc-modal-open {
 	padding: 8px 0 2px;
 	justify-content: flex-start;
 }
+
+/* ── One-click connect ────────────────────────────────────────────────── */
+.rkwc-connect-form {
+	display: inline-block;
+	margin: 0;
+}
+
+.rkwc-connect-cta__actions {
+	margin: 0 0 12px;
+}
+
+.rkwc-connect-cta__alt {
+	margin: 0;
+	font-size: 12px;
+}
+
+.rkwc-connect-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 0 0 6px;
+}
+
+.rkwc-connect-actions__hint {
+	margin: 0 0 14px;
+}
+
+.rkwc-manual-key {
+	margin-bottom: 14px;
+}
+
+.rkwc-wrap .rkwc-btn-danger {
+	color: #b91c1c;
+	border-color: #fca5a5;
+}
+
+.rkwc-wrap .rkwc-btn-danger:hover {
+	color: #991b1b;
+	border-color: #f87171;
+	background: #fef2f2;
+}
+
+/* ── Settings tabs ────────────────────────────────────────────────────── */
+.rkwc-tabs.nav-tab-wrapper {
+	margin: 18px 0 16px;
+	padding-top: 0;
+}
+
+.rkwc-tabpanel[hidden] {
+	display: none;
+}
+
+.rkwc-card__head--row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.rkwc-card__actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	flex: 0 0 auto;
+}
+
+/* ── Templates tab ────────────────────────────────────────────────────── */
+.rkwc-tplgrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	gap: 16px;
+	padding: 4px 0 8px;
+}
+
+.rkwc-tplcard {
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.rkwc-tplcard__thumb {
+	position: relative;
+	height: 220px;
+	overflow: hidden;
+	background: #f0f0f1;
+	padding: 12px 24px 0;
+	box-sizing: border-box;
+}
+
+.rkwc-tplcard__thumb svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.rkwc-tplcard__thumb::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 48px;
+	background: linear-gradient(to bottom, rgba(240, 240, 241, 0), #f0f0f1);
+	pointer-events: none;
+}
+
+.rkwc-tplcard__thumb.is-error::after {
+	display: none;
+}
+
+.rkwc-tplcard__spinner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 22px;
+	height: 22px;
+	margin: -11px 0 0 -11px;
+	border: 3px solid #c3c4c7;
+	border-top-color: #2271b1;
+	border-radius: 50%;
+	animation: rkwc-tplspin 0.9s linear infinite;
+}
+
+@keyframes rkwc-tplspin {
+	to { transform: rotate(360deg); }
+}
+
+.rkwc-tplcard__body {
+	padding: 10px 12px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.rkwc-tplcard__name {
+	font-weight: 600;
+	font-size: 13px;
+	line-height: 1.3;
+}
+
+.rkwc-tplcard__meta {
+	font-size: 11px;
+	color: #646970;
+}
+
+.rkwc-tplcard__error {
+	font-size: 11px;
+	color: #b32d2e;
+	word-break: break-word;
+}
+
+.rkwc-tplcard__actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.rkwc-empty {
+	padding: 24px 8px 8px;
+	max-width: 640px;
+}
+
+.rkwc-empty h3 {
+	margin: 0 0 6px;
+}
+
+.rkwc-empty__actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+/* ── Printers tab ─────────────────────────────────────────────────────── */
+.rkwc-device--local {
+	margin-bottom: 16px;
+}
+
+.rkwc-device__note {
+	margin: 6px 0 0;
+}
+
+.rkwc-devices__title {
+	margin: 8px 0 8px;
+	font-size: 13px;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	color: #50575e;
+}
+
+.rkwc-devices__foot {
+	margin-top: 10px;
+}

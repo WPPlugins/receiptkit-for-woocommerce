@@ -1,4 +1,6 @@
 /**
+
+
  * ReceiptKit for WooCommerce — admin rule manager.
  *
  * An overview table of print rules (each with an enable/disable toggle, a live
@@ -54,8 +56,10 @@
 		}
 	} );
 
-	// First run: no account connected yet → open straight to Connect.
-	if ( wrap && '0' === wrap.getAttribute( 'data-rkwc-connected' ) ) {
+	// First run with no one-click connect available (plain-http store): open
+	// straight to the manual key field. When one-click is available the page
+	// itself carries the Connect button, so leave the modal closed.
+	if ( wrap && '0' === wrap.getAttribute( 'data-rkwc-connected' ) && ! document.querySelector( '.rkwc-connect-cta .rkwc-connect-form' ) ) {
 		open();
 	}
 } )();
@@ -534,40 +538,24 @@
 			detail
 		] );
 
-		// Actions.
-		var printable = ruleIsComplete( rule );
+		// Actions. "Preview / Print" opens the sample print page in a new tab with
+		// the receipt and printer prefilled from the rule ("This computer" when the
+		// rule has no printer). That page has the same choices and the Print button.
 		var testMsg = el( 'span', { 'class': 'rkwc-testmsg' } );
-		var testBtn = el( 'button', {
+		var previewPrintBtn = el( 'button', {
 			type: 'button',
-			'class': 'button button-small rkwc-act-test',
-			text: i18n.testPrint || 'Test print',
-			title: printable ? '' : ( i18n.testNotReady || 'Set a printer and template first' ),
-			disabled: printable ? false : 'disabled',
-			onclick: function ( e ) { testPrintRule( rule, e.target, testMsg ); }
-		} );
-
-		// Browser print: a sample receipt with this rule's template, printed from
-		// this browser through the OS dialog — works before any bridge exists.
-		var hasTemplate = !! rule.template_id;
-		var browserBtn = el( 'button', {
-			type: 'button',
-			'class': 'button button-small rkwc-act-browser',
-			text: i18n.browserPrint || 'Print in browser',
-			title: hasTemplate ? ( i18n.browserPrintTip || '' ) : ( i18n.browserPrintNoTemplate || 'Choose a template first' ),
-			disabled: ( hasTemplate && R.browserPrintUrl ) ? false : 'disabled',
+			'class': 'button button-small rkwc-act-preview',
+			text: i18n.previewPrint || 'Preview / Print',
+			title: i18n.previewPrintTip || '',
+			disabled: ( R.browserPrintUrl && ( R.templates || [] ).length ) ? false : 'disabled',
 			onclick: function () {
-				if ( ! R.browserPrintUrl || ! rule.template_id ) {
-					return;
-				}
-				var url = R.browserPrintUrl + ( R.browserPrintUrl.indexOf( '?' ) === -1 ? '?' : '&' ) + 'template=' + encodeURIComponent( rule.template_id );
-				window.open( url, '_blank', 'noopener' );
+				window.open( sampleUrl( samplePrefill( rule ) ), '_blank', 'noopener' );
 			}
 		} );
 
 		var actions = el( 'td', { 'class': 'rkwc-cell-actions' }, [
 			el( 'div', { 'class': 'rkwc-rowbtns' }, [
-				testBtn,
-				browserBtn,
+				previewPrintBtn,
 				el( 'button', { type: 'button', 'class': 'button button-small rkwc-act-edit', text: i18n.edit || 'Edit', onclick: function () { openModal( rule, false ); } } ),
 				el( 'button', { type: 'button', 'class': 'button-link rkwc-act-dup', text: i18n.duplicate || 'Duplicate', onclick: function () {
 					var copy = JSON.parse( JSON.stringify( rule ) );
@@ -1138,51 +1126,27 @@
 		}
 	}
 
-	/* ── Test print a single rule's destination ───────────────────────── */
-	function testPrintRule( rule, btn, msgEl ) {
-		var original = btn.textContent;
-		btn.disabled = true;
-		btn.textContent = i18n.testSending || 'Sending…';
-		if ( msgEl ) {
-			msgEl.textContent = '';
-			msgEl.className = 'rkwc-testmsg';
+	/* ── Sample print page: receipt + printer prefilled from a rule ─────── */
+	function samplePrefill( rule ) {
+		var templates = R.templates || [];
+		var printers  = R.printers || [];
+		var templateId = rule.template_id || ( templates[ 0 ] ? templates[ 0 ].value : '' );
+		var printer = 'browser';
+		if ( rule.printer_endpoint ) {
+			for ( var i = 0; i < printers.length; i++ ) {
+				if ( printers[ i ].value === rule.printer_endpoint ) {
+					printer = rule.printer_endpoint;
+					break;
+				}
+			}
 		}
+		return { templateId: templateId, printer: printer };
+	}
 
-		var body = new URLSearchParams();
-		body.append( 'action', 'rkwc_test_print' );
-		body.append( '_wpnonce', R.testPrintNonce );
-		body.append( 'rule', JSON.stringify( rule ) );
-
-		fetch( R.ajaxUrl, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-			body: body.toString()
-		} ).then( function ( r ) {
-			return r.json();
-		} ).then( function ( res ) {
-			if ( res && res.success ) {
-				var ms = ( res.data && typeof res.data.elapsedMs === 'number' ) ? res.data.elapsedMs : null;
-				if ( msgEl ) {
-					msgEl.textContent = ( i18n.testSent || 'Sent ✓' ) + ( ms != null ? ' (' + ms + ' ms)' : '' );
-					msgEl.className = 'rkwc-testmsg is-ok';
-				}
-			} else {
-				var m = ( res && res.data && res.data.message ) ? res.data.message : 'Error';
-				if ( msgEl ) {
-					msgEl.textContent = ( i18n.testFailed || 'Failed:' ) + ' ' + m;
-					msgEl.className = 'rkwc-testmsg is-bad';
-				}
-			}
-		} ).catch( function ( err ) {
-			if ( msgEl ) {
-				msgEl.textContent = ( i18n.testFailed || 'Failed:' ) + ' ' + ( ( err && err.message ) || '' );
-				msgEl.className = 'rkwc-testmsg is-bad';
-			}
-		} ).then( function () {
-			btn.disabled = false;
-			btn.textContent = original;
-		} );
+	function sampleUrl( sel ) {
+		var u = R.browserPrintUrl || '';
+		var sep = u.indexOf( '?' ) === -1 ? '?' : '&';
+		return u + sep + 'template=' + encodeURIComponent( sel.templateId ) + '&printer=' + encodeURIComponent( sel.printer );
 	}
 
 	/* ── Connect / Refresh lists ──────────────────────────────────────── */

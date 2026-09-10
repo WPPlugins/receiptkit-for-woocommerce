@@ -166,6 +166,7 @@ class RKWC_Browser_Print {
 			'templateName' => '',
 			'printer'     => 'browser',
 			'printers'    => array(),
+			'sample'      => false,
 			'printAction' => 'rkwc_print_now',
 			'printNonce'  => wp_create_nonce( 'rkwc_print_now' ),
 			'i18n'        => array(
@@ -277,6 +278,7 @@ class RKWC_Browser_Print {
 		}
 		$data['printer']  = $printer;
 		$data['printers'] = $printers;
+		$data['sample']   = (bool) $sample;
 
 		return $data;
 	}
@@ -330,8 +332,7 @@ class RKWC_Browser_Print {
 								<?php endforeach; ?>
 							</select>
 						</span>
-						<?php // Sample prints have no order to send to a bridge — browser only. ?>
-						<span class="rkwc-print-field" <?php echo $order_id ? '' : 'hidden'; ?>>
+						<span class="rkwc-print-field">
 							<label for="rkwc-print-printer"><?php esc_html_e( 'Printer', 'receiptkit-for-woocommerce' ); ?></label>
 							<select name="printer" id="rkwc-print-printer">
 								<option value="browser" <?php selected( 'browser', $d['printer'] ); ?>><?php esc_html_e( 'This computer (print dialog)', 'receiptkit-for-woocommerce' ); ?></option>

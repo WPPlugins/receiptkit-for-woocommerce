@@ -38,6 +38,10 @@ class RKWC_Plugin {
 		RKWC_Integration_Orderable::register();
 
 		// Admin settings UI.
+		// One-click "Connect with ReceiptKit" (admin-post handlers).
+		$connect = new RKWC_Connect( $options );
+		$connect->register();
+
 		$this->settings = new RKWC_Settings( $options );
 		$this->settings->register();
 

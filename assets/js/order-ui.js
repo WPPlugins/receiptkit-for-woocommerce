@@ -74,9 +74,26 @@
 		el.hidden = ! cls;
 	}
 
-	function report( opts, text, cls ) {
+	var badgeTimers = new WeakMap();
+	function report( opts, text, cls, badgeMode ) {
 		setStatus( opts.status, text, cls );
+		if ( ! opts.badge ) {
+			return;
+		}
+		var t = badgeTimers.get( opts.badge );
+		if ( t ) {
+			window.clearTimeout( t );
+		}
+		if ( badgeMode === 'none' ) {
+			setBadge( opts.badge, '', null );
+			return;
+		}
 		setBadge( opts.badge, text, cls );
+		if ( badgeMode === 'brief' ) {
+			badgeTimers.set( opts.badge, window.setTimeout( function () {
+				setBadge( opts.badge, '', null );
+			}, 3000 ) );
+		}
 	}
 
 	/**
@@ -88,7 +105,7 @@
 
 		if ( opts.printer === BROWSER ) {
 			window.open( withParams( opts.browserUrl, opts ), '_blank', 'noopener' );
-			report( opts, i18n.opened || 'Opened in a new tab.', 'ok' );
+			report( opts, i18n.opened || 'Opened in a new tab.', 'ok', 'none' );
 			post( cfg.defaultsAction || 'rkwc_print_defaults', { template_id: opts.template, printer: BROWSER } ).catch( function () {} );
 			return;
 		}
@@ -106,7 +123,7 @@
 			.then( function ( r ) { return r.json(); } )
 			.then( function ( j ) {
 				if ( j && j.success ) {
-					report( opts, ( j.data && j.data.message ) || 'Sent.', 'ok' );
+					report( opts, ( j.data && j.data.message ) || 'Sent.', 'ok', 'brief' );
 				} else {
 					report( opts, ( i18n.failed || 'Print failed:' ) + ' ' + ( ( j && j.data && j.data.message ) || '' ), 'error' );
 				}

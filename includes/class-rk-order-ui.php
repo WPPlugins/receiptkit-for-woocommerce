@@ -417,9 +417,12 @@ class RKWC_Order_UI {
 		$refund_id   = isset( $_POST['refund_id'] ) ? absint( $_POST['refund_id'] ) : 0;
 		$template_id = isset( $_POST['template_id'] ) ? sanitize_text_field( wp_unslash( $_POST['template_id'] ) ) : '';
 		$printer     = isset( $_POST['printer'] ) ? sanitize_text_field( wp_unslash( $_POST['printer'] ) ) : '';
+		// Sample: no order — the settings page's "Preview / Print" and the sample
+		// print page send test data. No order note, no history, no default saved.
+		$sample = ! $order_id && ! empty( $_POST['sample'] );
 
 		$order = $order_id ? wc_get_order( $order_id ) : false;
-		if ( ! $order instanceof WC_Order ) {
+		if ( ! $sample && ! $order instanceof WC_Order ) {
 			wp_send_json_error( array( 'message' => __( 'Order not found.', 'receiptkit-for-woocommerce' ) ), 404 );
 		}
 		if ( '' === $template_id || '' === $printer || self::BROWSER_PRINTER === $printer ) {
@@ -448,19 +451,34 @@ class RKWC_Order_UI {
 		}
 
 		$refund = null;
-		if ( $refund_id ) {
+		if ( $refund_id && $order instanceof WC_Order ) {
 			$refund = RKWC_Browser_Print::find_refund( $order, $refund_id );
 			if ( ! $refund ) {
 				wp_send_json_error( array( 'message' => __( 'Refund not found on this order.', 'receiptkit-for-woocommerce' ) ), 404 );
 			}
 		}
 
+		$label  = $this->printer_label( $printer );
+		$client = new RKWC_Api_Client( $this->api_base(), $this->options['api_key'] );
+
+		if ( $sample ) {
+			$data   = $refund_id ? RKWC_Settings::sample_refund_data() : RKWC_Settings::sample_data();
+			$result = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id );
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+			}
+			wp_send_json_success(
+				array(
+					/* translators: %s: printer name. */
+					'message' => sprintf( __( 'Sample sent to %s.', 'receiptkit-for-woocommerce' ), $label ),
+				)
+			);
+		}
+
 		$meta_keys = ! empty( $this->options['meta_keys'] ) && is_array( $this->options['meta_keys'] ) ? $this->options['meta_keys'] : array();
 		$data      = $refund ? RKWC_Order_Mapper::map_refund( $order, $refund ) : RKWC_Order_Mapper::map( $order, $meta_keys );
-		$client    = new RKWC_Api_Client( $this->api_base(), $this->options['api_key'] );
 		$result    = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id );
 		$failed    = is_wp_error( $result );
-		$label     = $this->printer_label( $printer );
 
 		if ( $failed ) {
 			$order->add_order_note( sprintf(

@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,15 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: **Connect with ReceiptKit.** One button links the store: sign in (or create a free account), confirm, and you're back in WordPress connected — no API key to copy. ReceiptKit creates a key just for this store and adds a Customer Receipt and a Kitchen Ticket template.
+* New: on a first connect with no print rules yet, an "Order receipt" rule is created for you (switched off) pointing at the new Customer Receipt template — use Preview / Print to check it, then switch it on.
+* New: Settings → Connection has **Switch to a different account** and **Disconnect**. Disconnecting keeps your print rules. Pasting a key manually still works under "Change the key manually".
+* Changed: the manual-key modal no longer opens automatically on first run when one-click connect is available.
+* Changed: each print rule has one **Preview / Print** button. It opens the sample receipt page with the rule's template and printer already selected ("This computer" when the rule has no printer) — preview it, change the choices, or print it from there. Replaces the separate "Test print" and "Print in browser" buttons.
+* Changed: the sample receipt page can print to a bridge printer as well as the browser's print dialog.
+* New: the settings page is now tabbed: **Print rules**, **Templates**, and **Printers & bridges**. The Templates tab shows every template on your account rendered with sample order data, with Preview / Print, Edit in ReceiptKit, and New from the gallery (opens the gallery filtered to the WooCommerce starters). The Printers & bridges tab shows "This computer" plus each bridge and its printers with live status, or how to get the bridge if you have none.
 
 = 1.3.0 =
 * New: **Print any receipt to any printer from the order screen.** The ReceiptKit box is now a simple chooser — pick a receipt and a printer, click Print. "This computer" prints through your browser's print dialog; a named printer prints through your Receipt Bridge in place, with the result shown right there and no page reload. Your last choice becomes the default.
