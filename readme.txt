@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,9 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.4.1 =
+* New: if Orderable is active when you click **Connect with ReceiptKit**, the Orderable kitchen ticket, driver ticket, packing slip, and order confirmation templates are added to your account along with the WooCommerce starters. The Templates tab also gets an "Orderable templates" gallery button.
 
 = 1.4.0 =
 * New: **Connect with ReceiptKit.** One button links the store: sign in (or create a free account), confirm, and you're back in WordPress connected — no API key to copy. ReceiptKit creates a key just for this store and adds a Customer Receipt and a Kitchen Ticket template.

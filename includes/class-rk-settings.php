@@ -568,6 +568,10 @@ class RKWC_Settings {
 		echo '<p>' . esc_html__( 'The receipts, tickets and slips on your ReceiptKit account, shown with sample order data. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list.', 'receiptkit-for-woocommerce' ) . '</p></div>';
 		echo '<div class="rkwc-card__actions">';
 		echo '<a class="button button-primary" href="' . $gallery_url . '" target="_blank" rel="noopener">' . esc_html__( 'New from the gallery', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link() returns an esc_url()'d URL.
+		if ( class_exists( 'RKWC_Integration_Orderable' ) && RKWC_Integration_Orderable::is_active() ) {
+			$orderable_gallery = self::link( $base, '/dashboard/templates/gallery?category=orderable', 'templates-tab' );
+			echo ' <a class="button" href="' . $orderable_gallery . '" target="_blank" rel="noopener">' . esc_html__( 'Orderable templates', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url()'d by link().
+		}
 		echo '<a class="button" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh', 'receiptkit-for-woocommerce' ) . '</a>';
 		echo '</div></div>';
 

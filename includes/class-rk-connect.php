@@ -126,15 +126,22 @@ class RKWC_Connect {
 		$state = wp_generate_password( 32, false, false );
 		set_transient( self::STATE_TRANSIENT . get_current_user_id(), $state, self::STATE_TTL );
 
-		$url = add_query_arg(
-			array(
-				'site'      => rawurlencode( self::site_url() ),
-				'site_name' => rawurlencode( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
-				'return'    => rawurlencode( self::callback_url() ),
-				'state'     => $state,
-			),
-			$this->api_base() . '/connect/woocommerce'
+		$args = array(
+			'site'      => rawurlencode( self::site_url() ),
+			'site_name' => rawurlencode( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+			'return'    => rawurlencode( self::callback_url() ),
+			'state'     => $state,
 		);
+		// Detected integrations: ReceiptKit seeds their starter templates too
+		// (Orderable → kitchen ticket, driver ticket, packing slip, confirmation).
+		$integrations = array();
+		if ( class_exists( 'RKWC_Integration_Orderable' ) && RKWC_Integration_Orderable::is_active() ) {
+			$integrations[] = 'orderable';
+		}
+		if ( ! empty( $integrations ) ) {
+			$args['integrations'] = implode( ',', $integrations );
+		}
+		$url = add_query_arg( $args, $this->api_base() . '/connect/woocommerce' );
 
 		// Off-site by design: the connect page lives on receiptkit.io (or the
 		// configured API base), so wp_safe_redirect() would refuse it.
