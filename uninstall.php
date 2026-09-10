@@ -16,3 +16,4 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 delete_option( 'rkwc_options' );
 delete_option( 'rkwc_template_cache' );
 delete_option( 'rkwc_last_browser_template' );
+delete_option( 'rkwc_nudge_dismissed_until' );

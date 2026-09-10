@@ -47,6 +47,7 @@ class RKWC_Settings {
 		add_action( 'wp_ajax_rkwc_save_rules', array( $this, 'ajax_save_rules' ) );
 		add_action( 'wp_ajax_rkwc_test_rule', array( $this, 'ajax_test_rule' ) );
 		add_action( 'admin_post_rkwc_printer_request', array( $this, 'handle_printer_request' ) );
+		add_action( 'admin_post_rkwc_dismiss_nudge', array( $this, 'handle_dismiss_nudge' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( $this, 'maybe_render_test_notice' ) );
 	}
@@ -444,6 +445,7 @@ class RKWC_Settings {
 			</div>
 			<hr class="wp-header-end" />
 
+			<?php $this->render_nudge_notice(); ?>
 			<?php $this->render_printer_notice(); ?>
 			<?php $this->render_orderable_notice(); ?>
 
@@ -925,6 +927,67 @@ class RKWC_Settings {
 			array( 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
 		);
 		echo '</p></div>';
+	}
+
+	/** Option holding the "remind me later" expiry for the bridge nudge. */
+	const NUDGE_DISMISS_OPTION = 'rkwc_nudge_dismissed_until';
+
+	/**
+	 * Browser-print upgrade nudge: the merchant printed 10+ receipts by hand in
+	 * the last 7 days and has no bridge. ReceiptKit computes the numbers
+	 * (`usage` in /api/org/config); this only decides whether to show them.
+	 * "Remind me later" hides it for 14 days. Silent otherwise.
+	 */
+	private function render_nudge_notice() {
+		$config = $this->get_config();
+		if ( ! is_array( $config ) || empty( $config['usage'] ) || ! is_array( $config['usage'] ) ) {
+			return;
+		}
+		$usage = $config['usage'];
+		if ( empty( $usage['nudge'] ) ) {
+			return;
+		}
+		$dismissed_until = (int) get_option( self::NUDGE_DISMISS_OPTION, 0 );
+		if ( $dismissed_until > time() ) {
+			return;
+		}
+
+		$count   = isset( $usage['browserPrints7d'] ) ? (int) $usage['browserPrints7d'] : 0;
+		$base    = ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE;
+		$dl_url  = self::tracked_url( $base, '/dashboard/downloads', 'browser-print-nudge' );
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=rkwc_dismiss_nudge' ), 'rkwc_dismiss_nudge' );
+
+		echo '<div class="notice notice-warning inline rkwc-nudge-notice"><p>';
+		echo '<strong>' . esc_html(
+			sprintf(
+				/* translators: %d: number of browser prints in the last 7 days. */
+				_n( 'You printed %d receipt by hand this week.', 'You printed %d receipts by hand this week.', $count, 'receiptkit-for-woocommerce' ),
+				$count
+			)
+		) . '</strong> ';
+		echo wp_kses(
+			sprintf(
+				/* translators: 1: bridge download URL, 2: dismiss URL. */
+				__( 'Install the free Receipt Bridge and they print themselves the moment an order comes in — no dialog, nobody at the computer. The first 500 automatic prints every month are free, and browser printing stays free and unlimited. <a href="%1$s" target="_blank" rel="noopener">Get the bridge</a> · <a href="%2$s">Remind me later</a>', 'receiptkit-for-woocommerce' ),
+				esc_url( $dl_url ),
+				esc_url( $dismiss )
+			),
+			array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+		);
+		echo '</p></div>';
+	}
+
+	/**
+	 * "Remind me later" on the nudge: hide it for 14 days, then back to settings.
+	 */
+	public function handle_dismiss_nudge() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) );
+		}
+		check_admin_referer( 'rkwc_dismiss_nudge' );
+		update_option( self::NUDGE_DISMISS_OPTION, time() + 14 * DAY_IN_SECONDS, false );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) );
+		exit;
 	}
 
 	/**
