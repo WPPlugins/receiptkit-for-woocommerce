@@ -121,3 +121,33 @@
 .rkwc-print-tips p {
 	margin: 0;
 }
+
+/* Destination beside the Print button, and the one-line explanation under it */
+.rkwc-print-toolbar #rkwc-print-btn .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	line-height: 1;
+	vertical-align: -3px;
+}
+
+.rkwc-print-dest-field select {
+	min-width: 260px;
+	max-width: 420px;
+}
+
+.rkwc-print-addbridge {
+	font-size: 12px;
+	margin-left: 4px;
+	white-space: nowrap;
+}
+
+.rkwc-print-dest {
+	margin: -4px 0 12px;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.rkwc-print-dest:empty {
+	display: none;
+}

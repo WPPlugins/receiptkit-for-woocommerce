@@ -462,7 +462,11 @@ class RKWC_Order_UI {
 		$client = new RKWC_Api_Client( $this->api_base(), $this->options['api_key'] );
 
 		if ( $sample ) {
-			$data   = $refund_id ? RKWC_Settings::sample_refund_data() : RKWC_Settings::sample_data();
+			$data = $refund_id ? RKWC_Settings::sample_refund_data() : RKWC_Settings::sample_data();
+			// Fill fields the WooCommerce sample lacks from the template's own
+			// defaults, as the sample page's preview does. Never for real orders.
+			$cache = new RKWC_Template_Cache( $client );
+			$data  = RKWC_Browser_Print::fill_from_defaults( $data, $cache->get( $template_id ) );
 			$result = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id );
 			if ( is_wp_error( $result ) ) {
 				wp_send_json_error( array( 'message' => $result->get_error_message() ) );

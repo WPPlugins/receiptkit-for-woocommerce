@@ -81,26 +81,94 @@
 	/* Printer select: "browser" = this computer's print dialog; anything else is
 	   a printer on the account, reached through the bridge via admin-ajax. */
 	var printerSel = document.getElementById( 'rkwc-print-printer' );
+	var destEl     = document.getElementById( 'rkwc-print-dest' );
+	var MEMORY_KEY = 'rkwcPrintDestination';
 
 	function selectedPrinter() {
 		return printerSel ? printerSel.value : 'browser';
 	}
 
-	function syncTips() {
-		var mode = selectedPrinter() === 'browser' ? 'browser' : 'bridge';
+	function selectedLabel() {
+		var opt = printerSel && printerSel.options[ printerSel.selectedIndex ];
+		return opt ? opt.textContent : '';
+	}
+
+	function hasOption( value ) {
+		if ( ! printerSel ) {
+			return false;
+		}
+		for ( var i = 0; i < printerSel.options.length; i++ ) {
+			if ( printerSel.options[ i ].value === value ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/* One line under the toolbar says what Print will do with the selected
+	   destination, so the route is visible before the first click, not after. */
+	function syncDestination() {
+		var browser = selectedPrinter() === 'browser';
+		var label   = selectedLabel();
+		if ( destEl ) {
+			destEl.textContent = browser
+				? ( i18n.destBrowser || '' )
+				: ( i18n.destBridge || '' ).replace( '%s', label );
+		}
 		document.querySelectorAll( '[data-rkwc-tips]' ).forEach( function ( el ) {
-			el.hidden = el.getAttribute( 'data-rkwc-tips' ) !== mode;
+			el.hidden = el.getAttribute( 'data-rkwc-tips' ) !== ( browser ? 'browser' : 'bridge' );
 		} );
 	}
 
+	/* Remember the destination: in this browser (so "This computer" means this
+	   computer) and as the store default (so the order screen agrees). */
+	function rememberDestination() {
+		var printer = selectedPrinter();
+		try {
+			window.localStorage.setItem( MEMORY_KEY, printer );
+		} catch ( e ) {
+			/* private mode etc. */
+		}
+		if ( ! cfg.defaultsAction || ! cfg.templateId ) {
+			return;
+		}
+		var body = new URLSearchParams();
+		body.append( 'action', cfg.defaultsAction );
+		body.append( '_wpnonce', cfg.printNonce || '' );
+		body.append( 'template_id', cfg.templateId );
+		body.append( 'printer', printer );
+		fetch( cfg.ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: body.toString(),
+			keepalive: true
+		} ).catch( function () {} );
+	}
+
 	if ( printerSel ) {
-		printerSel.addEventListener( 'change', syncTips );
-		syncTips();
+		// A link that named a printer wins; otherwise this browser's last choice.
+		if ( ! cfg.printerExplicit ) {
+			try {
+				var remembered = window.localStorage.getItem( MEMORY_KEY );
+				if ( remembered && hasOption( remembered ) ) {
+					printerSel.value = remembered;
+				}
+			} catch ( e ) {
+				/* ignore */
+			}
+		}
+		printerSel.addEventListener( 'change', function () {
+			syncDestination();
+			rememberDestination();
+		} );
+		syncDestination();
 	}
 
 	function bridgePrint() {
 		printBtn.disabled = true;
 		setStatus( i18n.sending || 'Sending to the printer…', 'busy' );
+		rememberDestination();
 		var body = new URLSearchParams();
 		body.append( 'action', cfg.printAction || 'rkwc_print_now' );
 		body.append( '_wpnonce', cfg.printNonce || '' );
@@ -143,6 +211,7 @@
 		}
 		printBtn.disabled = true;
 		setStatus( i18n.printing || 'Opening the print dialog…', 'busy' );
+		rememberDestination();
 		rk.print( { svg: rendered.svg, width: rendered.width, height: rendered.height, title: cfg.title || 'Receipt' } )
 			.then( function () {
 				setStatus( i18n.printed || 'Sent to the print dialog.', 'ok' );
@@ -167,7 +236,11 @@
 
 	waitForRenderer( 80 )
 		.then( function ( rk ) {
-			return rk.render( { template: cfg.template, data: cfg.data, fontBaseUrl: cfg.fontBaseUrl } ).then( function ( result ) {
+			// Sample prints fill fields the WooCommerce payload lacks from the
+			// template's own property defaults, so a template built for other
+			// data (a POS receipt, a label) previews like it does on the
+			// dashboard. Real order prints never substitute example values.
+			return rk.render( { template: cfg.template, data: cfg.data, fontBaseUrl: cfg.fontBaseUrl, fillFromDefaults: !! cfg.sample } ).then( function ( result ) {
 				rendered = result;
 				rk.mount( previewEl, { svg: result.svg, width: result.width, height: result.height } );
 				printBtn.disabled = false;

@@ -166,10 +166,17 @@ class RKWC_Browser_Print {
 			'templateName' => '',
 			'printer'     => 'browser',
 			'printers'    => array(),
+			// True when the link that opened the page named a printer; the page
+			// script then leaves it alone instead of applying this browser's memory.
+			'printerExplicit' => false,
 			'sample'      => false,
 			'printAction' => 'rkwc_print_now',
 			'printNonce'  => wp_create_nonce( 'rkwc_print_now' ),
+			// Same nonce: RKWC_Order_UI::NONCE is 'rkwc_print_now'.
+			'defaultsAction' => RKWC_Order_UI::AJAX_DEFAULTS,
 			'i18n'        => array(
+				'destBridge'  => /* translators: %s: printer name. */ __( 'Sends the receipt to %s through your Receipt Bridge. No dialog; cut and drawer follow the bridge’s printer settings.', 'receiptkit-for-woocommerce' ),
+				'destBrowser' => __( 'Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works.', 'receiptkit-for-woocommerce' ),
 				'loading'     => __( 'Rendering receipt…', 'receiptkit-for-woocommerce' ),
 				'ready'       => __( 'Ready to print.', 'receiptkit-for-woocommerce' ),
 				'printing'    => __( 'Opening the print dialog…', 'receiptkit-for-woocommerce' ),
@@ -269,6 +276,7 @@ class RKWC_Browser_Print {
 		$printers  = $this->printers();
 		$endpoints = wp_list_pluck( $printers, 'endpoint' );
 		$printer   = isset( $_GET['printer'] ) ? sanitize_text_field( wp_unslash( $_GET['printer'] ) ) : '';
+		$data['printerExplicit'] = '' !== $printer;
 		if ( '' === $printer ) {
 			$saved   = get_option( 'rkwc_manual_print_defaults', array() );
 			$printer = is_array( $saved ) && ! empty( $saved['printer'] ) ? (string) $saved['printer'] : 'browser';
@@ -312,7 +320,7 @@ class RKWC_Browser_Print {
 					</p>
 				</div>
 				<?php if ( ! empty( $templates ) ) : ?>
-					<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="rkwc-print-tplform">
+					<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="rkwc-print-tplform" id="rkwc-print-tplform">
 						<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>" />
 						<?php if ( $order_id ) : ?>
 							<input type="hidden" name="order" value="<?php echo esc_attr( $order_id ); ?>" />
@@ -332,15 +340,6 @@ class RKWC_Browser_Print {
 								<?php endforeach; ?>
 							</select>
 						</span>
-						<span class="rkwc-print-field">
-							<label for="rkwc-print-printer"><?php esc_html_e( 'Printer', 'receiptkit-for-woocommerce' ); ?></label>
-							<select name="printer" id="rkwc-print-printer">
-								<option value="browser" <?php selected( 'browser', $d['printer'] ); ?>><?php esc_html_e( 'This computer (print dialog)', 'receiptkit-for-woocommerce' ); ?></option>
-								<?php foreach ( (array) $d['printers'] as $p ) : ?>
-									<option value="<?php echo esc_attr( $p['endpoint'] ); ?>" <?php selected( $p['endpoint'], $d['printer'] ); ?>><?php echo esc_html( $p['label'] ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						</span>
 						<noscript><button type="submit" class="button"><?php esc_html_e( 'Change', 'receiptkit-for-woocommerce' ); ?></button></noscript>
 					</form>
 				<?php endif; ?>
@@ -350,17 +349,31 @@ class RKWC_Browser_Print {
 			<?php if ( ! $d['ok'] ) : ?>
 				<div class="notice notice-error inline"><p><?php echo esc_html( $d['error'] ); ?></p></div>
 			<?php else : ?>
+				<?php
+				// The destination sits right beside the Print button, so nobody has
+				// to discover the dropdown by trial and error. The select still
+				// belongs to the header form (form=) so switching receipts keeps it.
+				?>
 				<div class="rkwc-print-toolbar">
-					<button type="button" class="button button-primary button-hero" id="rkwc-print-btn" disabled><?php esc_html_e( 'Print', 'receiptkit-for-woocommerce' ); ?></button>
-					<button type="button" class="button button-hero" id="rkwc-download-btn" disabled><?php esc_html_e( 'Download SVG', 'receiptkit-for-woocommerce' ); ?></button>
+					<button type="button" class="button button-primary button-hero" id="rkwc-print-btn" disabled><span class="dashicons dashicons-printer" aria-hidden="true"></span> <?php esc_html_e( 'Print', 'receiptkit-for-woocommerce' ); ?></button>
+					<span class="rkwc-print-field rkwc-print-dest-field">
+						<label for="rkwc-print-printer"><?php esc_html_e( 'Send to', 'receiptkit-for-woocommerce' ); ?></label>
+						<select name="printer" id="rkwc-print-printer" form="rkwc-print-tplform">
+							<option value="browser" <?php selected( 'browser', $d['printer'] ); ?>><?php esc_html_e( 'This computer (print dialog)', 'receiptkit-for-woocommerce' ); ?></option>
+							<?php foreach ( (array) $d['printers'] as $p ) : ?>
+								<option value="<?php echo esc_attr( $p['endpoint'] ); ?>" <?php selected( $p['endpoint'], $d['printer'] ); ?>><?php echo esc_html( $p['label'] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<?php if ( empty( $d['printers'] ) ) : ?>
+							<a class="rkwc-print-addbridge" href="<?php echo esc_url( admin_url( 'admin.php?page=' . RKWC_Settings::PAGE_SLUG ) ); ?>"><?php esc_html_e( 'Add a bridge printer for dialog-free printing', 'receiptkit-for-woocommerce' ); ?></a>
+						<?php endif; ?>
+					</span>
+					<button type="button" class="button" id="rkwc-download-btn" disabled><?php esc_html_e( 'Download SVG', 'receiptkit-for-woocommerce' ); ?></button>
 					<span class="rkwc-print-status" id="rkwc-print-status" role="status" aria-live="polite"><?php esc_html_e( 'Rendering receipt…', 'receiptkit-for-woocommerce' ); ?></span>
 				</div>
+				<p class="rkwc-print-dest" id="rkwc-print-dest"></p>
 				<div class="rkwc-print-body">
 					<div class="rkwc-print-preview" id="rkwc-print-preview" aria-label="<?php esc_attr_e( 'Receipt preview', 'receiptkit-for-woocommerce' ); ?>"></div>
-					<div class="rkwc-print-tips" data-rkwc-tips="bridge" <?php echo 'browser' === $d['printer'] ? 'hidden' : ''; ?>>
-						<h2><?php esc_html_e( 'Printing through your bridge', 'receiptkit-for-woocommerce' ); ?></h2>
-						<p><?php esc_html_e( 'Print sends this receipt to the selected printer through your Receipt Bridge — no dialog, cut and drawer as configured on the bridge. The result appears next to the button and in the order’s print history.', 'receiptkit-for-woocommerce' ); ?></p>
-					</div>
 					<div class="rkwc-print-tips" data-rkwc-tips="browser" <?php echo 'browser' === $d['printer'] ? '' : 'hidden'; ?>>
 						<h2><?php esc_html_e( 'Printing tips', 'receiptkit-for-woocommerce' ); ?></h2>
 						<ul>
@@ -374,6 +387,34 @@ class RKWC_Browser_Print {
 			<?php endif; ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Sample data with the template's own property defaults filled in for any
+	 * top-level key the WooCommerce payload lacks. Sample prints only: a template
+	 * built for other data (a POS receipt, a label) then previews and test-prints
+	 * with its example values instead of literal {{placeholders}}. Keys already
+	 * in $data always win. Mirrors withPropertyDefaults() in the browser bundle.
+	 *
+	 * @param array $data     Sample payload.
+	 * @param mixed $template Template array with 'properties', or anything else (no-op).
+	 * @return array
+	 */
+	public static function fill_from_defaults( array $data, $template ) {
+		if ( ! is_array( $template ) || empty( $template['properties'] ) || ! is_array( $template['properties'] ) ) {
+			return $data;
+		}
+		foreach ( $template['properties'] as $prop ) {
+			if ( ! is_array( $prop ) || empty( $prop['key'] ) || ! array_key_exists( 'defaultValue', $prop ) ) {
+				continue;
+			}
+			$key = (string) $prop['key'];
+			if ( array_key_exists( $key, $data ) ) {
+				continue;
+			}
+			$data[ $key ] = $prop['defaultValue'];
+		}
+		return $data;
 	}
 
 	/* ─────────────────────────────── AJAX ────────────────────────────── */

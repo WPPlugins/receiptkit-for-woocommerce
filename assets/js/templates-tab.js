@@ -127,7 +127,9 @@
 		var data  = /refund/i.test( name ) ? ( cfg.sampleRefund || cfg.sample ) : cfg.sample;
 
 		return fetchTemplate( id ).then( function ( template ) {
-			return rk.render( { template: template, data: data || {}, fontBaseUrl: cfg.fontBaseUrl } );
+			// Thumbnails are sample renders: fill fields the WooCommerce sample
+			// lacks from the template's own defaults, as the sample page does.
+			return rk.render( { template: template, data: data || {}, fontBaseUrl: cfg.fontBaseUrl, fillFromDefaults: true } );
 		}, function ( err ) {
 			cardError( card, ( i18n.loadFailed || 'Could not load this template:' ) + ' ' + ( ( err && err.message ) || '' ) );
 			return null;

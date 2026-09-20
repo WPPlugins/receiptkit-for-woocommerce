@@ -559,7 +559,6 @@ class RKWC_Settings {
 		$templates   = $this->config_list( $config, 'templates' );
 		$gallery_url = self::link( $base, '/dashboard/templates/gallery?category=woocommerce', 'templates-tab' );
 		$refresh_url = wp_nonce_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '&rkwc_refresh=1' ), 'rkwc_refresh_lists' );
-		$printer     = $this->default_manual_printer( $config );
 		$rules       = isset( $this->options['rules'] ) && is_array( $this->options['rules'] ) ? $this->options['rules'] : array();
 
 		echo '<div class="rkwc-card rkwc-templates-card">';
@@ -568,10 +567,6 @@ class RKWC_Settings {
 		echo '<p>' . esc_html__( 'The receipts, tickets and slips on your ReceiptKit account, shown with sample order data. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list.', 'receiptkit-for-woocommerce' ) . '</p></div>';
 		echo '<div class="rkwc-card__actions">';
 		echo '<a class="button button-primary" href="' . $gallery_url . '" target="_blank" rel="noopener">' . esc_html__( 'New from the gallery', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link() returns an esc_url()'d URL.
-		if ( class_exists( 'RKWC_Integration_Orderable' ) && RKWC_Integration_Orderable::is_active() ) {
-			$orderable_gallery = self::link( $base, '/dashboard/templates/gallery?category=orderable', 'templates-tab' );
-			echo ' <a class="button" href="' . $orderable_gallery . '" target="_blank" rel="noopener">' . esc_html__( 'Orderable templates', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url()'d by link().
-		}
 		echo '<a class="button" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh', 'receiptkit-for-woocommerce' ) . '</a>';
 		echo '</div></div>';
 
@@ -597,7 +592,9 @@ class RKWC_Settings {
 					$used++;
 				}
 			}
-			$print_url = RKWC_Browser_Print::url( array( 'sample' => 1, 'template' => $id, 'printer' => $printer ) );
+			// No printer in the link: the print page resolves it (this browser's
+			// last choice, then the store default), so it is remembered per computer.
+			$print_url = RKWC_Browser_Print::url( array( 'sample' => 1, 'template' => $id ) );
 			$edit_url  = self::link( $base, '/dashboard/templates/' . rawurlencode( $id ) . '/edit', 'templates-tab' );
 			echo '<div class="rkwc-tplcard" data-rkwc-tplcard data-template-id="' . esc_attr( $id ) . '" data-template-name="' . esc_attr( $name ) . '">';
 			echo '<div class="rkwc-tplcard__thumb" aria-hidden="true"><span class="rkwc-tplcard__spinner"></span></div>';
@@ -661,28 +658,6 @@ class RKWC_Settings {
 			) . '</p>';
 		}
 		echo '</div>';
-	}
-
-	/**
-	 * The store's default manual printer for the Templates tab's Preview / Print
-	 * links: the saved default if it is still on the printers list, else the
-	 * browser ("This computer").
-	 *
-	 * @param array $config Org config.
-	 * @return string Printer endpoint or 'browser'.
-	 */
-	private function default_manual_printer( $config ) {
-		$saved   = get_option( 'rkwc_manual_print_defaults', array() );
-		$printer = is_array( $saved ) && ! empty( $saved['printer'] ) ? (string) $saved['printer'] : 'browser';
-		if ( 'browser' === $printer ) {
-			return 'browser';
-		}
-		foreach ( $this->config_list( $config, 'printers' ) as $p ) {
-			if ( isset( $p['printerEndpoint'] ) && (string) $p['printerEndpoint'] === $printer ) {
-				return $printer;
-			}
-		}
-		return 'browser';
 	}
 
 	/**
@@ -1299,7 +1274,7 @@ class RKWC_Settings {
 			return;
 		}
 		$base        = untrailingslashit( ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE );
-		$gallery_url = self::tracked_url( $base, '/dashboard/templates/gallery', 'orderable-notice' );
+		$gallery_url = self::tracked_url( $base, '/dashboard/templates/gallery?category=woocommerce', 'orderable-notice' );
 		$docs_url    = self::tracked_url( $base, '/docs/orderable', 'orderable-notice' );
 		echo '<div class="notice notice-success inline rkwc-printer-notice"><p>';
 		echo wp_kses(
@@ -1430,7 +1405,9 @@ class RKWC_Settings {
 				array( 'name' => 'Sample Gadget', 'sku' => 'SKU-002', 'qty' => '1', 'price' => $money( 4.50 ), 'total' => $money( 4.50 ), 'meta' => '' ),
 			),
 			'subtotal'       => $money( 24.48 ),
-			'discount'       => $money( 0 ),
+			// Empty when there is none, exactly as the order mapper sends it, so the
+			// templates' "hide when empty" rows behave the same in a sample print.
+			'discount'       => '',
 			'coupons'        => '',
 			'shipping'       => $money( 5.00 ),
 			'fees'           => '',

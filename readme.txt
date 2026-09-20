@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,13 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.4.2 =
+* Improved: the print page shows where a receipt is going. A **Send to** control sits right beside Print, with a line explaining what will happen, and your choice is remembered for this browser and as the store default, so you no longer re-pick the printer on every visit.
+* Improved: Preview / Print and the Templates tab thumbnails render templates that were designed for other data (a POS receipt, a label) with the template's own sample values instead of literal placeholders. Applies to sample prints only; real order prints are unchanged.
+* Fixed: sample prints showed a "-$0.00" discount line that real orders hide.
+* Changed: the "Orderable templates" gallery button on the Templates tab is gone; the connect notice links to the WooCommerce gallery filter instead.
+* Note: ReceiptKit's font update (45 families, real bold weights) reaches browser printing through the hosted renderer, no plugin update needed. If a store's receipts still print with the old fonts, hard-refresh the print page once.
 
 = 1.4.1 =
 * New: if Orderable is active when you click **Connect with ReceiptKit**, the Orderable kitchen ticket, driver ticket, packing slip, and order confirmation templates are added to your account along with the WooCommerce starters. The Templates tab also gets an "Orderable templates" gallery button.
