@@ -24,21 +24,27 @@ class RKWC_Order_Mapper {
 	 * @return array Flat, template-ready data.
 	 */
 	public static function map( WC_Order $order, array $extra_meta_keys = array() ) {
-		$items = array();
+		$items             = array();
+		$subtotal_incl_tax = 0.0;
 		foreach ( $order->get_items() as $item ) {
 			/** @var WC_Order_Item_Product $item */
 			$product = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
 			$sku     = ( $product && is_callable( array( $product, 'get_sku' ) ) ) ? $product->get_sku() : '';
 
-			$items[] = array(
-				'name'  => $item->get_name(),
-				'sku'   => $sku ? $sku : '',
-				'qty'   => (string) $item->get_quantity(),
-				'price' => self::money( $order, (float) $order->get_item_subtotal( $item, false ) ),
-				'total' => self::money( $order, (float) $item->get_total() ),
+			$subtotal_incl_tax += (float) $order->get_line_subtotal( $item, true );
+			$items[]            = array(
+				'name'         => $item->get_name(),
+				'sku'          => $sku ? $sku : '',
+				'qty'          => (string) $item->get_quantity(),
+				'price'        => self::money( $order, (float) $order->get_item_subtotal( $item, false ) ),
+				'total'        => self::money( $order, (float) $item->get_total() ),
+				// Tax-inclusive twins for stores that show prices with tax
+				// (EU/UK/AU): with these the lines add up to `total`.
+				'priceInclTax' => self::money( $order, (float) $order->get_item_subtotal( $item, true ) ),
+				'totalInclTax' => self::money( $order, (float) $order->get_line_total( $item, true ) ),
 				// Variations and product add-ons ("Size: Large", "No onions"),
 				// newline-separated so kitchen tickets can list them per line.
-				'meta'  => self::item_meta( $item ),
+				'meta'         => self::item_meta( $item ),
 			);
 		}
 
@@ -58,12 +64,17 @@ class RKWC_Order_Mapper {
 		$data = array(
 			'storeName'       => get_bloginfo( 'name' ),
 			'orderNumber'     => $order->get_order_number(),
+			// Date only, in the store's date format (kept as-is for existing
+			// templates); orderTime / orderDateTime add the store's time format.
 			'orderDate'       => wc_format_datetime( $order->get_date_created() ),
+			'orderTime'       => wc_format_datetime( $order->get_date_created(), wc_time_format() ),
+			'orderDateTime'   => self::date_time( $order->get_date_created() ),
 			'orderStatus'     => wc_get_order_status_name( $order->get_status() ),
 			// Fulfillment: the chosen shipping/pickup method title (e.g. "Local pickup").
 			'shippingMethod'  => $order->get_shipping_method(),
 			'items'           => $items,
 			'subtotal'        => self::money( $order, (float) $order->get_subtotal() ),
+			'subtotalInclTax' => self::money( $order, $subtotal_incl_tax ),
 			// Blank when zero so "hide if empty" template fields stay clean.
 			'discount'        => $order->get_total_discount() > 0 ? self::money( $order, (float) $order->get_total_discount() ) : '',
 			'coupons'         => implode( ', ', $order->get_coupon_codes() ),
@@ -167,7 +178,7 @@ class RKWC_Order_Mapper {
 	 * @param string $key Meta key.
 	 * @return string
 	 */
-	private static function humanize_meta_key( $key ) {
+	public static function humanize_meta_key( $key ) {
 		$words = preg_split( '/[_\-\s]+/', trim( (string) $key, "_- \t" ) );
 		return implode( ' ', array_map( 'ucfirst', array_filter( (array) $words, 'strlen' ) ) );
 	}
@@ -178,7 +189,7 @@ class RKWC_Order_Mapper {
 	 * @param string $key Meta key.
 	 * @return string
 	 */
-	private static function camelize_meta_key( $key ) {
+	public static function camelize_meta_key( $key ) {
 		$words = preg_split( '/[_\-\s]+/', trim( (string) $key, "_- \t" ) );
 		$words = array_values( array_filter( (array) $words, 'strlen' ) );
 		if ( empty( $words ) ) {
@@ -208,22 +219,26 @@ class RKWC_Order_Mapper {
 			$sku     = ( $product && is_callable( array( $product, 'get_sku' ) ) ) ? $product->get_sku() : '';
 
 			$refunded_items[] = array(
-				'name'  => $item->get_name(),
-				'sku'   => $sku ? $sku : '',
+				'name'         => $item->get_name(),
+				'sku'          => $sku ? $sku : '',
 				// Refund line quantities/totals are stored negative; show them positive.
-				'qty'   => (string) abs( (int) $item->get_quantity() ),
-				'total' => self::money( $order, abs( (float) $item->get_total() ) ),
+				'qty'          => (string) abs( (int) $item->get_quantity() ),
+				'total'        => self::money( $order, abs( (float) $item->get_total() ) ),
+				'totalInclTax' => self::money( $order, abs( (float) $refund->get_line_total( $item, true ) ) ),
 			);
 		}
 
-		$amount = abs( (float) $refund->get_amount() );
+		$amount      = abs( (float) $refund->get_amount() );
+		$refund_date = $refund->get_date_created() ? $refund->get_date_created() : new WC_DateTime();
 
 		$data = array(
 			'context'         => 'refund',
 			'storeName'       => get_bloginfo( 'name' ),
 			'orderNumber'     => $order->get_order_number(),
 			'refundNumber'    => (string) $refund->get_id(),
-			'refundDate'      => wc_format_datetime( $refund->get_date_created() ? $refund->get_date_created() : new WC_DateTime() ),
+			'refundDate'      => wc_format_datetime( $refund_date ),
+			'refundTime'      => wc_format_datetime( $refund_date, wc_time_format() ),
+			'refundDateTime'  => self::date_time( $refund_date ),
 			'refundReason'    => $refund->get_reason(),
 			'refundAmount'    => self::money( $order, $amount ),
 			'refundedItems'   => $refunded_items,
@@ -242,6 +257,20 @@ class RKWC_Order_Mapper {
 		 * @param WC_Order_Refund $refund The refund.
 		 */
 		return apply_filters( 'rkwc_refund_data', $data, $order, $refund );
+	}
+
+	/**
+	 * Date and time in the store's own formats (Settings → General), e.g.
+	 * "September 22, 2026 2:30 pm". Empty when there is no date.
+	 *
+	 * @param WC_DateTime|null $date The date.
+	 * @return string
+	 */
+	private static function date_time( $date ) {
+		if ( ! $date ) {
+			return '';
+		}
+		return wc_format_datetime( $date, wc_date_format() . ' ' . wc_time_format() );
 	}
 
 	/**

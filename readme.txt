@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,13 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.4.3 =
+* New: **Fields found on your recent orders**. Under Extra order fields, pick the order data other plugins store (delivery dates, gift messages, pickup times) from a list read from your last 20 orders, with an example value for each, instead of typing meta keys. The list is read and shown only in your WordPress admin; a field's value is sent only after you add it and save.
+* New: order time fields for templates: `{{orderTime}}` and `{{orderDateTime}}` in your store's time format (plus `{{refundTime}}` and `{{refundDateTime}}` for refunds). `{{orderDate}}` is unchanged.
+* New: tax-inclusive prices for stores that show prices with tax: `{{items.priceInclTax}}`, `{{items.totalInclTax}}` and `{{subtotalInclTax}}`, so line items add up to the order total.
+* Improved: sample prints use a sample phone number and addresses shaped like real WooCommerce orders.
+* Fixed: the Orderable print-rule presets named templates that don't exist; they now point to the Delivery Driver Ticket, Packing Slip and Order Confirmation templates.
 
 = 1.4.2 =
 * Improved: the print page shows where a receipt is going. A **Send to** control sits right beside Print, with a line explaining what will happen, and your choice is remembered for this browser and as the store default, so you no longer re-pick the printer on every visit.

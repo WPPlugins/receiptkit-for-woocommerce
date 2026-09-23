@@ -1242,3 +1242,38 @@
 	render();
 	updateHealth();
 } )();
+
+/* ──────────────────────── Extra order fields picker ───────────────────────── */
+// "Fields found on your recent orders": Add appends "meta_key | Label" to the
+// Extra order fields box (once). The merchant still saves the form.
+( function () {
+	'use strict';
+
+	var box = document.getElementById( 'rkwc_meta_keys' );
+	if ( ! box ) {
+		return;
+	}
+	var keyOf = function ( line ) {
+		return line.split( '|' )[ 0 ].trim();
+	};
+	document.addEventListener( 'click', function ( e ) {
+		var btn = e.target && e.target.closest ? e.target.closest( '[data-rkwc-add-meta]' ) : null;
+		if ( ! btn ) {
+			return;
+		}
+		var line = btn.getAttribute( 'data-rkwc-add-meta' ) || '';
+		var lines = box.value.split( /\r?\n/ ).filter( function ( l ) {
+			return l.trim() !== '';
+		} );
+		var exists = lines.some( function ( l ) {
+			return keyOf( l ) === keyOf( line );
+		} );
+		if ( ! exists ) {
+			lines.push( line );
+			box.value = lines.join( '\n' );
+			box.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		}
+		btn.disabled = true;
+		btn.textContent = btn.getAttribute( 'data-added-label' ) || 'Added: save to keep';
+	} );
+} )();

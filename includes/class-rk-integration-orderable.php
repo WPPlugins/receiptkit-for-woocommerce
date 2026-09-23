@@ -278,7 +278,7 @@ class RKWC_Integration_Orderable {
 			array(
 				'id'          => 'orderable_delivery',
 				'label'       => __( 'Orderable: delivery ticket', 'receiptkit-for-woocommerce' ),
-				'description' => __( 'Print a driver ticket with the address and time slot for delivery orders only. Pair with the “Orderable – Delivery/Pickup Ticket” template.', 'receiptkit-for-woocommerce' ),
+				'description' => __( 'Print a driver ticket with the address and time slot for delivery orders only. Pair with the “Orderable – Delivery Driver Ticket” template.', 'receiptkit-for-woocommerce' ),
 				'rule'        => array(
 					'name'       => __( 'Orderable delivery ticket', 'receiptkit-for-woocommerce' ),
 					'enabled'    => true,
@@ -293,7 +293,7 @@ class RKWC_Integration_Orderable {
 			array(
 				'id'          => 'orderable_pickup',
 				'label'       => __( 'Orderable: pickup ticket', 'receiptkit-for-woocommerce' ),
-				'description' => __( 'Print a counter ticket with the pickup time for pickup orders only. Pair with the “Orderable – Delivery/Pickup Ticket” template.', 'receiptkit-for-woocommerce' ),
+				'description' => __( 'Print a counter ticket with the pickup time for pickup orders only. Pair with the “Orderable – Packing Slip” template.', 'receiptkit-for-woocommerce' ),
 				'rule'        => array(
 					'name'       => __( 'Orderable pickup ticket', 'receiptkit-for-woocommerce' ),
 					'enabled'    => true,
@@ -323,7 +323,7 @@ class RKWC_Integration_Orderable {
 			array(
 				'id'          => 'orderable_customer_receipt',
 				'label'       => __( 'Orderable: customer receipt', 'receiptkit-for-woocommerce' ),
-				'description' => __( 'Print a priced receipt to hand to the customer or tape to the bag. Pair with the “Orderable – Customer Receipt” template.', 'receiptkit-for-woocommerce' ),
+				'description' => __( 'Print a priced receipt to hand to the customer or tape to the bag. Pair with the “Orderable – Order Confirmation” template.', 'receiptkit-for-woocommerce' ),
 				'rule'        => array(
 					'name'       => __( 'Orderable customer receipt', 'receiptkit-for-woocommerce' ),
 					'enabled'    => true,

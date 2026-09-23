@@ -412,6 +412,111 @@ class RKWC_Settings {
 	}
 
 	/**
+	 * Order meta keys found on the store's recent orders, for the Extra order
+	 * fields picker. Read here and shown only on this page: nothing leaves the
+	 * store until the merchant adds a key and saves (then only that key's value
+	 * is sent, with each print). Cached for 10 minutes.
+	 *
+	 * @param array $configured Lines already in the Extra order fields box.
+	 * @return array{total:int, keys:array<int, array{key:string, label:string, field:string, example:string, count:int}>}
+	 */
+	private static function meta_key_suggestions( array $configured ) {
+		$scan = get_transient( 'rkwc_meta_key_suggestions' );
+		if ( ! is_array( $scan ) || ! isset( $scan['total'], $scan['keys'] ) ) {
+			$scan   = array(
+				'total' => 0,
+				'keys'  => array(),
+			);
+			$orders = wc_get_orders(
+				array(
+					'limit'   => 20,
+					'orderby' => 'date',
+					'order'   => 'DESC',
+					'type'    => 'shop_order',
+					'return'  => 'objects',
+				)
+			);
+			$scan['total'] = count( $orders );
+			foreach ( $orders as $order ) {
+				$seen = array();
+				foreach ( $order->get_meta_data() as $meta ) {
+					$data = $meta->get_data();
+					$key  = isset( $data['key'] ) ? (string) $data['key'] : '';
+					if ( '' === $key || isset( $seen[ $key ] ) || self::is_internal_meta_key( $key ) ) {
+						continue;
+					}
+					$seen[ $key ] = true;
+					if ( ! isset( $scan['keys'][ $key ] ) ) {
+						$scan['keys'][ $key ] = array(
+							'count'   => 0,
+							'example' => '',
+						);
+					}
+					++$scan['keys'][ $key ]['count'];
+					if ( '' === $scan['keys'][ $key ]['example'] ) {
+						$value = isset( $data['value'] ) ? $data['value'] : '';
+						$text  = is_scalar( $value ) ? trim( wp_strip_all_tags( (string) $value ) ) : __( '(a list of values)', 'receiptkit-for-woocommerce' );
+						$scan['keys'][ $key ]['example'] = mb_strlen( $text ) > 40 ? mb_substr( $text, 0, 39 ) . '…' : $text;
+					}
+				}
+			}
+			set_transient( 'rkwc_meta_key_suggestions', $scan, 10 * MINUTE_IN_SECONDS );
+		}
+
+		$taken = array();
+		foreach ( $configured as $line ) {
+			$parts   = explode( '|', (string) $line, 2 );
+			$taken[] = trim( $parts[0] );
+		}
+
+		$keys = array();
+		foreach ( $scan['keys'] as $key => $info ) {
+			if ( in_array( (string) $key, $taken, true ) ) {
+				continue;
+			}
+			$keys[] = array(
+				'key'     => (string) $key,
+				'label'   => RKWC_Order_Mapper::humanize_meta_key( $key ),
+				'field'   => RKWC_Order_Mapper::camelize_meta_key( $key ),
+				'example' => (string) $info['example'],
+				'count'   => (int) $info['count'],
+			);
+		}
+		usort(
+			$keys,
+			static function ( $a, $b ) {
+				return $b['count'] - $a['count'];
+			}
+		);
+
+		return array(
+			'total' => (int) $scan['total'],
+			'keys'  => array_slice( $keys, 0, 30 ),
+		);
+	}
+
+	/**
+	 * Meta that is WooCommerce bookkeeping, payment-gateway internals, or already
+	 * sent as its own field: not useful on a receipt, so the picker hides it.
+	 *
+	 * @param string $key Meta key.
+	 * @return bool
+	 */
+	private static function is_internal_meta_key( $key ) {
+		if ( preg_match( '/^_?(wc_|_wc|stripe|ppcp|paypal|wcpay|square|braintree|mollie|klarna|afterpay|payment_|transaction|order_stock|recorded_|new_order_email|download_permissions|cart_hash|edit_lock|customer_user|created_via|order_version|order_key|prices_include_tax|billing_|shipping_|date_|paid_date|completed_date|wp_)/i', $key ) ) {
+			return true;
+		}
+		if ( preg_match( '/(token|fingerprint|intent|secret|_hash$)/i', $key ) ) {
+			return true;
+		}
+		// Orderable's own data is already sent as serviceType, serviceDateTime, etc.
+		if ( RKWC_Integration_Orderable::is_active() && preg_match( '/^_?orderable_/i', $key ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
 	 * Org config (bridges/printers/templates + orgId), fetched once per request
 	 * and briefly cached.
 	 *
@@ -790,6 +895,45 @@ class RKWC_Settings {
 								<?php esc_html_e( 'One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}.', 'receiptkit-for-woocommerce' ); ?>
 							</span>
 						</div>
+						<?php $rkwc_suggest = self::meta_key_suggestions( ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ); ?>
+						<details class="rkwc-disclosure rkwc-metapicker">
+							<summary>
+								<?php
+								/* translators: %d: number of order fields found. */
+								echo esc_html( sprintf( _n( 'Fields found on your recent orders (%d)', 'Fields found on your recent orders (%d)', count( $rkwc_suggest['keys'] ), 'receiptkit-for-woocommerce' ), count( $rkwc_suggest['keys'] ) ) );
+								?>
+							</summary>
+							<p class="description">
+								<?php
+								/* translators: %d: number of recent orders scanned. */
+								echo esc_html( sprintf( __( 'Read from your last %d orders and shown only here. Nothing is sent until you add a field and save.', 'receiptkit-for-woocommerce' ), $rkwc_suggest['total'] ) );
+								?>
+							</p>
+							<?php if ( empty( $rkwc_suggest['keys'] ) ) : ?>
+								<p><?php esc_html_e( 'No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them.', 'receiptkit-for-woocommerce' ); ?></p>
+							<?php else : ?>
+								<table class="widefat striped rkwc-metapicker__table">
+									<thead>
+										<tr>
+											<th><?php esc_html_e( 'Field', 'receiptkit-for-woocommerce' ); ?></th>
+											<th><?php esc_html_e( 'Example', 'receiptkit-for-woocommerce' ); ?></th>
+											<th><?php esc_html_e( 'On orders', 'receiptkit-for-woocommerce' ); ?></th>
+											<th><span class="screen-reader-text"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></span></th>
+										</tr>
+									</thead>
+									<tbody>
+										<?php foreach ( $rkwc_suggest['keys'] as $row ) : ?>
+											<tr>
+												<td><strong><?php echo esc_html( $row['label'] ); ?></strong><br /><code><?php echo esc_html( '{{' . $row['field'] . '}}' ); ?></code> <span class="description"><?php echo esc_html( $row['key'] ); ?></span></td>
+												<td><?php echo esc_html( $row['example'] ); ?></td>
+												<td><?php echo esc_html( sprintf( '%d / %d', $row['count'], $rkwc_suggest['total'] ) ); ?></td>
+												<td><button type="button" class="button button-small" data-rkwc-add-meta="<?php echo esc_attr( $row['key'] . ' | ' . $row['label'] ); ?>" data-added-label="<?php esc_attr_e( 'Added: save to keep', 'receiptkit-for-woocommerce' ); ?>"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></button></td>
+											</tr>
+										<?php endforeach; ?>
+									</tbody>
+								</table>
+							<?php endif; ?>
+						</details>
 
 						<details class="rkwc-disclosure">
 							<summary><?php esc_html_e( 'Advanced', 'receiptkit-for-woocommerce' ); ?></summary>
@@ -1394,17 +1538,21 @@ class RKWC_Settings {
 		$money = static function ( $amount ) {
 			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
 		};
+		$now  = new WC_DateTime();
 		$data = array(
-			'storeName'      => get_bloginfo( 'name' ),
-			'orderNumber'    => 'TEST-1001',
-			'orderDate'      => wc_format_datetime( new WC_DateTime() ),
-			'orderStatus'    => __( 'Processing', 'receiptkit-for-woocommerce' ),
-			'shippingMethod' => __( 'Local pickup', 'receiptkit-for-woocommerce' ),
-			'items'          => array(
-				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '2', 'price' => $money( 9.99 ), 'total' => $money( 19.98 ), 'meta' => "Size: Large\nColor: Blue" ),
-				array( 'name' => 'Sample Gadget', 'sku' => 'SKU-002', 'qty' => '1', 'price' => $money( 4.50 ), 'total' => $money( 4.50 ), 'meta' => '' ),
+			'storeName'       => get_bloginfo( 'name' ),
+			'orderNumber'     => 'TEST-1001',
+			'orderDate'       => wc_format_datetime( $now ),
+			'orderTime'       => wc_format_datetime( $now, wc_time_format() ),
+			'orderDateTime'   => wc_format_datetime( $now, wc_date_format() . ' ' . wc_time_format() ),
+			'orderStatus'     => __( 'Processing', 'receiptkit-for-woocommerce' ),
+			'shippingMethod'  => __( 'Local pickup', 'receiptkit-for-woocommerce' ),
+			'items'           => array(
+				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '2', 'price' => $money( 9.99 ), 'total' => $money( 19.98 ), 'priceInclTax' => $money( 10.99 ), 'totalInclTax' => $money( 21.98 ), 'meta' => "Size: Large\nColor: Blue" ),
+				array( 'name' => 'Sample Gadget', 'sku' => 'SKU-002', 'qty' => '1', 'price' => $money( 4.50 ), 'total' => $money( 4.50 ), 'priceInclTax' => $money( 4.95 ), 'totalInclTax' => $money( 4.95 ), 'meta' => '' ),
 			),
-			'subtotal'       => $money( 24.48 ),
+			'subtotal'        => $money( 24.48 ),
+			'subtotalInclTax' => $money( 26.93 ),
 			// Empty when there is none, exactly as the order mapper sends it, so the
 			// templates' "hide when empty" rows behave the same in a sample print.
 			'discount'       => '',
@@ -1419,9 +1567,11 @@ class RKWC_Settings {
 			'paymentMethod'  => __( 'Test payment', 'receiptkit-for-woocommerce' ),
 			'customerName'   => 'Jane Sample',
 			'customerEmail'  => 'jane@example.com',
-			'customerPhone'  => '',
-			'shippingAddress' => '',
-			'billingAddress' => '',
+			// Shaped like the real thing: WooCommerce's formatted addresses start
+			// with the recipient's name, one part per line.
+			'customerPhone'  => '(555) 010-2222',
+			'shippingAddress' => "Jane Sample\n123 Main Street\nApt 4\nSpringfield, IL 62704",
+			'billingAddress' => "Jane Sample\n123 Main Street\nApt 4\nSpringfield, IL 62704",
 			'customerNote'   => __( 'This is a ReceiptKit test print.', 'receiptkit-for-woocommerce' ),
 			'metaFields'     => array(
 				array( 'label' => __( 'Pickup time', 'receiptkit-for-woocommerce' ), 'value' => '6:30 PM' ),
@@ -1448,21 +1598,25 @@ class RKWC_Settings {
 		$money = static function ( $amount ) {
 			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
 		};
+		$now = new WC_DateTime();
 		return array(
-			'context'       => 'refund',
-			'storeName'     => get_bloginfo( 'name' ),
-			'orderNumber'   => 'TEST-1001',
-			'refundNumber'  => 'TEST-R-2001',
-			'refundDate'    => wc_format_datetime( new WC_DateTime() ),
-			'refundReason'  => __( 'Damaged in transit (test)', 'receiptkit-for-woocommerce' ),
-			'refundAmount'  => $money( 9.99 ),
-			'refundedItems' => array(
-				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '1', 'total' => $money( 9.99 ) ),
+			'context'        => 'refund',
+			'storeName'      => get_bloginfo( 'name' ),
+			'orderNumber'    => 'TEST-1001',
+			'refundNumber'   => 'TEST-R-2001',
+			'refundDate'     => wc_format_datetime( $now ),
+			'refundTime'     => wc_format_datetime( $now, wc_time_format() ),
+			'refundDateTime' => wc_format_datetime( $now, wc_date_format() . ' ' . wc_time_format() ),
+			'refundReason'   => __( 'Damaged in transit (test)', 'receiptkit-for-woocommerce' ),
+			'refundAmount'   => $money( 9.99 ),
+			'refundedItems'  => array(
+				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '1', 'total' => $money( 9.99 ), 'totalInclTax' => $money( 10.99 ) ),
 			),
-			'originalTotal' => $money( 31.93 ),
-			'paymentMethod' => __( 'Test payment', 'receiptkit-for-woocommerce' ),
-			'customerName'  => 'Jane Sample',
-			'customerEmail' => 'jane@example.com',
+			'originalTotal'  => $money( 31.93 ),
+			'paymentMethod'  => __( 'Test payment', 'receiptkit-for-woocommerce' ),
+			'customerName'   => 'Jane Sample',
+			'customerEmail'  => 'jane@example.com',
+			'customerPhone'  => '(555) 010-2222',
 		);
 	}
 
