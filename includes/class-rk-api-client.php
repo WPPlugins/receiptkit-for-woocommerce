@@ -34,6 +34,23 @@ class RKWC_Api_Client {
 	}
 
 	/**
+	 * Header naming this plugin's version and the WooCommerce version on every
+	 * server-to-server call, so ReceiptKit knows what stores run (support,
+	 * compatibility). The User-Agent stays WordPress's default
+	 * ("WordPress/<version>; <store URL>"), which already carries the WordPress
+	 * version and which ReceiptKit uses to recognise the store.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function plugin_header() {
+		$value = 'receiptkit-for-woocommerce/' . RKWC_VERSION;
+		if ( defined( 'WC_VERSION' ) ) {
+			$value .= ' WooCommerce/' . WC_VERSION;
+		}
+		return array( 'X-ReceiptKit-Plugin' => $value );
+	}
+
+	/**
 	 * Whether a key is configured. Does not validate it remotely.
 	 *
 	 * @return bool
@@ -167,7 +184,7 @@ class RKWC_Api_Client {
 					'Authorization' => 'Bearer ' . $this->api_key,
 					'Content-Type'  => 'application/json',
 					'Accept'        => 'application/json',
-				),
+				) + self::plugin_header(),
 				'body'     => wp_json_encode( $event ),
 			)
 		);
@@ -194,7 +211,7 @@ class RKWC_Api_Client {
 				'headers' => array(
 					'Content-Type' => 'application/json',
 					'Accept'       => 'application/json',
-				),
+				) + self::plugin_header(),
 				'body'    => wp_json_encode( $payload ),
 			)
 		);
@@ -243,7 +260,7 @@ class RKWC_Api_Client {
 				'Authorization' => 'Bearer ' . $this->api_key,
 				'Content-Type'  => 'application/json',
 				'Accept'        => 'application/json',
-			),
+			) + self::plugin_header(),
 		);
 
 		if ( null !== $body ) {

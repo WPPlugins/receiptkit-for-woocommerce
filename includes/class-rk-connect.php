@@ -230,7 +230,7 @@ class RKWC_Connect {
 				'headers' => array(
 					'Content-Type' => 'application/json',
 					'Accept'       => 'application/json',
-				),
+				) + RKWC_Api_Client::plugin_header(),
 				'body'    => wp_json_encode(
 					array(
 						'code' => $code,

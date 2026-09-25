@@ -3,7 +3,7 @@
  * Plugin Name:       ReceiptKit for WooCommerce
  * Plugin URI:        https://www.receiptkit.io/docs/woocommerce?utm_source=woocommerce-plugin&utm_medium=plugin&utm_campaign=plugin-uri
  * Description:        Print designed receipts for online orders on thermal printers. Print from your browser for free on any printer with a driver, or add the Receipt Bridge for silent automatic printing. Pre-made, custom-designed, or AI-generated templates.
- * Version:           1.4.3
+ * Version:           1.4.4
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RKWC_VERSION', '1.4.3' );
+define( 'RKWC_VERSION', '1.4.4' );
 
 // Version of ReceiptKit's hosted browser-print renderer this plugin loads
 // (the path is versioned, so a plugin release always gets the build it was

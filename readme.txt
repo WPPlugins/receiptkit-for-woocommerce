@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Print designed receipts for online orders on thermal printers. Free browser prin
 
 == Description ==
 
-**Print real receipts for your online orders** — not invoices, receipts. Two ways to print, with the same designed templates: **print from your browser** on any printer installed on your computer (free, unlimited, nothing to install), or add the free **Receipt Bridge** for **silent automatic printing** on the events you choose — no PDF step, no print dialog, no clicks. Start with polished pre-made templates (customer receipts, kitchen tickets, delivery/pickup tickets, gift receipts, packing slips, refund slips), design image- and font-rich receipts in our visual designer, or generate with AI authoring tools.
+**Print real receipts for your online orders** — not invoices, receipts. Two ways to print, with the same designed templates: **print from your browser** on any printer installed on your computer (free, unlimited, nothing to install), or add the free **Receipt Bridge** for **silent automatic printing** on the events you choose — no PDF step, no print dialog, no clicks. Start with polished pre-made templates (customer receipts, kitchen tickets, delivery/pickup tickets, gift receipts, packing slips, refund slips), design image- and font-rich receipts in our [visual receipt designer](https://www.receiptkit.io/receipt-designer?utm_source=wordpress-org&utm_medium=listing&utm_campaign=readme) (try it in your browser, no account needed), or generate with AI authoring tools.
 
 Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line items with variations and product add-ons, totals, logo, QR codes, barcodes, huge order numbers your kitchen can read across the room — and pushes it to your printer over a fast cloud connection through a small bridge app running on your own network. Design the receipt once in the ReceiptKit editor; change it any time without touching code, and size every element independently.
 
@@ -115,6 +115,8 @@ This plugin is a connector for **ReceiptKit** (https://www.receiptkit.io), the c
 
 **4. Printer support requests.** If you submit the "Request printer support" form, the details you enter (printer make and model, order volume, your email, an optional note, and your store URL) are sent to ReceiptKit so we can follow up.
 
+Every request the plugin's server code makes to ReceiptKit carries the plugin version and the WooCommerce version (for example `receiptkit-for-woocommerce/1.4.4 WooCommerce/10.1.0`), alongside WordPress's standard User-Agent (WordPress version and your store URL), so ReceiptKit support knows what your store runs.
+
 Apart from the ReceiptKit renderer script and font files described in (2), which are part of the ReceiptKit service and load only on the "Print receipt" page, no remote scripts, styles or images are loaded from any host.
 
 ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy](https://www.receiptkit.io/privacy). The live-status endpoint runs on Amazon Web Services: [AWS privacy notice](https://aws.amazon.com/privacy/), [AWS service terms](https://aws.amazon.com/service-terms/).
@@ -127,6 +129,9 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
 
 == Changelog ==
+
+= 1.4.4 =
+* Improved: requests to ReceiptKit say which versions of this plugin and of WooCommerce sent them, so ReceiptKit support can see what your store runs. Nothing else is sent and nothing changes in your store.
 
 = 1.4.3 =
 * New: **Fields found on your recent orders**. Under Extra order fields, pick the order data other plugins store (delivery dates, gift messages, pickup times) from a list read from your last 20 orders, with an example value for each, instead of typing meta keys. The list is read and shown only in your WordPress admin; a field's value is sent only after you add it and save.
