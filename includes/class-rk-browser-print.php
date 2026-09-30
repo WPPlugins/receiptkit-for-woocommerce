@@ -24,6 +24,8 @@ class RKWC_Browser_Print {
 	const LOG_NONCE     = 'rkwc_log_browser_print';
 	const SCRIPT_HANDLE = 'rkwc-renderer';
 	const LAST_TEMPLATE = 'rkwc_last_browser_template';
+	const PREVIEW_NONCE = 'rkwc_preview_order';
+	const PREVIEW_JS    = 'rkwc-receipt-preview';
 
 	/** @var array */
 	private $options;
@@ -45,6 +47,94 @@ class RKWC_Browser_Print {
 		add_action( 'admin_menu', array( $this, 'add_page' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'wp_ajax_rkwc_log_browser_print', array( $this, 'ajax_log_print' ) );
+		add_action( 'wp_ajax_rkwc_preview_order', array( $this, 'ajax_preview_order' ) );
+	}
+
+	/* ────────────────────────── Live previews ────────────────────────── */
+
+	/**
+	 * Register assets/js/receipt-preview.js (window.RKWCPreview) with its
+	 * config: the shared in-browser preview used by the Templates tab, the
+	 * Sample orders previews and the order screen's Preview dialog. It fetches
+	 * the template (local cache) and, for an order, the receipt data from this
+	 * site's admin-ajax, then draws it with ReceiptKit's hosted renderer in the
+	 * browser. Order data is never sent to ReceiptKit to draw a preview.
+	 *
+	 * @param array $extra Extra config keys (e.g. samplesNonce, injectRenderer).
+	 * @return string The script handle.
+	 */
+	public function register_preview_script( array $extra = array() ) {
+		wp_register_script( self::PREVIEW_JS, self::preview_script_url(), array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- versioned in the URL.
+		wp_localize_script( self::PREVIEW_JS, 'rkwcPreview', $this->preview_config( $extra ) );
+		return self::PREVIEW_JS;
+	}
+
+	/**
+	 * URL of assets/js/receipt-preview.js, versioned by its mtime.
+	 *
+	 * @return string
+	 */
+	public static function preview_script_url() {
+		$js_path = RKWC_PLUGIN_DIR . 'assets/js/receipt-preview.js';
+		$js_ver  = file_exists( $js_path ) ? (string) filemtime( $js_path ) : RKWC_VERSION;
+		return add_query_arg( 'ver', $js_ver, RKWC_PLUGIN_URL . 'assets/js/receipt-preview.js' );
+	}
+
+	/**
+	 * Config for receipt-preview.js (window.rkwcPreview).
+	 *
+	 * @param array $extra Extra keys.
+	 * @return array
+	 */
+	public function preview_config( array $extra = array() ) {
+		return array_merge(
+			array(
+				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
+				'templateAction' => 'rkwc_get_template',
+				'templateNonce'  => wp_create_nonce( 'rkwc_get_template' ),
+				'orderAction'    => 'rkwc_preview_order',
+				'orderNonce'     => wp_create_nonce( self::PREVIEW_NONCE ),
+				'fontBaseUrl'    => untrailingslashit( $this->api_base() ),
+				'scriptUrl'      => self::script_url( $this->api_base() ),
+				'printBase'      => self::url( array() ),
+				'sample'         => RKWC_Settings::sample_data(),
+				'sampleRefund'   => RKWC_Settings::sample_refund_data(),
+				'i18n'           => array(
+					'unknown'     => __( 'Unknown error.', 'receiptkit-for-woocommerce' ),
+					'scriptError' => sprintf(
+						/* translators: %s: ReceiptKit host URL. */
+						__( 'Could not load the ReceiptKit renderer from %s. Check the ReceiptKit URL in Settings → Advanced and your internet connection, then reload.', 'receiptkit-for-woocommerce' ),
+						$this->api_base()
+					),
+				),
+			),
+			$extra
+		);
+	}
+
+	/**
+	 * AJAX: an order's receipt data for a live preview, mapped exactly as a
+	 * print of it (the print page's mapper and extra order fields). Returned
+	 * to the admin's own browser only; nothing is sent to ReceiptKit.
+	 */
+	public function ajax_preview_order() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) ), 403 );
+		}
+		check_ajax_referer( self::PREVIEW_NONCE );
+		$order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+		$order    = $order_id ? wc_get_order( $order_id ) : false;
+		if ( ! $order instanceof WC_Order || $order instanceof WC_Order_Refund ) {
+			wp_send_json_error( array( 'message' => __( 'Order not found.', 'receiptkit-for-woocommerce' ) ), 404 );
+		}
+		$meta_keys = ! empty( $this->options['meta_keys'] ) && is_array( $this->options['meta_keys'] ) ? $this->options['meta_keys'] : array();
+		wp_send_json_success(
+			array(
+				'id'     => $order->get_id(),
+				'number' => (string) $order->get_order_number(),
+				'data'   => RKWC_Order_Mapper::map( $order, $meta_keys ),
+			)
+		);
 	}
 
 	/* ─────────────────────────────── URLs ────────────────────────────── */
@@ -175,7 +265,8 @@ class RKWC_Browser_Print {
 			// Same nonce: RKWC_Order_UI::NONCE is 'rkwc_print_now'.
 			'defaultsAction' => RKWC_Order_UI::AJAX_DEFAULTS,
 			'i18n'        => array(
-				'destBridge'  => /* translators: %s: printer name. */ __( 'Sends the receipt to %s through your Receipt Bridge. No dialog; cut and drawer follow the bridge’s printer settings.', 'receiptkit-for-woocommerce' ),
+				/* translators: %s: printer name. */
+				'destBridge'  => __( 'Sends the receipt to %s through your Receipt Bridge, with no print dialog. The cash drawer stays closed. To open it automatically, set Cash drawer on a print rule.', 'receiptkit-for-woocommerce' ),
 				'destBrowser' => __( 'Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works.', 'receiptkit-for-woocommerce' ),
 				'loading'     => __( 'Rendering receipt…', 'receiptkit-for-woocommerce' ),
 				'ready'       => __( 'Ready to print.', 'receiptkit-for-woocommerce' ),
@@ -185,6 +276,11 @@ class RKWC_Browser_Print {
 				'sendFailed'  => __( 'Print failed:', 'receiptkit-for-woocommerce' ),
 				'network'     => __( 'Could not reach the site. Try again.', 'receiptkit-for-woocommerce' ),
 				'renderError' => __( 'Could not render the receipt:', 'receiptkit-for-woocommerce' ),
+				'preparing'   => __( 'Preparing fonts…', 'receiptkit-for-woocommerce' ),
+				/* translators: %s: percentage downloaded, a number from 0 to 99. */
+				'preparingPct' => __( 'Preparing fonts… %s%%', 'receiptkit-for-woocommerce' ),
+				'fontFailed'  => __( 'Couldn’t download a font this receipt needs. Check your connection and try again.', 'receiptkit-for-woocommerce' ),
+				'retry'       => __( 'Retry', 'receiptkit-for-woocommerce' ),
 				'scriptError' => sprintf(
 					/* translators: %s: ReceiptKit host URL. */
 					__( 'Could not load the ReceiptKit renderer from %s. Check the ReceiptKit URL in Settings → Advanced and your internet connection, then reload.', 'receiptkit-for-woocommerce' ),

@@ -190,6 +190,53 @@
 		}
 	} );
 
+	/* ── Order screen: quick Preview dialog ─────────────────────────────── */
+	// order-preview.js + receipt-preview.js (and the hosted renderer) load on
+	// the first click only, so the order screen itself stays as fast as before.
+	var QP = cfg.quickPreview || {};
+	var qpLoad = null;
+
+	function loadScript( src ) {
+		return new Promise( function ( resolve, reject ) {
+			var s = document.createElement( 'script' );
+			s.src = src;
+			s.onload = resolve;
+			s.onerror = reject;
+			document.head.appendChild( s );
+		} );
+	}
+
+	function loadQuickPreview() {
+		if ( ! qpLoad ) {
+			window.rkwcPreview = QP.config || {};
+			window.rkwcOrderPreview = QP;
+			qpLoad = ( QP.scripts || [] ).reduce( function ( chain, src ) {
+				return chain.then( function () { return loadScript( src ); } );
+			}, Promise.resolve() );
+			qpLoad.catch( function () { qpLoad = null; } );
+		}
+		return qpLoad;
+	}
+
+	document.querySelectorAll( '[data-rkwc-quickpreview]' ).forEach( function ( btn ) {
+		if ( ! QP.scripts ) {
+			btn.hidden = true;
+			return;
+		}
+		btn.addEventListener( 'click', function ( ev ) {
+			ev.preventDefault();
+			var chooser = btn.closest( '[data-rkwc-chooser]' );
+			btn.disabled = true;
+			loadQuickPreview().then( function () {
+				window.RKWCOrderPreview.open( chooser.getAttribute( 'data-order' ), btn );
+			} ).catch( function () {
+				setStatus( chooser.querySelector( '.rkwc-chooser__status' ), i18n.network || 'Could not reach the site. Try again.', 'error' );
+			} ).then( function () {
+				btn.disabled = false;
+			} );
+		} );
+	} );
+
 	/* ── Orders list rows ───────────────────────────────────────────────── */
 	function closeMenus( except ) {
 		document.querySelectorAll( '.rkwc-row__menu' ).forEach( function ( m ) {

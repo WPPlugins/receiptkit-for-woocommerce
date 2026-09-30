@@ -13,55 +13,33 @@
  * dispatches a `rkwc:live` event whenever bridge/printer status changes.
  */
 
-/* ─────────────────────────────── Settings modal ───────────────────────────── */
+/* ─────────────────────────────── Settings tab links ───────────────────────── */
+// Links that used to open the Settings dialog now go to the Settings tab
+// (#settings, or ?tab=settings without JavaScript). data-rkwc-open-settings="key"
+// also opens the manual key field and focuses it.
 ( function () {
 	'use strict';
 
-	var modal = document.getElementById( 'rkwc-settings-modal' );
-	if ( ! modal ) {
+	var tabBtn = document.getElementById( 'rkwc-tabbtn-settings' );
+	if ( ! tabBtn ) {
 		return;
 	}
-	var wrap = document.querySelector( '.rkwc-wrap' );
-
-	function open() {
-		modal.classList.add( 'is-open' );
-		document.body.classList.add( 'rkwc-modal-open' );
-		var first = modal.querySelector( '#rkwc_api_key' );
-		if ( first ) {
-			first.focus();
-		}
-	}
-
-	function close() {
-		modal.classList.remove( 'is-open' );
-		document.body.classList.remove( 'rkwc-modal-open' );
-	}
-
-	Array.prototype.forEach.call( document.querySelectorAll( '[data-rkwc-open-settings]' ), function ( btn ) {
-		btn.addEventListener( 'click', open );
+	Array.prototype.forEach.call( document.querySelectorAll( '[data-rkwc-open-settings]' ), function ( link ) {
+		link.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			tabBtn.click();
+			if ( 'key' === link.getAttribute( 'data-rkwc-open-settings' ) ) {
+				var details = document.getElementById( 'rkwc-manual-key' );
+				if ( details ) {
+					details.open = true;
+				}
+				var input = document.getElementById( 'rkwc_api_key' );
+				if ( input ) {
+					input.focus();
+				}
+			}
+		} );
 	} );
-	Array.prototype.forEach.call( modal.querySelectorAll( '[data-rkwc-close-settings]' ), function ( btn ) {
-		btn.addEventListener( 'click', close );
-	} );
-
-	// Click the backdrop (but not the dialog) to close.
-	modal.addEventListener( 'click', function ( e ) {
-		if ( e.target === modal ) {
-			close();
-		}
-	} );
-	document.addEventListener( 'keydown', function ( e ) {
-		if ( 'Escape' === e.key && modal.classList.contains( 'is-open' ) ) {
-			close();
-		}
-	} );
-
-	// First run with no one-click connect available (plain-http store): open
-	// straight to the manual key field. When one-click is available the page
-	// itself carries the Connect button, so leave the modal closed.
-	if ( wrap && '0' === wrap.getAttribute( 'data-rkwc-connected' ) && ! document.querySelector( '.rkwc-connect-cta .rkwc-connect-form' ) ) {
-		open();
-	}
 } )();
 
 /* ─────────────────────────────── Rule manager ─────────────────────────────── */
@@ -310,16 +288,16 @@
 	function whenSummary( rule ) {
 		var when;
 		if ( 'manual' === rule.event ) {
-			when = 'Manual (order action)';
+			when = i18n.whenManual || 'Manual (order action)';
 		} else if ( 'status_changed' === rule.event ) {
-			when = 'Order → ' + labelFor( catalog.statuses || [], rule.status );
+			when = ( i18n.whenStatus || 'Order → %s' ).replace( '%s', labelFor( catalog.statuses || [], rule.status ) );
 		} else if ( 'refunded' === rule.event ) {
-			when = 'Order refunded';
+			when = i18n.whenRefunded || 'Order refunded';
 		} else {
-			when = 'Order created';
+			when = i18n.whenCreated || 'Order created';
 		}
 		if ( rule.conditions && rule.conditions.length ) {
-			when += ' · ' + rule.conditions.length + ( 1 === rule.conditions.length ? ' condition' : ' conditions' );
+			when += ' · ' + ( i18n.conditionCount || 'Conditions: %d' ).replace( '%d', String( rule.conditions.length ) );
 		}
 		return when;
 	}
@@ -465,7 +443,7 @@
 		var toolbar = el( 'div', { 'class': 'rkwc-rules-toolbar' }, [
 			el( 'button', { type: 'button', 'class': 'button button-primary', text: '+ ' + ( i18n.addRule || 'Add print rule' ), onclick: addRule } ),
 			recipeSelect(),
-			el( 'button', { type: 'button', 'class': 'button rkwc-refresh-lists', text: '↻', title: 'Refresh lists', onclick: refreshLists } ),
+			el( 'button', { type: 'button', 'class': 'button rkwc-refresh-lists', text: '↻', title: i18n.refreshLists || 'Refresh lists', 'aria-label': i18n.refreshLists || 'Refresh lists', onclick: refreshLists } ),
 			pill
 		] );
 		app.appendChild( toolbar );
@@ -503,7 +481,7 @@
 		var nameCell = el( 'td', { 'class': 'rkwc-cell-name' }, [
 			rule.name
 				? el( 'button', { type: 'button', 'class': 'button-link rkwc-rulelink', text: rule.name, onclick: function () { openModal( rule, false ); } } )
-				: el( 'button', { type: 'button', 'class': 'button-link rkwc-rulelink is-untitled', text: '(untitled rule)', onclick: function () { openModal( rule, false ); } } )
+				: el( 'button', { type: 'button', 'class': 'button-link rkwc-rulelink is-untitled', text: i18n.untitledRule || '(untitled rule)', onclick: function () { openModal( rule, false ); } } )
 		] );
 
 		// When.
@@ -560,7 +538,7 @@
 				el( 'button', { type: 'button', 'class': 'button-link rkwc-act-dup', text: i18n.duplicate || 'Duplicate', onclick: function () {
 					var copy = JSON.parse( JSON.stringify( rule ) );
 					copy.id = uid( 'rule' );
-					copy.name = ( rule.name || 'Rule' ) + ' (copy)';
+					copy.name = ( i18n.copyName || '%s (copy)' ).replace( '%s', rule.name || i18n.colRule || 'Rule' );
 					rules.splice( index + 1, 0, copy );
 					render();
 					updateHealth();
@@ -617,7 +595,7 @@
 		modalTitle = el( 'h2', { 'class': 'rkwc-modal__title' } );
 		modalBody  = el( 'div', { 'class': 'rkwc-modal__body' } );
 
-		var closeBtn = el( 'button', { type: 'button', 'class': 'rkwc-modal__close', 'aria-label': 'Close', text: '✕', onclick: closeModal } );
+		var closeBtn = el( 'button', { type: 'button', 'class': 'rkwc-modal__close', 'aria-label': i18n.close || 'Close', text: '✕', onclick: closeModal } );
 		var head = el( 'div', { 'class': 'rkwc-modal__head' }, [ modalTitle, closeBtn ] );
 		var foot = el( 'div', { 'class': 'rkwc-modal__foot' }, [
 			el( 'button', { type: 'button', 'class': 'button button-primary rkwc-modal__done', text: i18n.done || 'Done', onclick: closeModal } )
@@ -720,7 +698,7 @@
 		}
 
 		/* Name */
-		var nameInput = el( 'input', { type: 'text', 'class': 'regular-text rkwc-modal__name', value: rule.name, placeholder: 'e.g. Order receipt' } );
+		var nameInput = el( 'input', { type: 'text', 'class': 'regular-text rkwc-modal__name', value: rule.name, placeholder: i18n.ruleNamePlaceholder || 'e.g. Order receipt' } );
 		nameInput.addEventListener( 'input', function () {
 			rule.name = nameInput.value;
 			scheduleSave();
@@ -808,7 +786,7 @@
 		/* ── Test against a recent order ── */
 		var testResult = el( 'div', { 'class': 'rkwc-rule__testresult', 'aria-live': 'polite' } );
 		modalTestResult = testResult;
-		var testBtn = el( 'button', { type: 'button', 'class': 'button rkwc-modal__test', text: i18n.test ? ( i18n.test + ' against a recent order' ) : 'Test against a recent order', onclick: function ( e ) { testRule( rule, testResult, e.target ); } } );
+		var testBtn = el( 'button', { type: 'button', 'class': 'button rkwc-modal__test', text: i18n.testRecent || 'Test against a recent order', onclick: function ( e ) { testRule( rule, testResult, e.target ); } } );
 		modalBody.appendChild( el( 'div', { 'class': 'rkwc-modal__testrow' }, [ testBtn ] ) );
 		modalBody.appendChild( testResult );
 	}
@@ -1099,7 +1077,7 @@
 			}
 			renderTestResult( res.data, resultEl );
 		} ).catch( function ( err ) {
-			resultEl.appendChild( el( 'p', { 'class': 'rkwc-test--err', text: ( err && err.message ) || 'Error' } ) );
+			resultEl.appendChild( el( 'p', { 'class': 'rkwc-test--err', text: ( err && err.message ) || i18n.error || 'Error' } ) );
 		} ).then( function () {
 			btn.disabled = false;
 			btn.textContent = original;
@@ -1108,7 +1086,7 @@
 
 	function renderTestResult( data, resultEl ) {
 		var head = el( 'p', { 'class': data.matched ? 'rkwc-test--yes' : 'rkwc-test--no' }, [
-			( data.matched ? ( i18n.testWouldPrint || 'This rule WOULD print' ) : ( i18n.testWouldNot || 'This rule would NOT print' ) ) + ' (order ' + data.orderNumber + ')'
+			( data.matched ? ( i18n.testWouldPrint || 'This rule WOULD print for the tested order.' ) : ( i18n.testWouldNot || 'This rule would NOT print for the tested order.' ) ) + ' ' + ( i18n.testedOrder || '(order %s)' ).replace( '%s', data.orderNumber )
 		] );
 		resultEl.appendChild( head );
 

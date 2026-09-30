@@ -4,6 +4,13 @@
  * Waits for ReceiptKit's hosted renderer (window.ReceiptKitBrowserPrint), renders
  * the inlined template + receipt data to SVG, shows a preview, and drives the
  * Print / Download buttons. After a print, logs it to the order via admin-ajax.
+ *
+ * Receipts in Japanese, Chinese, Korean, Arabic, Thai … need fonts the
+ * renderer downloads on demand (a Japanese face is 4–5 MB). With a renderer
+ * that reports it (onFontProgress, 2026-09-30) the status line says
+ * "Preparing fonts… 45%". If one cannot be downloaded the renderer refuses
+ * (the receipt would print with characters missing): the page says so and
+ * offers Retry; Print stays disabled.
  */
 ( function () {
 	'use strict';
@@ -25,14 +32,53 @@
 		statusEl.className = 'rkwc-print-status' + ( cls ? ' is-' + cls : '' );
 	}
 
-	function showError( text ) {
+	var noticeEl = null;
+
+	/* onRetry: adds a Retry button that clears the notice and calls it. */
+	function showError( text, onRetry ) {
 		setStatus( text, 'error' );
+		clearError();
 		var notice = document.createElement( 'div' );
 		notice.className = 'notice notice-error inline';
 		var p = document.createElement( 'p' );
 		p.textContent = text;
+		if ( onRetry ) {
+			var retry = document.createElement( 'button' );
+			retry.type = 'button';
+			retry.className = 'button button-small rkwc-retry';
+			retry.textContent = i18n.retry || 'Retry';
+			retry.style.marginInlineStart = '8px';
+			retry.addEventListener( 'click', function () {
+				clearError();
+				onRetry();
+			} );
+			p.appendChild( document.createTextNode( ' ' ) );
+			p.appendChild( retry );
+		}
 		notice.appendChild( p );
 		previewEl.parentNode.insertBefore( notice, previewEl );
+		noticeEl = notice;
+	}
+
+	function clearError() {
+		if ( noticeEl && noticeEl.parentNode ) {
+			noticeEl.parentNode.removeChild( noticeEl );
+		}
+		noticeEl = null;
+	}
+
+	/* "Preparing fonts… 45%" while the renderer downloads fonts the receipt needs. */
+	function onFontProgress( p ) {
+		if ( ! p || ! p.loading ) {
+			return;
+		}
+		var big = p.percent !== null && p.percent !== undefined && p.total && p.total >= 1000000;
+		setStatus(
+			big
+				? ( i18n.preparingPct || 'Preparing fonts… %s%%' ).replace( '%s', String( p.percent ) ).replace( '%%', '%' )
+				: ( i18n.preparing || 'Preparing fonts…' ),
+			'busy'
+		);
 	}
 
 	/* Wait for the hosted renderer; it is enqueued before this file, but a slow
@@ -232,40 +278,64 @@
 		return ( base || 'receipt' ) + '.svg';
 	}
 
-	setStatus( i18n.loading || 'Rendering receipt…', 'busy' );
+	var buttonsBound = false;
 
-	waitForRenderer( 80 )
-		.then( function ( rk ) {
-			// Sample prints fill fields the WooCommerce payload lacks from the
-			// template's own property defaults, so a template built for other
-			// data (a POS receipt, a label) previews like it does on the
-			// dashboard. Real order prints never substitute example values.
-			return rk.render( { template: cfg.template, data: cfg.data, fontBaseUrl: cfg.fontBaseUrl, fillFromDefaults: !! cfg.sample } ).then( function ( result ) {
-				rendered = result;
-				rk.mount( previewEl, { svg: result.svg, width: result.width, height: result.height } );
-				printBtn.disabled = false;
-				downloadBt.disabled = false;
-				setStatus( i18n.ready || 'Ready to print.', 'ok' );
+	function start() {
+		setStatus( i18n.loading || 'Rendering receipt…', 'busy' );
+		rendered = null;
+		printBtn.disabled = true;
+		downloadBt.disabled = true;
 
-				printBtn.addEventListener( 'click', function () {
-					doPrint( rk );
+		waitForRenderer( 80 )
+			.then( function ( rk ) {
+				// Sample prints fill fields the WooCommerce payload lacks from the
+				// template's own property defaults, so a template built for other
+				// data (a POS receipt, a label) previews like it does on the
+				// dashboard. Real order prints never substitute example values.
+				// onFontProgress is ignored by renderers that predate it.
+				return rk.render( {
+					template: cfg.template,
+					data: cfg.data,
+					fontBaseUrl: cfg.fontBaseUrl,
+					fillFromDefaults: !! cfg.sample,
+					onFontProgress: onFontProgress
+				} ).then( function ( result ) {
+					rendered = result;
+					rk.mount( previewEl, { svg: result.svg, width: result.width, height: result.height } );
+					printBtn.disabled = false;
+					downloadBt.disabled = false;
+					setStatus( i18n.ready || 'Ready to print.', 'ok' );
+
+					if ( ! buttonsBound ) {
+						buttonsBound = true;
+						printBtn.addEventListener( 'click', function () {
+							doPrint( rk );
+						} );
+						downloadBt.addEventListener( 'click', function () {
+							if ( rendered ) {
+								rk.download( { svg: rendered.svg, filename: safeFilename() } );
+							}
+						} );
+					}
+
+					// Auto-print only means "open the dialog now"; never auto-send to a bridge.
+					if ( cfg.autoprint && selectedPrinter() === 'browser' ) {
+						doPrint( rk );
+					}
 				} );
-				downloadBt.addEventListener( 'click', function () {
-					rk.download( { svg: result.svg, filename: safeFilename() } );
-				} );
-
-				// Auto-print only means "open the dialog now"; never auto-send to a bridge.
-				if ( cfg.autoprint && selectedPrinter() === 'browser' ) {
-					doPrint( rk );
+			} )
+			.catch( function ( err ) {
+				var msg = ( err && err.message ) ? err.message : String( err );
+				if ( ! window.ReceiptKitBrowserPrint ) {
+					showError( i18n.scriptError || msg );
+				} else if ( err && err.code === 'font_download_failed' ) {
+					// Nothing to print: the receipt would come out with characters missing.
+					showError( i18n.fontFailed || msg, start );
+				} else {
+					showError( ( i18n.renderError || 'Could not render the receipt:' ) + ' ' + msg );
 				}
 			} );
-		} )
-		.catch( function ( err ) {
-			var msg = ( err && err.message ) ? err.message : String( err );
-			if ( ! window.ReceiptKitBrowserPrint ) {
-				showError( i18n.scriptError || msg );
-			} else {
-				showError( ( i18n.renderError || 'Could not render the receipt:' ) + ' ' + msg );
-			}
-		} );
+	}
+
+	start();
 } )();

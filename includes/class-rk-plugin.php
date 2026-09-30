@@ -42,7 +42,12 @@ class RKWC_Plugin {
 		$connect = new RKWC_Connect( $options );
 		$connect->register();
 
-		$this->settings = new RKWC_Settings( $options );
+		// Store sample orders: the owner-reviewed "Send to ReceiptKit" screen and the
+		// settings page's Sample orders tab. Nothing is sent in the background.
+		$samples = new RKWC_Sample_Orders( $options );
+		$samples->register();
+
+		$this->settings = new RKWC_Settings( $options, $samples );
 		$this->settings->register();
 
 		// Rule engine: evaluates every enabled rule's When/If and prints its single

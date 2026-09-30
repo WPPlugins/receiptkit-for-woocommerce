@@ -1,0 +1,2572 @@
+# Dutch translation of ReceiptKit for WooCommerce.
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: ReceiptKit for WooCommerce 1.5.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
+"POT-Creation-Date: 2026-09-30T16:27:44+00:00\n"
+"PO-Revision-Date: 2026-09-30 16:27+0000\n"
+"Last-Translator: ReceiptKit <support@receiptkit.io>\n"
+"Language-Team: Dutch\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: receiptkit tools/update-po.mjs\n"
+"X-Domain: receiptkit-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: receiptkit-for-woocommerce.php
+#: includes/class-rk-settings.php:603
+msgid "ReceiptKit for WooCommerce"
+msgstr "ReceiptKit for WooCommerce"
+
+#. Plugin URI of the plugin
+#: receiptkit-for-woocommerce.php
+msgid "https://www.receiptkit.io/docs/woocommerce?utm_source=woocommerce-plugin&utm_medium=plugin&utm_campaign=plugin-uri"
+msgstr "https://www.receiptkit.io/docs/woocommerce?utm_source=woocommerce-plugin&utm_medium=plugin&utm_campaign=plugin-uri"
+
+#. Description of the plugin
+#: receiptkit-for-woocommerce.php
+msgid "Print designed receipts for online orders on thermal printers. Print from your browser for free on any printer with a driver, or add the Receipt Bridge for silent automatic printing. Pre-made, custom-designed, or AI-generated templates."
+msgstr "Druk ontworpen bonnen voor online bestellingen af op bonprinters. Druk gratis af vanuit je browser op elke printer met een driver, of voeg de Receipt Bridge toe voor stil, automatisch afdrukken. Kant-en-klare, zelf ontworpen of met AI gemaakte sjablonen."
+
+#. Author of the plugin
+#: receiptkit-for-woocommerce.php
+#: includes/class-rk-order-ui.php:244
+#: includes/class-rk-settings.php:67
+#: includes/class-rk-settings.php:68
+msgid "ReceiptKit"
+msgstr "ReceiptKit"
+
+#. Author URI of the plugin
+#: receiptkit-for-woocommerce.php
+msgid "https://www.receiptkit.io"
+msgstr "https://www.receiptkit.io"
+
+#: includes/class-rk-api-client.php:149
+msgid "No ReceiptKit API key is configured."
+msgstr "Er is geen ReceiptKit API-sleutel ingesteld."
+
+#: includes/class-rk-api-client.php:208
+msgid "Invalid template id."
+msgstr "Ongeldig sjabloon-ID."
+
+#. translators: %d: HTTP status code.
+#: includes/class-rk-api-client.php:317
+#, php-format
+msgid "Request failed (HTTP %d)."
+msgstr "Verzoek mislukt (HTTP %d)."
+
+#: includes/class-rk-api-client.php:339
+msgid "No ReceiptKit API key is configured. Add your public key (rk_pub_…) in the settings."
+msgstr "Er is geen ReceiptKit API-sleutel ingesteld. Voeg je openbare sleutel (rk_pub_…) toe in de instellingen."
+
+#. translators: %d: HTTP status code.
+#: includes/class-rk-api-client.php:372
+#, php-format
+msgid "ReceiptKit API returned HTTP %d."
+msgstr "ReceiptKit API gaf HTTP %d terug."
+
+#: includes/class-rk-bridge-status.php:155
+#: includes/class-rk-settings.php:882
+msgid "Connecting to your devices…"
+msgstr "Verbinden met je apparaten…"
+
+#: includes/class-rk-bridge-status.php:156
+#: includes/class-rk-settings.php:257
+msgid "Checking…"
+msgstr "Controleren…"
+
+#: includes/class-rk-bridge-status.php:157
+msgid "Online"
+msgstr "Online"
+
+#: includes/class-rk-bridge-status.php:158
+msgid "Offline"
+msgstr "Offline"
+
+#: includes/class-rk-bridge-status.php:159
+msgid "No bridges found on this account yet. Install the Receipt Bridge next to your printer."
+msgstr "Er zijn nog geen bridges gevonden op dit account. Installeer de Receipt Bridge naast je printer."
+
+#: includes/class-rk-bridge-status.php:160
+msgid "No printers registered on this bridge."
+msgstr "Er zijn geen printers geregistreerd op deze bridge."
+
+#: includes/class-rk-bridge-status.php:161
+msgid "Printer not found on this bridge"
+msgstr "Printer niet gevonden op deze bridge"
+
+#: includes/class-rk-bridge-status.php:162
+msgid "Not responding"
+msgstr "Reageert niet"
+
+#: includes/class-rk-bridge-status.php:163
+msgid "Ready"
+msgstr "Gereed"
+
+#: includes/class-rk-bridge-status.php:164
+msgid "Out of paper"
+msgstr "Papier op"
+
+#: includes/class-rk-bridge-status.php:165
+msgid "Cover open"
+msgstr "Klep open"
+
+#: includes/class-rk-bridge-status.php:166
+msgid "Paper low"
+msgstr "Papier bijna op"
+
+#: includes/class-rk-browser-print.php:103
+#: includes/class-rk-sample-orders.php:287
+#: includes/class-rk-settings.php:159
+msgid "Unknown error."
+msgstr "Onbekende fout."
+
+#. translators: %s: ReceiptKit host URL.
+#: includes/class-rk-browser-print.php:106
+#: includes/class-rk-browser-print.php:286
+#, php-format
+msgid "Could not load the ReceiptKit renderer from %s. Check the ReceiptKit URL in Settings → Advanced and your internet connection, then reload."
+msgstr "Kan de ReceiptKit-renderer niet laden vanaf %s. Controleer de ReceiptKit-URL in Instellingen → Geavanceerd en je internetverbinding, en laad de pagina daarna opnieuw."
+
+#: includes/class-rk-browser-print.php:122
+#: includes/class-rk-browser-print.php:293
+#: includes/class-rk-browser-print.php:395
+#: includes/class-rk-browser-print.php:524
+#: includes/class-rk-connect.php:118
+#: includes/class-rk-connect.php:165
+#: includes/class-rk-connect.php:232
+#: includes/class-rk-order-ui.php:417
+#: includes/class-rk-order-ui.php:539
+#: includes/class-rk-sample-orders.php:515
+#: includes/class-rk-settings.php:920
+#: includes/class-rk-settings.php:1307
+#: includes/class-rk-settings.php:1334
+#: includes/class-rk-settings.php:1393
+#: includes/class-rk-settings.php:1433
+#: includes/class-rk-settings.php:1539
+#: includes/class-rk-settings.php:1607
+msgid "You are not allowed to do this."
+msgstr "Je hebt geen toestemming om dit te doen."
+
+#: includes/class-rk-browser-print.php:128
+#: includes/class-rk-browser-print.php:319
+#: includes/class-rk-order-ui.php:431
+#: includes/class-rk-sample-orders.php:703
+msgid "Order not found."
+msgstr "Bestelling niet gevonden."
+
+#: includes/class-rk-browser-print.php:197
+#: includes/class-rk-browser-print.php:198
+#: includes/class-rk-browser-print.php:410
+msgid "Print receipt"
+msgstr "Bon afdrukken"
+
+#. translators: %s: printer name.
+#: includes/class-rk-browser-print.php:269
+#, php-format
+msgid "Sends the receipt to %s through your Receipt Bridge, with no print dialog. The cash drawer stays closed. To open it automatically, set Cash drawer on a print rule."
+msgstr "Stuurt de bon via je Receipt Bridge naar %s, zonder afdrukvenster. De kassalade blijft dicht. Wil je die automatisch openen, stel dan Kassalade in op een afdrukregel."
+
+#: includes/class-rk-browser-print.php:270
+msgid "Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works."
+msgstr "Opent het afdrukvenster van deze browser. Kies daar de printer; elke printer die op deze computer is geïnstalleerd werkt."
+
+#: includes/class-rk-browser-print.php:271
+#: includes/class-rk-browser-print.php:468
+msgid "Rendering receipt…"
+msgstr "Bon renderen…"
+
+#: includes/class-rk-browser-print.php:272
+msgid "Ready to print."
+msgstr "Klaar om af te drukken."
+
+#: includes/class-rk-browser-print.php:273
+msgid "Opening the print dialog…"
+msgstr "Afdrukvenster openen…"
+
+#: includes/class-rk-browser-print.php:274
+msgid "Sent to the print dialog."
+msgstr "Naar het afdrukvenster gestuurd."
+
+#: includes/class-rk-browser-print.php:275
+msgid "Sending to the printer…"
+msgstr "Verzenden naar de printer…"
+
+#: includes/class-rk-browser-print.php:276
+#: includes/class-rk-order-ui.php:622
+msgid "Print failed:"
+msgstr "Afdrukken mislukt:"
+
+#: includes/class-rk-browser-print.php:277
+#: includes/class-rk-order-ui.php:623
+msgid "Could not reach the site. Try again."
+msgstr "Kan de site niet bereiken. Probeer het opnieuw."
+
+#: includes/class-rk-browser-print.php:278
+msgid "Could not render the receipt:"
+msgstr "Kan de bon niet renderen:"
+
+#: includes/class-rk-browser-print.php:279
+msgid "Preparing fonts…"
+msgstr "Lettertypen voorbereiden…"
+
+#. translators: %s: percentage downloaded, a number from 0 to 99.
+#: includes/class-rk-browser-print.php:281
+#, php-format
+msgid "Preparing fonts… %s%%"
+msgstr "Lettertypen voorbereiden… %s%%"
+
+#: includes/class-rk-browser-print.php:282
+msgid "Couldn’t download a font this receipt needs. Check your connection and try again."
+msgstr "Een lettertype dat deze bon nodig heeft, kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw."
+
+#: includes/class-rk-browser-print.php:283
+msgid "Retry"
+msgstr "Opnieuw proberen"
+
+#: includes/class-rk-browser-print.php:297
+msgid "This link has expired. Go back to the order and open the receipt again."
+msgstr "Deze link is verlopen. Ga terug naar de bestelling en open de bon opnieuw."
+
+#: includes/class-rk-browser-print.php:301
+msgid "Connect your ReceiptKit account (WooCommerce → ReceiptKit) before printing."
+msgstr "Koppel je ReceiptKit-account (WooCommerce → ReceiptKit) voordat je afdrukt."
+
+#: includes/class-rk-browser-print.php:315
+msgid "Sample receipt"
+msgstr "Voorbeeldbon"
+
+#: includes/class-rk-browser-print.php:325
+#: includes/class-rk-order-ui.php:462
+msgid "Refund not found on this order."
+msgstr "Terugbetaling niet gevonden bij deze bestelling."
+
+#. translators: 1: order number, 2: refund id.
+#: includes/class-rk-browser-print.php:330
+#, php-format
+msgid "Refund #%2$s for order #%1$s"
+msgstr "Terugbetaling #%2$s voor bestelling #%1$s"
+
+#. translators: %s: order number.
+#: includes/class-rk-browser-print.php:335
+#: includes/class-rk-sample-orders.php:304
+#: includes/class-rk-sample-orders.php:1085
+#: includes/class-rk-settings.php:138
+#, php-format
+msgid "Order #%s"
+msgstr "Bestelling #%s"
+
+#: includes/class-rk-browser-print.php:344
+msgid "No templates found on your ReceiptKit account yet. Create one in the ReceiptKit dashboard, then click Refresh on the settings screen."
+msgstr "Er zijn nog geen sjablonen gevonden op je ReceiptKit-account. Maak er een in het ReceiptKit-dashboard en klik daarna op Vernieuwen in het instellingenscherm."
+
+#. translators: %s: error message.
+#: includes/class-rk-browser-print.php:353
+#, php-format
+msgid "Could not load the template from ReceiptKit: %s"
+msgstr "Kan het sjabloon niet laden uit ReceiptKit: %s"
+
+#: includes/class-rk-browser-print.php:414
+msgid "← Back to order"
+msgstr "← Terug naar bestelling"
+
+#: includes/class-rk-browser-print.php:414
+msgid "← Back to ReceiptKit settings"
+msgstr "← Terug naar ReceiptKit-instellingen"
+
+#: includes/class-rk-browser-print.php:432
+#: includes/class-rk-order-ui.php:178
+#: includes/class-rk-order-ui.php:328
+#: includes/class-rk-order-ui.php:333
+#: includes/class-rk-sample-orders.php:351
+msgid "Receipt"
+msgstr "Bon"
+
+#: includes/class-rk-browser-print.php:439
+msgid "Change"
+msgstr "Wijzigen"
+
+#: includes/class-rk-browser-print.php:454
+#: includes/class-rk-order-ui.php:216
+msgid "Print"
+msgstr "Afdrukken"
+
+#: includes/class-rk-browser-print.php:456
+msgid "Send to"
+msgstr "Versturen naar"
+
+#: includes/class-rk-browser-print.php:458
+#: includes/class-rk-order-ui.php:208
+msgid "This computer (print dialog)"
+msgstr "Deze computer (afdrukvenster)"
+
+#: includes/class-rk-browser-print.php:464
+msgid "Add a bridge printer for dialog-free printing"
+msgstr "Voeg een bridge-printer toe om zonder venster af te drukken"
+
+#: includes/class-rk-browser-print.php:467
+msgid "Download SVG"
+msgstr "SVG downloaden"
+
+#: includes/class-rk-browser-print.php:472
+msgid "Receipt preview"
+msgstr "Voorbeeld van de bon"
+
+#: includes/class-rk-browser-print.php:474
+msgid "Printing tips"
+msgstr "Afdruktips"
+
+#: includes/class-rk-browser-print.php:476
+msgid "Choose your receipt printer as the destination. It must be installed with its manufacturer driver."
+msgstr "Kies je bonprinter als bestemming. Die moet geïnstalleerd zijn met de driver van de fabrikant."
+
+#: includes/class-rk-browser-print.php:477
+msgid "Set paper size to your roll width (80 mm or 58 mm, \"receipt\" or \"continuous\"), margins to none, and turn off headers and footers."
+msgstr "Stel het papierformaat in op je rolbreedte (80 mm of 58 mm, \"receipt\" of \"continuous\"), zet de marges op geen en schakel kop- en voetteksten uit."
+
+#: includes/class-rk-browser-print.php:478
+msgid "Cutting and the cash drawer are controlled by the printer driver’s settings, not by this page."
+msgstr "Afsnijden en de kassalade worden geregeld door de instellingen van de printerdriver, niet door deze pagina."
+
+#: includes/class-rk-browser-print.php:479
+msgid "Want receipts to print by themselves, with no dialog? Install the free Receipt Bridge and add a print rule."
+msgstr "Wil je dat bonnen vanzelf worden afgedrukt, zonder venster? Installeer de gratis Receipt Bridge en voeg een afdrukregel toe."
+
+#: includes/class-rk-browser-print.php:661
+msgid "Unnamed printer"
+msgstr "Naamloze printer"
+
+#: includes/class-rk-browser-print.php:686
+#: includes/class-rk-order-ui.php:278
+#: includes/class-rk-settings.php:867
+msgid "This computer"
+msgstr "Deze computer"
+
+#: includes/class-rk-connect.php:123
+msgid "One-click connect needs an https:// store. Paste a public key instead."
+msgstr "Koppelen met één klik vereist een https://-winkel. Plak in plaats daarvan een openbare sleutel."
+
+#: includes/class-rk-connect.php:181
+msgid "The connection request expired or did not match. Please click Connect ReceiptKit again."
+msgstr "Het koppelverzoek is verlopen of kwam niet overeen. Klik opnieuw op ReceiptKit koppelen."
+
+#: includes/class-rk-connect.php:184
+msgid "ReceiptKit did not return a connection code."
+msgstr "ReceiptKit heeft geen koppelcode teruggegeven."
+
+#: includes/class-rk-connect.php:195
+msgid "ReceiptKit returned an unexpected key."
+msgstr "ReceiptKit gaf een onverwachte sleutel terug."
+
+#. translators: %d: HTTP status code.
+#: includes/class-rk-connect.php:275
+#, php-format
+msgid "ReceiptKit returned HTTP %d."
+msgstr "ReceiptKit gaf HTTP %d terug."
+
+#: includes/class-rk-connect.php:350
+#: includes/class-rk-rule-catalog.php:142
+#: includes/class-rk-rule-catalog.php:145
+msgid "Order receipt"
+msgstr "Bestelbon"
+
+#. translators: %s: organization name.
+#: includes/class-rk-connect.php:403
+#, php-format
+msgid "Connected to ReceiptKit as %s."
+msgstr "Gekoppeld aan ReceiptKit als %s."
+
+#: includes/class-rk-connect.php:404
+msgid "Connected to ReceiptKit."
+msgstr "Gekoppeld aan ReceiptKit."
+
+#: includes/class-rk-connect.php:406
+msgid "We added an “Order receipt” rule using your new Customer Receipt template. Use its Test print (or the browser sample) to see it, then switch it on."
+msgstr "We hebben een regel “Bestelbon” toegevoegd met je nieuwe sjabloon Klantbon. Gebruik de testafdruk (of het browservoorbeeld) om hem te bekijken en zet hem daarna aan."
+
+#: includes/class-rk-connect.php:407
+msgid "Your bridges, printers and templates are loaded below."
+msgstr "Je bridges, printers en sjablonen zijn hieronder geladen."
+
+#: includes/class-rk-connect.php:410
+msgid "Disconnected from ReceiptKit. Your print rules were kept; connect again to resume printing."
+msgstr "Ontkoppeld van ReceiptKit. Je afdrukregels zijn bewaard; koppel opnieuw om weer af te drukken."
+
+#. translators: %s: error message.
+#: includes/class-rk-connect.php:415
+#: includes/class-rk-settings.php:1277
+#, php-format
+msgid "Could not connect to ReceiptKit: %s"
+msgstr "Kan niet koppelen met ReceiptKit: %s"
+
+#: includes/class-rk-connect.php:439
+msgid "Design with my real orders"
+msgstr "Ontwerpen met mijn echte bestellingen"
+
+#: includes/class-rk-connect.php:440
+msgid "Recommended"
+msgstr "Aanbevolen"
+
+#: includes/class-rk-connect.php:441
+msgid "See your receipts with a few of your real orders instead of made-up sample data. You choose and review them next; nothing is sent until you confirm, and customer details are hidden."
+msgstr "Bekijk je bonnen met een paar van je echte bestellingen in plaats van verzonnen voorbeeldgegevens. Je kiest en controleert ze in de volgende stap; er wordt niets verzonden tot je bevestigt, en klantgegevens worden verborgen."
+
+#: includes/class-rk-connect.php:453
+msgid "Disconnect this store from ReceiptKit? Printing stops until you connect again. Your print rules are kept."
+msgstr "Deze winkel loskoppelen van ReceiptKit? Afdrukken stopt tot je opnieuw koppelt. Je afdrukregels blijven bewaard."
+
+#: includes/class-rk-connect.php:456
+msgid "Disconnect"
+msgstr "Ontkoppelen"
+
+#: includes/class-rk-integration-orderable.php:166
+#: includes/class-rk-integration-orderable.php:228
+#: includes/class-rk-integration-orderable.php:346
+msgid "Delivery"
+msgstr "Bezorging"
+
+#: includes/class-rk-integration-orderable.php:167
+#: includes/class-rk-integration-orderable.php:229
+msgid "Pickup"
+msgstr "Afhalen"
+
+#: includes/class-rk-integration-orderable.php:168
+#: includes/class-rk-integration-orderable.php:230
+msgid "Table"
+msgstr "Tafel"
+
+#: includes/class-rk-integration-orderable.php:220
+msgid "Orderable"
+msgstr "Orderable"
+
+#: includes/class-rk-integration-orderable.php:224
+msgid "Orderable service type"
+msgstr "Orderable-servicetype"
+
+#: includes/class-rk-integration-orderable.php:226
+msgid "How the customer chose to receive the order."
+msgstr "Hoe de klant de bestelling wil ontvangen."
+
+#: includes/class-rk-integration-orderable.php:235
+msgid "Orderable ASAP order"
+msgstr "Orderable-bestelling zo snel mogelijk"
+
+#: includes/class-rk-integration-orderable.php:237
+msgid "“Yes” when the customer chose “As soon as possible” instead of a time slot."
+msgstr "“Ja” als de klant “Zo snel mogelijk” koos in plaats van een tijdslot."
+
+#: includes/class-rk-integration-orderable.php:239
+#: includes/class-rk-rule-catalog.php:53
+msgid "Yes"
+msgstr "Ja"
+
+#: includes/class-rk-integration-orderable.php:240
+#: includes/class-rk-rule-catalog.php:54
+msgid "No"
+msgstr "Nee"
+
+#: includes/class-rk-integration-orderable.php:245
+msgid "Orderable location"
+msgstr "Orderable-locatie"
+
+#: includes/class-rk-integration-orderable.php:247
+msgid "The fulfilment location name (Orderable Pro multi-location)."
+msgstr "De naam van de afhandellocatie (Orderable Pro met meerdere locaties)."
+
+#: includes/class-rk-integration-orderable.php:267
+msgid "Orderable: kitchen ticket"
+msgstr "Orderable: keukenbon"
+
+#: includes/class-rk-integration-orderable.php:268
+msgid "Print a kitchen ticket for every Orderable order the moment it is paid. Pair with the “Orderable – Kitchen Ticket” template."
+msgstr "Druk voor elke Orderable-bestelling een keukenbon af zodra die betaald is. Combineer met het sjabloon “Orderable – Kitchen Ticket”."
+
+#: includes/class-rk-integration-orderable.php:270
+msgid "Orderable kitchen ticket"
+msgstr "Orderable-keukenbon"
+
+#: includes/class-rk-integration-orderable.php:280
+msgid "Orderable: delivery ticket"
+msgstr "Orderable: bezorgbon"
+
+#: includes/class-rk-integration-orderable.php:281
+msgid "Print a driver ticket with the address and time slot for delivery orders only. Pair with the “Orderable – Delivery Driver Ticket” template."
+msgstr "Druk alleen voor bezorgbestellingen een bezorgersbon af met het adres en tijdslot. Combineer met het sjabloon “Orderable – Delivery Driver Ticket”."
+
+#: includes/class-rk-integration-orderable.php:283
+msgid "Orderable delivery ticket"
+msgstr "Orderable-bezorgbon"
+
+#: includes/class-rk-integration-orderable.php:295
+msgid "Orderable: pickup ticket"
+msgstr "Orderable: afhaalbon"
+
+#: includes/class-rk-integration-orderable.php:296
+msgid "Print a counter ticket with the pickup time for pickup orders only. Pair with the “Orderable – Packing Slip” template."
+msgstr "Druk alleen voor afhaalbestellingen een balie-bon af met de afhaaltijd. Combineer met het sjabloon “Orderable – Packing Slip”."
+
+#: includes/class-rk-integration-orderable.php:298
+msgid "Orderable pickup ticket"
+msgstr "Orderable-afhaalbon"
+
+#: includes/class-rk-integration-orderable.php:310
+msgid "Orderable: table ticket"
+msgstr "Orderable: tafelbon"
+
+#: includes/class-rk-integration-orderable.php:311
+msgid "Print a ticket with the table number for QR table orders (Orderable Pro). Pair with the “Orderable – Kitchen Ticket” template."
+msgstr "Druk een bon af met het tafelnummer voor QR-tafelbestellingen (Orderable Pro). Combineer met het sjabloon “Orderable – Kitchen Ticket”."
+
+#: includes/class-rk-integration-orderable.php:313
+msgid "Orderable table ticket"
+msgstr "Orderable-tafelbon"
+
+#: includes/class-rk-integration-orderable.php:325
+msgid "Orderable: customer receipt"
+msgstr "Orderable: klantbon"
+
+#: includes/class-rk-integration-orderable.php:326
+msgid "Print a priced receipt to hand to the customer or tape to the bag. Pair with the “Orderable – Order Confirmation” template."
+msgstr "Druk een bon met prijzen af om aan de klant te geven of op de tas te plakken. Combineer met het sjabloon “Orderable – Order Confirmation”."
+
+#: includes/class-rk-integration-orderable.php:328
+msgid "Orderable customer receipt"
+msgstr "Orderable-klantbon"
+
+#: includes/class-rk-integration-orderable.php:348
+msgid "Today"
+msgstr "Vandaag"
+
+#: includes/class-rk-integration-orderable.php:350
+msgid "Today 6:30 PM – 7:00 PM"
+msgstr "Vandaag 18:30 – 19:00"
+
+#: includes/class-rk-integration-orderable.php:351
+msgid "Main Street"
+msgstr "Hoofdstraat"
+
+#: includes/class-rk-order-ui.php:172
+msgid "No templates found on your ReceiptKit account. Create one in the ReceiptKit dashboard, then click Refresh on the settings screen."
+msgstr "Er zijn geen sjablonen gevonden op je ReceiptKit-account. Maak er een in het ReceiptKit-dashboard en klik daarna op Vernieuwen in het instellingenscherm."
+
+#: includes/class-rk-order-ui.php:187
+msgid "For"
+msgstr "Voor"
+
+#: includes/class-rk-order-ui.php:189
+msgid "The order"
+msgstr "De bestelling"
+
+#. translators: 1: refund id, 2: formatted amount.
+#: includes/class-rk-order-ui.php:195
+#, php-format
+msgid "Refund #%1$s (%2$s)"
+msgstr "Terugbetaling #%1$s (%2$s)"
+
+#: includes/class-rk-order-ui.php:206
+#: includes/class-rk-settings.php:242
+msgid "Printer"
+msgstr "Printer"
+
+#: includes/class-rk-order-ui.php:220
+#: includes/class-rk-order-ui.php:222
+msgid "Preview"
+msgstr "Voorbeeld"
+
+#: includes/class-rk-order-ui.php:226
+msgid "“This computer” opens your browser’s print dialog — any printer installed here, no bridge needed. Named printers print through your Receipt Bridge with no dialog."
+msgstr "“Deze computer” opent het afdrukvenster van je browser: elke printer die hier is geïnstalleerd, geen bridge nodig. Printers met een naam drukken zonder venster af via je Receipt Bridge."
+
+#: includes/class-rk-order-ui.php:268
+msgid "Print history"
+msgstr "Afdrukgeschiedenis"
+
+#: includes/class-rk-order-ui.php:270
+msgid "No prints yet."
+msgstr "Nog geen afdrukken."
+
+#: includes/class-rk-order-ui.php:280
+#: includes/class-rk-settings.php:241
+msgid "Bridge"
+msgstr "Bridge"
+
+#. translators: %s: rule name.
+#: includes/class-rk-order-ui.php:292
+#, php-format
+msgid "rule “%s”"
+msgstr "regel “%s”"
+
+#. translators: %d: refund id.
+#: includes/class-rk-order-ui.php:295
+#, php-format
+msgid "refund #%d"
+msgstr "terugbetaling #%d"
+
+#: includes/class-rk-order-ui.php:301
+msgid "failed"
+msgstr "mislukt"
+
+#. translators: 1: receipt (template) name, 2: printer name.
+#: includes/class-rk-order-ui.php:384
+#, php-format
+msgid "Print %1$s to %2$s"
+msgstr "%1$s afdrukken naar %2$s"
+
+#: includes/class-rk-order-ui.php:385
+msgid "receipt"
+msgstr "bon"
+
+#: includes/class-rk-order-ui.php:396
+#: includes/class-rk-order-ui.php:398
+msgid "Choose receipt and printer"
+msgstr "Kies bon en printer"
+
+#: includes/class-rk-order-ui.php:434
+msgid "Choose a receipt and a printer."
+msgstr "Kies een bon en een printer."
+
+#: includes/class-rk-order-ui.php:447
+msgid "That printer is no longer on your account. Click Refresh on the settings screen."
+msgstr "Die printer staat niet meer op je account. Klik op Vernieuwen in het instellingenscherm."
+
+#. translators: %s: printer name.
+#: includes/class-rk-order-ui.php:482
+#, php-format
+msgid "Sample sent to %s."
+msgstr "Voorbeeld verstuurd naar %s."
+
+#. translators: 1: template name, 2: printer name, 3: error message.
+#: includes/class-rk-order-ui.php:495
+#, php-format
+msgid "ReceiptKit: “%1$s” to %2$s failed — %3$s"
+msgstr "ReceiptKit: “%1$s” naar %2$s mislukt — %3$s"
+
+#. translators: 1: template name, 2: printer name.
+#: includes/class-rk-order-ui.php:503
+#, php-format
+msgid "ReceiptKit: “%1$s” sent to %2$s."
+msgstr "ReceiptKit: “%1$s” verstuurd naar %2$s."
+
+#. translators: %s: printer name.
+#: includes/class-rk-order-ui.php:528
+#, php-format
+msgid "Sent to %s."
+msgstr "Verstuurd naar %s."
+
+#. translators: %s: order number.
+#: includes/class-rk-order-ui.php:596
+#, php-format
+msgid "Receipt preview: order #%s"
+msgstr "Voorbeeld van de bon: bestelling #%s"
+
+#: includes/class-rk-order-ui.php:597
+#: includes/class-rk-settings.php:243
+#: includes/class-rk-settings.php:798
+msgid "Template"
+msgstr "Sjabloon"
+
+#: includes/class-rk-order-ui.php:598
+#: includes/class-rk-settings.php:838
+msgid "Print…"
+msgstr "Afdrukken…"
+
+#: includes/class-rk-order-ui.php:599
+#: includes/class-rk-settings.php:290
+msgid "Close"
+msgstr "Sluiten"
+
+#: includes/class-rk-order-ui.php:600
+#: includes/class-rk-sample-orders.php:353
+#: includes/class-rk-settings.php:130
+msgid "Rendering…"
+msgstr "Renderen…"
+
+#: includes/class-rk-order-ui.php:601
+#: includes/class-rk-settings.php:133
+msgid "The preview could not be drawn. You can still open the print page."
+msgstr "De voorbeeldweergave kon niet worden getekend. Je kunt de afdrukpagina nog wel openen."
+
+#: includes/class-rk-order-ui.php:602
+#: includes/class-rk-settings.php:835
+msgid "Previews are drawn in your browser; the order isn’t sent to ReceiptKit."
+msgstr "Voorbeelden worden in je browser getekend; de bestelling wordt niet naar ReceiptKit verstuurd."
+
+#. translators: 1: template name, 2: order number.
+#: includes/class-rk-order-ui.php:604
+#: includes/class-rk-settings.php:140
+#, php-format
+msgid "%1$s with order #%2$s"
+msgstr "%1$s met bestelling #%2$s"
+
+#: includes/class-rk-order-ui.php:620
+#: includes/class-rk-sample-orders.php:307
+#: includes/class-rk-settings.php:208
+msgid "Sending…"
+msgstr "Verzenden…"
+
+#: includes/class-rk-order-ui.php:621
+msgid "Opened in a new tab."
+msgstr "Geopend in een nieuw tabblad."
+
+#: includes/class-rk-plugin.php:110
+#: includes/class-rk-settings.php:701
+msgid "Settings"
+msgstr "Instellingen"
+
+#: includes/class-rk-rule-catalog.php:31
+msgid "is"
+msgstr "is"
+
+#: includes/class-rk-rule-catalog.php:32
+msgid "is not"
+msgstr "is niet"
+
+#: includes/class-rk-rule-catalog.php:33
+msgid "is greater than"
+msgstr "is groter dan"
+
+#: includes/class-rk-rule-catalog.php:34
+msgid "is greater than or equal to"
+msgstr "is groter dan of gelijk aan"
+
+#: includes/class-rk-rule-catalog.php:35
+msgid "is less than"
+msgstr "is kleiner dan"
+
+#: includes/class-rk-rule-catalog.php:36
+msgid "is less than or equal to"
+msgstr "is kleiner dan of gelijk aan"
+
+#: includes/class-rk-rule-catalog.php:37
+msgid "contains"
+msgstr "bevat"
+
+#: includes/class-rk-rule-catalog.php:38
+msgid "does not contain"
+msgstr "bevat niet"
+
+#: includes/class-rk-rule-catalog.php:39
+msgid "starts with"
+msgstr "begint met"
+
+#: includes/class-rk-rule-catalog.php:40
+msgid "ends with"
+msgstr "eindigt op"
+
+#: includes/class-rk-rule-catalog.php:41
+msgid "is empty"
+msgstr "is leeg"
+
+#: includes/class-rk-rule-catalog.php:42
+msgid "is not empty"
+msgstr "is niet leeg"
+
+#: includes/class-rk-rule-catalog.php:59
+#: includes/class-rk-rule-catalog.php:61
+msgid "Event"
+msgstr "Gebeurtenis"
+
+#: includes/class-rk-rule-catalog.php:61
+msgid "Which lifecycle event fired. Use “is refund” for a refund receipt."
+msgstr "Welke gebeurtenis plaatsvond. Kies “is” + “Bestelling wordt terugbetaald” voor een terugbetalingsbon."
+
+#: includes/class-rk-rule-catalog.php:62
+msgid "Order status"
+msgstr "Bestelstatus"
+
+#: includes/class-rk-rule-catalog.php:62
+msgid "The order’s current status."
+msgstr "De huidige status van de bestelling."
+
+#: includes/class-rk-rule-catalog.php:63
+msgid "Previous status"
+msgstr "Vorige status"
+
+#: includes/class-rk-rule-catalog.php:63
+msgid "The status the order moved from."
+msgstr "De status waar de bestelling vandaan kwam."
+
+#: includes/class-rk-rule-catalog.php:67
+#: includes/class-rk-sample-orders.php:322
+msgid "Order"
+msgstr "Bestelling"
+
+#: includes/class-rk-rule-catalog.php:69
+msgid "Order total"
+msgstr "Totaalbedrag bestelling"
+
+#: includes/class-rk-rule-catalog.php:69
+msgid "The grand total, incl. tax & shipping."
+msgstr "Het eindtotaal, incl. btw en verzending."
+
+#: includes/class-rk-rule-catalog.php:70
+#: includes/class-rk-sample-orders.php:331
+msgid "Subtotal"
+msgstr "Subtotaal"
+
+#: includes/class-rk-rule-catalog.php:70
+msgid "Line-item total before tax/shipping."
+msgstr "Totaal van de artikelen vóór btw/verzending."
+
+#: includes/class-rk-rule-catalog.php:71
+#: includes/class-rk-sample-orders.php:335
+#: includes/class-rk-settings.php:1699
+msgid "Tax"
+msgstr "Btw"
+
+#: includes/class-rk-rule-catalog.php:71
+msgid "Total tax on the order."
+msgstr "Totale btw op de bestelling."
+
+#: includes/class-rk-rule-catalog.php:72
+msgid "Shipping cost"
+msgstr "Verzendkosten"
+
+#: includes/class-rk-rule-catalog.php:72
+msgid "Total shipping charged."
+msgstr "Totaal berekende verzendkosten."
+
+#: includes/class-rk-rule-catalog.php:73
+#: includes/class-rk-sample-orders.php:332
+msgid "Discount"
+msgstr "Korting"
+
+#: includes/class-rk-rule-catalog.php:73
+msgid "Total discount applied."
+msgstr "Totaal toegepaste korting."
+
+#: includes/class-rk-rule-catalog.php:74
+msgid "Item count"
+msgstr "Aantal artikelen"
+
+#: includes/class-rk-rule-catalog.php:74
+msgid "Number of items in the order."
+msgstr "Aantal artikelen in de bestelling."
+
+#: includes/class-rk-rule-catalog.php:75
+msgid "Currency"
+msgstr "Valuta"
+
+#: includes/class-rk-rule-catalog.php:75
+msgid "ISO currency code, e.g. USD."
+msgstr "ISO-valutacode, bijv. USD."
+
+#: includes/class-rk-rule-catalog.php:76
+msgid "Payment method (id)"
+msgstr "Betaalmethode (ID)"
+
+#: includes/class-rk-rule-catalog.php:76
+msgid "Gateway id, e.g. bacs, cod, stripe."
+msgstr "Gateway-ID, bijv. bacs, cod, stripe."
+
+#: includes/class-rk-rule-catalog.php:77
+msgid "Payment method (name)"
+msgstr "Betaalmethode (naam)"
+
+#: includes/class-rk-rule-catalog.php:77
+msgid "The customer-facing gateway title."
+msgstr "De gatewaytitel die de klant ziet."
+
+#: includes/class-rk-rule-catalog.php:78
+msgid "Coupon codes"
+msgstr "Kortingscodes"
+
+#: includes/class-rk-rule-catalog.php:78
+msgid "Coupons used on the order."
+msgstr "Kortingsbonnen gebruikt bij de bestelling."
+
+#: includes/class-rk-rule-catalog.php:79
+msgid "Created via"
+msgstr "Aangemaakt via"
+
+#: includes/class-rk-rule-catalog.php:79
+msgid "How the order was created, e.g. checkout, admin, rest-api."
+msgstr "Hoe de bestelling is aangemaakt, bijv. checkout, admin, rest-api."
+
+#: includes/class-rk-rule-catalog.php:83
+#: includes/class-rk-sample-orders.php:338
+msgid "Customer"
+msgstr "Klant"
+
+#: includes/class-rk-rule-catalog.php:85
+msgid "Billing email"
+msgstr "Factuur-e-mailadres"
+
+#: includes/class-rk-rule-catalog.php:85
+msgid "The customer’s billing email."
+msgstr "Het factuur-e-mailadres van de klant."
+
+#: includes/class-rk-rule-catalog.php:86
+msgid "Billing country"
+msgstr "Factuurland"
+
+#: includes/class-rk-rule-catalog.php:86
+#: includes/class-rk-rule-catalog.php:87
+msgid "Two-letter country code, e.g. US."
+msgstr "Landcode van twee letters, bijv. NL."
+
+#: includes/class-rk-rule-catalog.php:87
+msgid "Shipping country"
+msgstr "Verzendland"
+
+#: includes/class-rk-rule-catalog.php:88
+msgid "Returning customer"
+msgstr "Terugkerende klant"
+
+#: includes/class-rk-rule-catalog.php:88
+msgid "Has the customer ordered before?"
+msgstr "Heeft de klant al eerder besteld?"
+
+#: includes/class-rk-rule-catalog.php:89
+msgid "Customer note"
+msgstr "Klantnotitie"
+
+#: includes/class-rk-rule-catalog.php:89
+msgid "The note left at checkout."
+msgstr "De notitie die bij het afrekenen is achtergelaten."
+
+#: includes/class-rk-rule-catalog.php:93
+#: includes/class-rk-sample-orders.php:330
+msgid "Items"
+msgstr "Artikelen"
+
+#: includes/class-rk-rule-catalog.php:95
+msgid "Item SKUs"
+msgstr "Artikel-SKU's"
+
+#: includes/class-rk-rule-catalog.php:95
+msgid "SKUs of products in the order."
+msgstr "SKU's van de producten in de bestelling."
+
+#: includes/class-rk-rule-catalog.php:96
+msgid "Item names"
+msgstr "Artikelnamen"
+
+#: includes/class-rk-rule-catalog.php:96
+msgid "Product names in the order."
+msgstr "Productnamen in de bestelling."
+
+#: includes/class-rk-rule-catalog.php:97
+msgid "Item categories"
+msgstr "Artikelcategorieën"
+
+#: includes/class-rk-rule-catalog.php:97
+msgid "Product categories in the order."
+msgstr "Productcategorieën in de bestelling."
+
+#: includes/class-rk-rule-catalog.php:98
+msgid "Needs shipping"
+msgstr "Verzending nodig"
+
+#: includes/class-rk-rule-catalog.php:98
+msgid "Does the order have a shipping method/cost?"
+msgstr "Heeft de bestelling een verzendmethode/verzendkosten?"
+
+#: includes/class-rk-rule-catalog.php:102
+#: includes/class-rk-sample-orders.php:342
+msgid "Refund"
+msgstr "Terugbetaling"
+
+#: includes/class-rk-rule-catalog.php:104
+msgid "Refund amount"
+msgstr "Terugbetaald bedrag"
+
+#: includes/class-rk-rule-catalog.php:104
+msgid "Amount refunded. Only set on refund events — try “is greater than 0”."
+msgstr "Terugbetaald bedrag. Alleen ingevuld bij terugbetalingen — probeer “is groter dan 0”."
+
+#: includes/class-rk-rule-catalog.php:105
+msgid "Refund reason"
+msgstr "Reden terugbetaling"
+
+#: includes/class-rk-rule-catalog.php:105
+msgid "The reason entered for the refund."
+msgstr "De reden die bij de terugbetaling is ingevuld."
+
+#: includes/class-rk-rule-catalog.php:106
+msgid "Partial refund"
+msgstr "Gedeeltelijke terugbetaling"
+
+#: includes/class-rk-rule-catalog.php:106
+msgid "Is this a partial (not full) refund?"
+msgstr "Is dit een gedeeltelijke (niet volledige) terugbetaling?"
+
+#: includes/class-rk-rule-catalog.php:130
+#: includes/class-rk-rule-catalog.php:133
+msgid "Refund receipt"
+msgstr "Terugbetalingsbon"
+
+#: includes/class-rk-rule-catalog.php:131
+msgid "Print a refund slip whenever an order is refunded (full or partial)."
+msgstr "Druk een terugbetalingsbon af wanneer een bestelling wordt terugbetaald (volledig of gedeeltelijk)."
+
+#: includes/class-rk-rule-catalog.php:143
+msgid "Print a receipt when an order reaches Processing."
+msgstr "Druk een bon af wanneer een bestelling de status In behandeling krijgt."
+
+#: includes/class-rk-rule-catalog.php:155
+#: includes/class-rk-rule-catalog.php:158
+msgid "Packing slip"
+msgstr "Pakbon"
+
+#: includes/class-rk-rule-catalog.php:156
+msgid "Print a warehouse packing slip when a shippable order is ready to fulfil (reaches Processing and needs shipping). Skips virtual/pickup orders. Pair it with the \"WooCommerce Order – Packing Slip\" template."
+msgstr "Druk een magazijnpakbon af wanneer een te verzenden bestelling klaar is voor afhandeling (status In behandeling en verzending nodig). Slaat virtuele/afhaalbestellingen over. Combineer met het sjabloon \"WooCommerce Order – Packing Slip\"."
+
+#: includes/class-rk-rule-catalog.php:170
+msgid "High-value order copy"
+msgstr "Kopie bij hoge bestelwaarde"
+
+#: includes/class-rk-rule-catalog.php:171
+msgid "Print an extra copy for orders over a threshold."
+msgstr "Druk een extra kopie af voor bestellingen boven een drempelbedrag."
+
+#: includes/class-rk-rule-catalog.php:173
+msgid "High-value order"
+msgstr "Bestelling met hoge waarde"
+
+#: includes/class-rk-rule-catalog.php:185
+msgid "Wholesale / B2B copy"
+msgstr "Kopie groothandel / B2B"
+
+#: includes/class-rk-rule-catalog.php:186
+msgid "Print when paid by bank transfer or a wholesale coupon is used."
+msgstr "Afdrukken bij betaling via bankoverschrijving of als er een groothandelscoupon is gebruikt."
+
+#: includes/class-rk-rule-catalog.php:188
+msgid "Wholesale copy"
+msgstr "Groothandelskopie"
+
+#: includes/class-rk-rule-catalog.php:201
+msgid "In-store pickup ticket"
+msgstr "Afhaalbon winkel"
+
+#: includes/class-rk-rule-catalog.php:202
+msgid "Print a ticket for orders with no shipping (local pickup)."
+msgstr "Druk een bon af voor bestellingen zonder verzending (afhalen)."
+
+#: includes/class-rk-rule-catalog.php:204
+msgid "Pickup ticket"
+msgstr "Afhaalbon"
+
+#: includes/class-rk-rule-catalog.php:216
+#: includes/class-rk-rule-catalog.php:219
+msgid "Cancellation slip"
+msgstr "Annuleringsbon"
+
+#: includes/class-rk-rule-catalog.php:217
+msgid "Print a slip when an order is cancelled."
+msgstr "Druk een bon af wanneer een bestelling wordt geannuleerd."
+
+#: includes/class-rk-rule-catalog.php:259
+msgid "Order status changes"
+msgstr "Bestelstatus wijzigt"
+
+#: includes/class-rk-rule-catalog.php:260
+msgid "Order is refunded"
+msgstr "Bestelling wordt terugbetaald"
+
+#: includes/class-rk-rule-catalog.php:261
+msgid "Order is created"
+msgstr "Bestelling wordt aangemaakt"
+
+#: includes/class-rk-rule-catalog.php:262
+msgid "Manually (order action)"
+msgstr "Handmatig (bestelactie)"
+
+#: includes/class-rk-rule-catalog.php:279
+msgid "Do not open"
+msgstr "Niet openen"
+
+#: includes/class-rk-rule-catalog.php:280
+msgid "Open before printing"
+msgstr "Openen vóór afdrukken"
+
+#: includes/class-rk-rule-catalog.php:281
+msgid "Open after printing"
+msgstr "Openen na afdrukken"
+
+#: includes/class-rk-rule-catalog.php:282
+msgid "Open before and after"
+msgstr "Openen vóór en na"
+
+#. translators: %s: rule name.
+#: includes/class-rk-rule-engine.php:201
+#, php-format
+msgid "Print: %s (ReceiptKit)"
+msgstr "Afdrukken: %s (ReceiptKit)"
+
+#. translators: 1: rule name, 2: error message.
+#: includes/class-rk-rule-engine.php:313
+#, php-format
+msgid "ReceiptKit: “%1$s” print failed — %2$s"
+msgstr "ReceiptKit: afdrukken van “%1$s” mislukt — %2$s"
+
+#. translators: 1: rule name, 2: printer endpoint.
+#: includes/class-rk-rule-engine.php:320
+#, php-format
+msgid "ReceiptKit: “%1$s” sent to printer (%2$s)."
+msgstr "ReceiptKit: “%1$s” naar printer verstuurd (%2$s)."
+
+#: includes/class-rk-rules.php:57
+#: includes/class-rk-rules.php:162
+msgid "Untitled rule"
+msgstr "Naamloze regel"
+
+#: includes/class-rk-sample-orders.php:173
+#: includes/class-rk-sample-orders.php:174
+msgid "Choose sample orders"
+msgstr "Voorbeeldbestellingen kiezen"
+
+#: includes/class-rk-sample-orders.php:285
+#: includes/class-rk-sample-orders.php:470
+#: includes/class-rk-settings.php:131
+msgid "Loading…"
+msgstr "Laden…"
+
+#: includes/class-rk-sample-orders.php:286
+#: includes/class-rk-settings.php:132
+msgid "Error:"
+msgstr "Fout:"
+
+#: includes/class-rk-sample-orders.php:288
+msgid "No orders found yet. Sample orders come from your store’s real orders, so come back after your first few orders."
+msgstr "Nog geen bestellingen gevonden. Voorbeeldbestellingen komen uit de echte bestellingen van je winkel, dus kom terug na je eerste bestellingen."
+
+#: includes/class-rk-sample-orders.php:289
+msgid "No recent orders match these filters."
+msgstr "Geen recente bestellingen komen overeen met deze filters."
+
+#: includes/class-rk-sample-orders.php:290
+msgid "Include"
+msgstr "Opnemen"
+
+#: includes/class-rk-sample-orders.php:291
+msgid "Name in the designer"
+msgstr "Naam in de editor"
+
+#. translators: %s: order number.
+#: includes/class-rk-sample-orders.php:293
+#, php-format
+msgid "Include order #%s"
+msgstr "Bestelling #%s meenemen"
+
+#: includes/class-rk-sample-orders.php:294
+msgid "Not included"
+msgstr "Niet meegenomen"
+
+#: includes/class-rk-sample-orders.php:295
+msgid "Building the preview…"
+msgstr "Voorbeeld wordt gemaakt…"
+
+#: includes/class-rk-sample-orders.php:296
+msgid "The sample orders were not sent."
+msgstr "De voorbeeldbestellingen zijn niet verzonden."
+
+#: includes/class-rk-sample-orders.php:297
+#: includes/class-rk-settings.php:278
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: includes/class-rk-sample-orders.php:298
+#: includes/class-rk-sample-orders.php:482
+#: includes/class-rk-settings.php:1050
+#: includes/class-rk-settings.php:1059
+msgid "Add"
+msgstr "Toevoegen"
+
+#: includes/class-rk-sample-orders.php:299
+msgid "Added"
+msgstr "Toegevoegd"
+
+#: includes/class-rk-sample-orders.php:300
+msgid "For developers: the exact data sent (raw JSON)"
+msgstr "Voor ontwikkelaars: de exact verzonden gegevens (onbewerkte JSON)"
+
+#: includes/class-rk-sample-orders.php:301
+msgid "hidden"
+msgstr "verborgen"
+
+#: includes/class-rk-sample-orders.php:302
+msgid "Highlighted values are placeholders: the real values are not sent."
+msgstr "Gemarkeerde waarden zijn plaatshouders: de echte waarden worden niet verzonden."
+
+#. translators: 1: number of orders selected, 2: the maximum (5).
+#: includes/class-rk-sample-orders.php:306
+#, php-format
+msgid "%1$d of %2$d selected"
+msgstr "%1$d van %2$d geselecteerd"
+
+#: includes/class-rk-sample-orders.php:308
+#: includes/class-rk-sample-orders.php:729
+#: includes/class-rk-sample-orders.php:768
+msgid "Select at least one order to send."
+msgstr "Selecteer ten minste één bestelling om te verzenden."
+
+#: includes/class-rk-sample-orders.php:309
+msgid "That order is already in the list."
+msgstr "Die bestelling staat al in de lijst."
+
+#: includes/class-rk-sample-orders.php:310
+#: includes/class-rk-settings.php:134
+msgid "Enter an order number."
+msgstr "Voer een bestelnummer in."
+
+#. translators: %s: order number being added.
+#: includes/class-rk-sample-orders.php:312
+#, php-format
+msgid "Which order should #%s replace?"
+msgstr "Welke bestelling moet #%s vervangen?"
+
+#. translators: %d: the maximum number of sample orders (5).
+#: includes/class-rk-sample-orders.php:314
+#, php-format
+msgid "You can send up to %d orders. Choose the one to swap out."
+msgstr "Je kunt maximaal %d bestellingen verzenden. Kies welke je wilt omwisselen."
+
+#: includes/class-rk-sample-orders.php:315
+msgid "Replace this one"
+msgstr "Deze vervangen"
+
+#: includes/class-rk-sample-orders.php:316
+#: includes/class-rk-sample-orders.php:501
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: includes/class-rk-sample-orders.php:317
+msgid "‹ Newer"
+msgstr "‹ Nieuwer"
+
+#: includes/class-rk-sample-orders.php:318
+msgid "Older ›"
+msgstr "Ouder ›"
+
+#. translators: 1: current page, 2: number of pages.
+#: includes/class-rk-sample-orders.php:320
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Pagina %1$d van %2$d"
+
+#: includes/class-rk-sample-orders.php:321
+msgid "Date"
+msgstr "Datum"
+
+#: includes/class-rk-sample-orders.php:323
+#: includes/class-rk-sample-orders.php:336
+msgid "Total"
+msgstr "Totaal"
+
+#: includes/class-rk-sample-orders.php:324
+#: includes/class-rk-sample-orders.php:490
+msgid "Shipping method"
+msgstr "Verzendmethode"
+
+#: includes/class-rk-sample-orders.php:325
+msgid "Details"
+msgstr "Details"
+
+#: includes/class-rk-sample-orders.php:326
+msgid "note"
+msgstr "notitie"
+
+#: includes/class-rk-sample-orders.php:327
+msgid "extra fields"
+msgstr "extra velden"
+
+#: includes/class-rk-sample-orders.php:328
+msgid "refund"
+msgstr "terugbetaling"
+
+#: includes/class-rk-sample-orders.php:329
+msgid "No shipping"
+msgstr "Geen verzending"
+
+#: includes/class-rk-sample-orders.php:333
+msgid "Shipping"
+msgstr "Verzending"
+
+#: includes/class-rk-sample-orders.php:334
+msgid "Fees"
+msgstr "Kosten"
+
+#: includes/class-rk-sample-orders.php:337
+msgid "Payment"
+msgstr "Betaling"
+
+#: includes/class-rk-sample-orders.php:339
+msgid "Ship to"
+msgstr "Verzenden naar"
+
+#: includes/class-rk-sample-orders.php:340
+msgid "Bill to"
+msgstr "Factureren aan"
+
+#: includes/class-rk-sample-orders.php:341
+msgid "Note"
+msgstr "Notitie"
+
+#: includes/class-rk-sample-orders.php:343
+msgid "Reason"
+msgstr "Reden"
+
+#: includes/class-rk-sample-orders.php:344
+msgid "Checking ReceiptKit…"
+msgstr "ReceiptKit controleren…"
+
+#: includes/class-rk-sample-orders.php:345
+msgid "Delete your sample orders from ReceiptKit? Templates that use them go back to their own sample data. Nothing changes in your store."
+msgstr "Je voorbeeldbestellingen uit ReceiptKit verwijderen? Sjablonen die ze gebruiken, gaan terug naar hun eigen voorbeeldgegevens. Er verandert niets in je winkel."
+
+#: includes/class-rk-sample-orders.php:346
+msgid "Deleting…"
+msgstr "Verwijderen…"
+
+#: includes/class-rk-sample-orders.php:347
+#: includes/class-rk-settings.php:196
+msgid "Saved"
+msgstr "Opgeslagen"
+
+#. translators: %d: number of orders in the list.
+#: includes/class-rk-sample-orders.php:349
+#, php-format
+msgid "Selected orders (%d)"
+msgstr "Geselecteerde bestellingen (%d)"
+
+#: includes/class-rk-sample-orders.php:350
+msgid "Preview as"
+msgstr "Voorbeeld als"
+
+#: includes/class-rk-sample-orders.php:352
+msgid "Data sent"
+msgstr "Verstuurde gegevens"
+
+#. translators: %s: order number.
+#: includes/class-rk-sample-orders.php:355
+#, php-format
+msgid "Receipt preview for order #%s"
+msgstr "Bonvoorbeeld voor bestelling #%s"
+
+#: includes/class-rk-sample-orders.php:356
+msgid "Customer details shown as placeholders"
+msgstr "Klantgegevens weergegeven als plaatsaanduidingen"
+
+#: includes/class-rk-sample-orders.php:357
+msgid "Sample orders are off. Turn them on and add this order to your selection? Nothing is sent until you click “Send to ReceiptKit”."
+msgstr "Voorbeeldbestellingen staan uit. Aanzetten en deze bestelling aan je selectie toevoegen? Er wordt niets verstuurd tot je op ‘Naar ReceiptKit versturen’ klikt."
+
+#: includes/class-rk-sample-orders.php:358
+msgid "The receipt preview is not available right now, so this shows the data sent."
+msgstr "Het bonvoorbeeld is nu niet beschikbaar, dus hier staan de verstuurde gegevens."
+
+#: includes/class-rk-sample-orders.php:397
+msgid "Use my store’s orders as sample data"
+msgstr "Bestellingen van mijn winkel als voorbeeldgegevens gebruiken"
+
+#: includes/class-rk-sample-orders.php:399
+msgid "Delete my samples from ReceiptKit"
+msgstr "Mijn voorbeelden uit ReceiptKit verwijderen"
+
+#: includes/class-rk-sample-orders.php:402
+msgid "Dismiss"
+msgstr "Sluiten"
+
+#: includes/class-rk-sample-orders.php:407
+msgid "Choose a few of your store’s real orders for the ReceiptKit designer to use as sample data, so your templates preview with real items, prices, notes and extra fields instead of made-up data. Come back here any time to change or delete them."
+msgstr "Kies een paar echte bestellingen uit je winkel die de ReceiptKit-designer als voorbeeldgegevens gebruikt, zodat je sjablonen echte artikelen, prijzen, notities en extra velden tonen in plaats van verzonnen gegevens. Kom hier altijd terug om ze te wijzigen of te verwijderen."
+
+#: includes/class-rk-sample-orders.php:408
+msgid "You choose and review every order before anything is sent, and customer details are hidden by default. Nothing is ever sent automatically."
+msgstr "Je kiest en controleert elke bestelling voordat er iets wordt verzonden, en klantgegevens zijn standaard verborgen. Er wordt nooit iets automatisch verzonden."
+
+#: includes/class-rk-sample-orders.php:419
+msgid "Pick up to 5 orders. The ReceiptKit designer uses them as sample data, so you see real items, prices, notes and extra fields while you design."
+msgstr "Kies maximaal 5 bestellingen. De ReceiptKit-editor gebruikt ze als voorbeeldgegevens, zodat je tijdens het ontwerpen echte artikelen, prijzen, notities en extra velden ziet."
+
+#: includes/class-rk-sample-orders.php:426
+msgid "Privacy"
+msgstr "Privacy"
+
+#: includes/class-rk-sample-orders.php:427
+msgid "Names, email, phone, company and billing/shipping addresses are replaced with placeholders everywhere they appear."
+msgstr "Namen, e-mail, telefoon, bedrijf en factuur- en verzendadressen worden overal waar ze voorkomen vervangen door plaatshouders."
+
+#: includes/class-rk-sample-orders.php:429
+msgid "Hide customer details"
+msgstr "Klantgegevens verbergen"
+
+#: includes/class-rk-sample-orders.php:431
+msgid "Customer notes, refund reasons and your extra order fields are free text that can contain personal details. Check them below, or hide them."
+msgstr "Klantnotities, redenen van terugbetaling en je extra bestelvelden zijn vrije tekst die persoonlijke gegevens kan bevatten. Controleer ze hieronder of verberg ze."
+
+#: includes/class-rk-sample-orders.php:433
+msgid "Hide notes and extra fields"
+msgstr "Notities en extra velden verbergen"
+
+#: includes/class-rk-sample-orders.php:436
+msgid "Nothing is sent until you click Send."
+msgstr "Er wordt niets verstuurd totdat je op Versturen klikt."
+
+#: includes/class-rk-sample-orders.php:437
+msgid "Send to ReceiptKit"
+msgstr "Naar ReceiptKit versturen"
+
+#: includes/class-rk-sample-orders.php:440
+msgid "Preview with:"
+msgstr "Voorbeeld met:"
+
+#: includes/class-rk-sample-orders.php:447
+msgid "Open your templates in ReceiptKit"
+msgstr "Je sjablonen openen in ReceiptKit"
+
+#: includes/class-rk-sample-orders.php:451
+msgid "Hidden details are replaced with placeholders, and each preview shows exactly what is sent. Sample orders are only used for previews in your own templates; nothing is printed or shared."
+msgstr "Verborgen gegevens worden vervangen door plaatsaanduidingen, en elk voorbeeld toont precies wat er wordt verstuurd. Voorbeeldbestellingen worden alleen gebruikt voor voorbeelden in je eigen sjablonen; er wordt niets afgedrukt of gedeeld."
+
+#: includes/class-rk-sample-orders.php:454
+#: includes/class-rk-settings.php:693
+msgid "Sample orders"
+msgstr "Voorbeeldbestellingen"
+
+#: includes/class-rk-sample-orders.php:455
+msgid "Selected orders"
+msgstr "Geselecteerde bestellingen"
+
+#: includes/class-rk-sample-orders.php:456
+msgid "Browse your orders"
+msgstr "Door je bestellingen bladeren"
+
+#: includes/class-rk-sample-orders.php:460
+msgid "Suggested from your recent orders for variety: different shipping methods, a customer note, extra fields and a refund where your store has them. Change the list as you like."
+msgstr "Voorgesteld uit je recente bestellingen voor afwisseling: verschillende verzendmethoden, een klantnotitie, extra velden en een terugbetaling als je winkel die heeft. Pas de lijst naar wens aan."
+
+#: includes/class-rk-sample-orders.php:465
+msgid "Start over with suggested orders"
+msgstr "Opnieuw beginnen met voorgestelde bestellingen"
+
+#: includes/class-rk-sample-orders.php:479
+#: includes/class-rk-settings.php:825
+msgid "Find an order by number"
+msgstr "Een bestelling op nummer zoeken"
+
+#: includes/class-rk-sample-orders.php:481
+#: includes/class-rk-settings.php:826
+msgid "Find order #…"
+msgstr "Bestelling # zoeken…"
+
+#: includes/class-rk-sample-orders.php:487
+msgid "Has a note"
+msgstr "Met notitie"
+
+#: includes/class-rk-sample-orders.php:488
+msgid "Has extra fields"
+msgstr "Met extra velden"
+
+#: includes/class-rk-sample-orders.php:489
+msgid "Refunded"
+msgstr "Terugbetaald"
+
+#: includes/class-rk-sample-orders.php:491
+msgid "Any"
+msgstr "Alle"
+
+#. translators: %s: order number the owner typed.
+#: includes/class-rk-sample-orders.php:566
+#, php-format
+msgid "No order #%s found."
+msgstr "Geen bestelling #%s gevonden."
+
+#: includes/class-rk-sample-orders.php:577
+msgid "Only paid, completed, on-hold or refunded orders can be used as samples."
+msgstr "Alleen betaalde, voltooide, in de wacht gezette of terugbetaalde bestellingen kunnen als voorbeeld dienen."
+
+#. translators: %d: number of sample orders already on ReceiptKit.
+#: includes/class-rk-sample-orders.php:675
+#, php-format
+msgid "%d order is on ReceiptKit now. Untick or remove it if you don’t want it, add others from “Browse your orders”, then click “Send to ReceiptKit”."
+msgid_plural "These %d orders are on ReceiptKit now. Untick or remove any you don’t want, add others from “Browse your orders”, then click “Send to ReceiptKit”."
+msgstr[0] "%d bestelling staat nu op ReceiptKit. Vink haar uit of verwijder haar als je haar niet wilt, voeg andere toe via “Door je bestellingen bladeren” en klik dan op “Naar ReceiptKit versturen”."
+msgstr[1] "Deze %d bestellingen staan nu op ReceiptKit. Vink uit of verwijder wat je niet wilt, voeg andere toe via “Door je bestellingen bladeren” en klik dan op “Naar ReceiptKit versturen”."
+
+#. translators: %d: number of previously sent orders that were deleted from WooCommerce.
+#: includes/class-rk-sample-orders.php:680
+#, php-format
+msgid "%d order you sent before is no longer in WooCommerce, so it was left out."
+msgid_plural "%d orders you sent before are no longer in WooCommerce, so they were left out."
+msgstr[0] "%d bestelling die je eerder verstuurde staat niet meer in WooCommerce en is weggelaten."
+msgstr[1] "%d bestellingen die je eerder verstuurde staan niet meer in WooCommerce en zijn weggelaten."
+
+#: includes/class-rk-sample-orders.php:712
+msgid "This order is too large to use as a sample (over 64 KB of receipt data)."
+msgstr "Deze bestelling is te groot om als voorbeeld te gebruiken (meer dan 64 KB aan bongegevens)."
+
+#. translators: %d: maximum number of sample orders (5).
+#: includes/class-rk-sample-orders.php:733
+#, php-format
+msgid "You can send up to %d sample orders."
+msgstr "Je kunt maximaal %d voorbeeldbestellingen verzenden."
+
+#. translators: %d: order ID.
+#: includes/class-rk-sample-orders.php:749
+#, php-format
+msgid "Order %d was not found."
+msgstr "Bestelling %d is niet gevonden."
+
+#. translators: %s: order number.
+#: includes/class-rk-sample-orders.php:754
+#, php-format
+msgid "Order #%s is too large to use as a sample (over 64 KB of receipt data)."
+msgstr "Bestelling #%s is te groot om als voorbeeld te gebruiken (meer dan 64 KB aan bongegevens)."
+
+#. translators: %d: number of sample orders deleted.
+#: includes/class-rk-sample-orders.php:833
+#, php-format
+msgid "Deleted %d sample order from ReceiptKit."
+msgid_plural "Deleted %d sample orders from ReceiptKit."
+msgstr[0] "%d voorbeeldbestelling verwijderd uit ReceiptKit."
+msgstr[1] "%d voorbeeldbestellingen verwijderd uit ReceiptKit."
+
+#: includes/class-rk-sample-orders.php:836
+#: includes/class-rk-sample-orders.php:884
+msgid "No sample orders on ReceiptKit."
+msgstr "Geen voorbeeldbestellingen op ReceiptKit."
+
+#. translators: 1: number of sample orders, 2: date they were sent.
+#: includes/class-rk-sample-orders.php:889
+#, php-format
+msgid "%1$d sample order sent %2$s."
+msgid_plural "%1$d sample orders sent %2$s."
+msgstr[0] "%1$d voorbeeldbestelling %2$s verzonden."
+msgstr[1] "%1$d voorbeeldbestellingen %2$s verzonden."
+
+#. translators: 1: number of sample orders already on ReceiptKit, 2: date they were sent.
+#: includes/class-rk-sample-orders.php:895
+#, php-format
+msgid "Replaces %1$d sample order you sent on %2$s."
+msgid_plural "Replaces the %1$d sample orders you sent on %2$s."
+msgstr[0] "Vervangt %1$d voorbeeldbestelling die je op %2$s hebt verzonden."
+msgstr[1] "Vervangt de %1$d voorbeeldbestellingen die je op %2$s hebt verzonden."
+
+#. translators: %d: number of sample orders.
+#: includes/class-rk-sample-orders.php:902
+#, php-format
+msgid "%d sample order on ReceiptKit."
+msgid_plural "%d sample orders on ReceiptKit."
+msgstr[0] "%d voorbeeldbestelling op ReceiptKit."
+msgstr[1] "%d voorbeeldbestellingen op ReceiptKit."
+
+#. translators: %d: number of sample orders already on ReceiptKit.
+#: includes/class-rk-sample-orders.php:907
+#, php-format
+msgid "Replaces %d sample order already on ReceiptKit."
+msgid_plural "Replaces the %d sample orders already on ReceiptKit."
+msgstr[0] "Vervangt %d voorbeeldbestelling die al op ReceiptKit staat."
+msgstr[1] "Vervangt de %d voorbeeldbestellingen die al op ReceiptKit staan."
+
+#: includes/class-rk-sample-orders.php:912
+msgid "Your templates keep the data they already show."
+msgstr "Je sjablonen behouden de gegevens die ze al tonen."
+
+#: includes/class-rk-sample-orders.php:1088
+msgid "with note"
+msgstr "met notitie"
+
+#: includes/class-rk-sample-orders.php:1091
+msgid "with extra fields"
+msgstr "met extra velden"
+
+#: includes/class-rk-sample-orders.php:1094
+msgid "refunded"
+msgstr "terugbetaald"
+
+#. translators: Placeholder first name that replaces a real customer's name in sample orders.
+#: includes/class-rk-sample-orders.php:1284
+msgid "Jane"
+msgstr "Anna"
+
+#. translators: Placeholder last name that replaces a real customer's name in sample orders.
+#: includes/class-rk-sample-orders.php:1286
+msgid "Sample"
+msgstr "Jansen"
+
+#. translators: Placeholder company name that replaces a real customer's company in sample orders.
+#: includes/class-rk-sample-orders.php:1288
+msgid "Sample Company"
+msgstr "Voorbeeld B.V."
+
+#. translators: Placeholder street address that replaces a real customer's address in sample orders.
+#: includes/class-rk-sample-orders.php:1290
+msgid "123 Main Street"
+msgstr "Dorpsstraat 123"
+
+#. translators: Placeholder second address line (apartment, suite) in sample orders.
+#: includes/class-rk-sample-orders.php:1292
+msgid "Apt 4"
+msgstr "App. 4"
+
+#. translators: Placeholder city that replaces a real customer's city in sample orders.
+#: includes/class-rk-sample-orders.php:1294
+msgid "Springfield"
+msgstr "Voorbeeldstad"
+
+#: includes/class-rk-sample-orders.php:1356
+#: includes/class-rk-sample-orders.php:1367
+#: includes/class-rk-sample-orders.php:1397
+msgid "(hidden)"
+msgstr "(verborgen)"
+
+#: includes/class-rk-sample-orders.php:1385
+msgid "Customer note (hidden)"
+msgstr "Klantnotitie (verborgen)"
+
+#: includes/class-rk-sample-orders.php:1389
+msgid "Refund reason (hidden)"
+msgstr "Reden terugbetaling (verborgen)"
+
+#: includes/class-rk-settings.php:135
+msgid "Choose an order to preview it."
+msgstr "Kies een bestelling om die te bekijken."
+
+#: includes/class-rk-settings.php:136
+msgid "No recent orders found."
+msgstr "Geen recente bestellingen gevonden."
+
+#. translators: %s: template name.
+#: includes/class-rk-settings.php:142
+#, php-format
+msgid "%s with sample data"
+msgstr "%s met voorbeeldgegevens"
+
+#: includes/class-rk-settings.php:153
+msgid "Connecting…"
+msgstr "Koppelen…"
+
+#: includes/class-rk-settings.php:154
+msgid "Refreshing…"
+msgstr "Vernieuwen…"
+
+#: includes/class-rk-settings.php:155
+msgid "Connected — your bridges, printers and templates are loaded below."
+msgstr "Gekoppeld — je bridges, printers en sjablonen zijn hieronder geladen."
+
+#: includes/class-rk-settings.php:156
+msgid "Lists refreshed."
+msgstr "Lijsten vernieuwd."
+
+#: includes/class-rk-settings.php:157
+msgid "Could not connect:"
+msgstr "Kan niet koppelen:"
+
+#: includes/class-rk-settings.php:158
+msgid "Enter your public key first."
+msgstr "Voer eerst je openbare sleutel in."
+
+#: includes/class-rk-settings.php:193
+msgid "Preview / Print"
+msgstr "Voorbeeld / Afdrukken"
+
+#: includes/class-rk-settings.php:194
+msgid "Open a sample receipt with this rule’s template and printer already selected — preview it, or print it from there."
+msgstr "Open een voorbeeldbon met het sjabloon en de printer van deze regel al geselecteerd — bekijk hem of druk hem daar af."
+
+#: includes/class-rk-settings.php:195
+msgid "Saving…"
+msgstr "Opslaan…"
+
+#: includes/class-rk-settings.php:197
+msgid "Could not save:"
+msgstr "Kan niet opslaan:"
+
+#: includes/class-rk-settings.php:198
+msgid "Add print rule"
+msgstr "Afdrukregel toevoegen"
+
+#: includes/class-rk-settings.php:199
+msgid "Add condition"
+msgstr "Voorwaarde toevoegen"
+
+#: includes/class-rk-settings.php:200
+msgid "Delete rule"
+msgstr "Regel verwijderen"
+
+#: includes/class-rk-settings.php:201
+msgid "Delete this print rule?"
+msgstr "Deze afdrukregel verwijderen?"
+
+#: includes/class-rk-settings.php:202
+msgid "Duplicate"
+msgstr "Dupliceren"
+
+#: includes/class-rk-settings.php:203
+msgid "Edit"
+msgstr "Bewerken"
+
+#: includes/class-rk-settings.php:204
+msgid "Done"
+msgstr "Klaar"
+
+#: includes/class-rk-settings.php:205
+msgid "Test"
+msgstr "Testen"
+
+#: includes/class-rk-settings.php:206
+msgid "Testing…"
+msgstr "Testen…"
+
+#: includes/class-rk-settings.php:207
+msgid "Test print"
+msgstr "Testafdruk"
+
+#: includes/class-rk-settings.php:209
+msgid "Sent ✓"
+msgstr "Verstuurd ✓"
+
+#: includes/class-rk-settings.php:210
+msgid "Failed:"
+msgstr "Mislukt:"
+
+#: includes/class-rk-settings.php:211
+msgid "Set a bridge, printer and template first"
+msgstr "Stel eerst een bridge, printer en sjabloon in"
+
+#: includes/class-rk-settings.php:212
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+#: includes/class-rk-settings.php:213
+msgid "Off"
+msgstr "Uit"
+
+#: includes/class-rk-settings.php:214
+msgid "This rule won’t print — switch it on when you’re ready."
+msgstr "Deze regel drukt niets af — zet hem aan zodra je klaar bent."
+
+#: includes/class-rk-settings.php:215
+msgid "New rules start switched off — set it up, send a test print, then switch it on from the rules table."
+msgstr "Nieuwe regels staan standaard uit — stel ze in, stuur een testafdruk en zet ze daarna aan in de regeltabel."
+
+#: includes/class-rk-settings.php:216
+msgid "Also add to the order “Print” actions menu"
+msgstr "Ook toevoegen aan het menu “Afdrukken” bij bestelacties"
+
+#: includes/class-rk-settings.php:217
+msgid "Only once per order"
+msgstr "Maar één keer per bestelling"
+
+#: includes/class-rk-settings.php:218
+#: includes/class-rk-settings.php:252
+msgid "When"
+msgstr "Wanneer"
+
+#: includes/class-rk-settings.php:219
+msgid "If"
+msgstr "Als"
+
+#: includes/class-rk-settings.php:220
+msgid "Then print to"
+msgstr "Dan afdrukken naar"
+
+#: includes/class-rk-settings.php:221
+msgid "Match ALL of these"
+msgstr "Voldoet aan AL deze"
+
+#: includes/class-rk-settings.php:222
+msgid "Match ANY of these"
+msgstr "Voldoet aan EEN van deze"
+
+#: includes/class-rk-settings.php:223
+msgid "Print when"
+msgstr "Afdrukken wanneer"
+
+#: includes/class-rk-settings.php:224
+msgid "No conditions configured"
+msgstr "Geen voorwaarden ingesteld"
+
+#. translators: %s: order status label, e.g. "Processing".
+#: includes/class-rk-settings.php:226
+#, php-format
+msgid "This rule prints every time an order changes to %s."
+msgstr "Deze regel drukt af telkens als een bestelling de status %s krijgt."
+
+#: includes/class-rk-settings.php:227
+msgid "This rule prints every time an order is refunded."
+msgstr "Deze regel drukt af telkens als een bestelling wordt terugbetaald."
+
+#: includes/class-rk-settings.php:228
+msgid "This rule prints every time an order is created."
+msgstr "Deze regel drukt af telkens als een bestelling wordt aangemaakt."
+
+#: includes/class-rk-settings.php:229
+msgid "This rule prints only when you run it from the order’s “Actions” menu."
+msgstr "Deze regel drukt alleen af als je hem uitvoert vanuit het menu “Acties” van de bestelling."
+
+#: includes/class-rk-settings.php:230
+msgid "Add a condition to limit it to only some orders."
+msgstr "Voeg een voorwaarde toe om hem tot bepaalde bestellingen te beperken."
+
+#: includes/class-rk-settings.php:231
+#: includes/class-rk-settings.php:1047
+msgid "Field"
+msgstr "Veld"
+
+#: includes/class-rk-settings.php:232
+msgid "Condition"
+msgstr "Voorwaarde"
+
+#: includes/class-rk-settings.php:233
+msgid "Value"
+msgstr "Waarde"
+
+#: includes/class-rk-settings.php:234
+msgid "— Choose a field —"
+msgstr "— Kies een veld —"
+
+#: includes/class-rk-settings.php:235
+msgid "— Select a template —"
+msgstr "— Kies een sjabloon —"
+
+#: includes/class-rk-settings.php:236
+msgid "— Select a printer —"
+msgstr "— Kies een printer —"
+
+#: includes/class-rk-settings.php:237
+msgid "— Select a bridge —"
+msgstr "— Kies een bridge —"
+
+#: includes/class-rk-settings.php:238
+msgid "to"
+msgstr "naar"
+
+#: includes/class-rk-settings.php:239
+msgid "Copies"
+msgstr "Kopieën"
+
+#: includes/class-rk-settings.php:240
+msgid "Cash drawer"
+msgstr "Kassalade"
+
+#: includes/class-rk-settings.php:244
+msgid "Print destination"
+msgstr "Afdrukbestemming"
+
+#: includes/class-rk-settings.php:245
+msgid "Start from a recipe"
+msgstr "Begin met een recept"
+
+#: includes/class-rk-settings.php:246
+msgid "Rule name"
+msgstr "Naam van de regel"
+
+#: includes/class-rk-settings.php:247
+msgid "New print rule"
+msgstr "Nieuwe afdrukregel"
+
+#: includes/class-rk-settings.php:248
+msgid "Edit print rule"
+msgstr "Afdrukregel bewerken"
+
+#: includes/class-rk-settings.php:249
+msgid "No print rules yet"
+msgstr "Nog geen afdrukregels"
+
+#: includes/class-rk-settings.php:250
+msgid "A print rule decides what prints, where, and when. Add your first one, or start from a ready-made recipe."
+msgstr "Een afdrukregel bepaalt wat er wordt afgedrukt, waar en wanneer. Voeg je eerste regel toe of begin met een kant-en-klaar recept."
+
+#: includes/class-rk-settings.php:251
+msgid "Rule"
+msgstr "Regel"
+
+#: includes/class-rk-settings.php:253
+msgid "Prints to"
+msgstr "Drukt af naar"
+
+#: includes/class-rk-settings.php:254
+msgid "Status"
+msgstr "Status"
+
+#: includes/class-rk-settings.php:255
+msgid "Actions"
+msgstr "Acties"
+
+#: includes/class-rk-settings.php:256
+msgid "No printer set"
+msgstr "Geen printer ingesteld"
+
+#: includes/class-rk-settings.php:258
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: includes/class-rk-settings.php:259
+msgid "Not ready"
+msgstr "Niet gereed"
+
+#. translators: %s: a natural-language list of what's missing, e.g. "bridge, printer and template".
+#: includes/class-rk-settings.php:261
+#, php-format
+msgid "Select a %s"
+msgstr "Kies een %s"
+
+#: includes/class-rk-settings.php:262
+msgid "and"
+msgstr "en"
+
+#: includes/class-rk-settings.php:263
+msgid "bridge"
+msgstr "bridge"
+
+#: includes/class-rk-settings.php:264
+msgid "printer"
+msgstr "printer"
+
+#: includes/class-rk-settings.php:265
+msgid "template"
+msgstr "sjabloon"
+
+#: includes/class-rk-settings.php:266
+msgid "⚠ Unavailable template"
+msgstr "⚠ Sjabloon niet beschikbaar"
+
+#: includes/class-rk-settings.php:267
+msgid "Template unavailable"
+msgstr "Sjabloon niet beschikbaar"
+
+#: includes/class-rk-settings.php:268
+msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
+msgstr "Dit sjabloon is niet meer beschikbaar in ReceiptKit (gearchiveerd of verwijderd). Bestaande afdrukken werken misschien nog, maar kies voor de zekerheid een actueel sjabloon."
+
+#: includes/class-rk-settings.php:269
+msgid "Choose a template and printer"
+msgstr "Kies een sjabloon en printer"
+
+#: includes/class-rk-settings.php:270
+msgid "Bridge online"
+msgstr "Bridge online"
+
+#: includes/class-rk-settings.php:271
+msgid "Bridge offline — start the Receipt Bridge app"
+msgstr "Bridge offline — start de Receipt Bridge-app"
+
+#: includes/class-rk-settings.php:272
+msgid "One bridge on your account"
+msgstr "Eén bridge op je account"
+
+#: includes/class-rk-settings.php:273
+msgid "No printers on this bridge."
+msgstr "Geen printers op deze bridge."
+
+#: includes/class-rk-settings.php:274
+msgid "Connect your account above to load your bridges, printers and templates."
+msgstr "Koppel hierboven je account om je bridges, printers en sjablonen te laden."
+
+#: includes/class-rk-settings.php:275
+msgid "This rule WOULD print for the tested order."
+msgstr "Deze regel ZOU afdrukken voor de geteste bestelling."
+
+#: includes/class-rk-settings.php:276
+msgid "This rule would NOT print for the tested order."
+msgstr "Deze regel zou NIET afdrukken voor de geteste bestelling."
+
+#: includes/class-rk-settings.php:277
+msgid "No recent order found to test against."
+msgstr "Geen recente bestelling gevonden om mee te testen."
+
+#: includes/class-rk-settings.php:279
+msgid "Manual (order action)"
+msgstr "Handmatig (bestelactie)"
+
+#. translators: %s: order status label, e.g. "Processing".
+#: includes/class-rk-settings.php:281
+#, php-format
+msgid "Order → %s"
+msgstr "Bestelling → %s"
+
+#: includes/class-rk-settings.php:282
+msgid "Order refunded"
+msgstr "Bestelling terugbetaald"
+
+#: includes/class-rk-settings.php:283
+msgid "Order created"
+msgstr "Bestelling aangemaakt"
+
+#. translators: %d: number of conditions on a print rule.
+#: includes/class-rk-settings.php:285
+#, php-format
+msgid "Conditions: %d"
+msgstr "Voorwaarden: %d"
+
+#: includes/class-rk-settings.php:286
+#: includes/class-rk-settings.php:1127
+msgid "Refresh lists"
+msgstr "Lijsten vernieuwen"
+
+#: includes/class-rk-settings.php:287
+msgid "(untitled rule)"
+msgstr "(naamloze regel)"
+
+#. translators: %s: name of the print rule being duplicated.
+#: includes/class-rk-settings.php:289
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#: includes/class-rk-settings.php:291
+msgid "e.g. Order receipt"
+msgstr "bijv. Bestelbon"
+
+#: includes/class-rk-settings.php:292
+msgid "Test against a recent order"
+msgstr "Testen met een recente bestelling"
+
+#. translators: %s: order number.
+#: includes/class-rk-settings.php:294
+#, php-format
+msgid "(order %s)"
+msgstr "(bestelling %s)"
+
+#: includes/class-rk-settings.php:295
+msgid "Error"
+msgstr "Fout"
+
+#: includes/class-rk-settings.php:499
+msgid "(a list of values)"
+msgstr "(een lijst met waarden)"
+
+#: includes/class-rk-settings.php:604
+msgid "Automatically print WooCommerce orders and refunds to a Star Micronics, Epson, Rongta, Munbyn, or ESC/POS-compatible thermal printer — designed templates, sub-second printing, driven by rules you control."
+msgstr "Druk WooCommerce-bestellingen en terugbetalingen automatisch af op een Star Micronics-, Epson-, Rongta-, Munbyn- of ESC/POS-compatibele bonprinter — ontworpen sjablonen, afdrukken binnen een seconde, gestuurd door regels die jij bepaalt."
+
+#: includes/class-rk-settings.php:608
+msgid "Connected to ReceiptKit"
+msgstr "Gekoppeld aan ReceiptKit"
+
+#. translators: %s: organization name.
+#: includes/class-rk-settings.php:613
+#, php-format
+msgid "Connected · %s"
+msgstr "Gekoppeld · %s"
+
+#: includes/class-rk-settings.php:615
+msgid "Connected"
+msgstr "Gekoppeld"
+
+#: includes/class-rk-settings.php:654
+msgid "Connect your ReceiptKit account to start printing"
+msgstr "Koppel je ReceiptKit-account om te beginnen met afdrukken"
+
+#: includes/class-rk-settings.php:656
+msgid "One click links this store to ReceiptKit: sign in (or create a free account), and we set up your key and two receipt templates for you. Then build print rules that send WooCommerce orders to your receipt printer."
+msgstr "Met één klik koppel je deze winkel aan ReceiptKit: log in (of maak een gratis account) en wij stellen je sleutel en twee bonsjablonen voor je in. Maak daarna afdrukregels die WooCommerce-bestellingen naar je bonprinter sturen."
+
+#: includes/class-rk-settings.php:658
+#: includes/class-rk-settings.php:989
+msgid "Connect with ReceiptKit"
+msgstr "Koppelen met ReceiptKit"
+
+#: includes/class-rk-settings.php:661
+msgid "Already have a public key?"
+msgstr "Heb je al een openbare sleutel?"
+
+#: includes/class-rk-settings.php:662
+msgid "Paste it instead"
+msgstr "Plak hem hier"
+
+#: includes/class-rk-settings.php:665
+msgid "Paste your public key to link this store, then build print rules that send WooCommerce orders to your receipt printer. (One-click connect needs an https:// store.)"
+msgstr "Plak je openbare sleutel om deze winkel te koppelen en maak daarna afdrukregels die WooCommerce-bestellingen naar je bonprinter sturen. (Koppelen met één klik vereist een https://-winkel.)"
+
+#: includes/class-rk-settings.php:666
+msgid "Connect ReceiptKit"
+msgstr "ReceiptKit koppelen"
+
+#: includes/class-rk-settings.php:691
+#: includes/class-rk-settings.php:1096
+msgid "Print rules"
+msgstr "Afdrukregels"
+
+#: includes/class-rk-settings.php:692
+#: includes/class-rk-settings.php:758
+#: includes/class-rk-settings.php:804
+msgid "Templates"
+msgstr "Sjablonen"
+
+#: includes/class-rk-settings.php:694
+#: includes/class-rk-settings.php:862
+msgid "Printers & bridges"
+msgstr "Printers en bridges"
+
+#: includes/class-rk-settings.php:698
+msgid "Connect"
+msgstr "Koppelen"
+
+#: includes/class-rk-settings.php:705
+msgid "ReceiptKit sections"
+msgstr "ReceiptKit-onderdelen"
+
+#: includes/class-rk-settings.php:708
+msgid "New"
+msgstr "Nieuw"
+
+#: includes/class-rk-settings.php:759
+msgid "The receipts, tickets and slips on your ReceiptKit account. Pick one to preview it with sample data or one of your orders. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list."
+msgstr "De bonnen, tickets en slips in je ReceiptKit-account. Kies er een om die te bekijken met voorbeeldgegevens of een van je bestellingen. Ontwerp en bewerk ze in de ReceiptKit-editor; afdrukregels en het bestelscherm kiezen uit deze lijst."
+
+#: includes/class-rk-settings.php:761
+msgid "+ New from the gallery"
+msgstr "+ Nieuw uit de galerij"
+
+#: includes/class-rk-settings.php:762
+msgid "Refresh"
+msgstr "Vernieuwen"
+
+#: includes/class-rk-settings.php:767
+msgid "No templates yet"
+msgstr "Nog geen sjablonen"
+
+#: includes/class-rk-settings.php:768
+msgid "A template is the design of a receipt — logo, line items, totals, QR codes, whatever you want on the paper. Start from a WooCommerce starter in the gallery: it is already mapped to the order fields this plugin sends, so it prints correctly without editing."
+msgstr "Een sjabloon is het ontwerp van een bon — logo, artikelregels, totalen, QR-codes, alles wat je op het papier wilt. Begin met een WooCommerce-startsjabloon uit de galerij: dat is al gekoppeld aan de bestelvelden die deze plugin verstuurt, dus het drukt zonder aanpassingen goed af."
+
+#: includes/class-rk-settings.php:769
+msgid "Open the WooCommerce gallery"
+msgstr "WooCommerce-galerij openen"
+
+#. translators: %d: number of rules.
+#: includes/class-rk-settings.php:810
+#, php-format
+msgid "Used by %d rule"
+msgid_plural "Used by %d rules"
+msgstr[0] "Gebruikt door %d regel"
+msgstr[1] "Gebruikt door %d regels"
+
+#: includes/class-rk-settings.php:818
+msgid "Show with:"
+msgstr "Tonen met:"
+
+#: includes/class-rk-settings.php:819
+msgid "Sample data"
+msgstr "Voorbeeldgegevens"
+
+#: includes/class-rk-settings.php:820
+msgid "An order"
+msgstr "Een bestelling"
+
+#: includes/class-rk-settings.php:827
+msgid "Show"
+msgstr "Tonen"
+
+#: includes/class-rk-settings.php:829
+msgid "or a recent order"
+msgstr "of een recente bestelling"
+
+#: includes/class-rk-settings.php:830
+msgid "— Choose an order —"
+msgstr "— Kies een bestelling —"
+
+#: includes/class-rk-settings.php:839
+msgid "Edit in ReceiptKit"
+msgstr "Bewerken in ReceiptKit"
+
+#: includes/class-rk-settings.php:840
+msgid "Add the chosen order to your sample orders (nothing is sent until you click Send there)"
+msgstr "Voeg de gekozen bestelling toe aan je voorbeeldbestellingen (er wordt niets verstuurd tot je daar op Versturen klikt)"
+
+#: includes/class-rk-settings.php:840
+msgid "Use as sample"
+msgstr "Als voorbeeld gebruiken"
+
+#: includes/class-rk-settings.php:863
+msgid "Where receipts can go. Anything on this computer prints through the browser; printers behind a Receipt Bridge print automatically, with no dialog."
+msgstr "Waar bonnen naartoe kunnen. Alles op deze computer drukt af via de browser; printers achter een Receipt Bridge drukken automatisch af, zonder venster."
+
+#: includes/class-rk-settings.php:868
+msgid "Always available"
+msgstr "Altijd beschikbaar"
+
+#: includes/class-rk-settings.php:869
+msgid "Any printer installed on this computer, through the browser’s print dialog — pick it when you print an order. No bridge needed."
+msgstr "Elke printer die op deze computer is geïnstalleerd, via het afdrukvenster van de browser — kies hem wanneer je een bestelling afdrukt. Geen bridge nodig."
+
+#: includes/class-rk-settings.php:874
+msgid "Print automatically with a Receipt Bridge"
+msgstr "Automatisch afdrukken met een Receipt Bridge"
+
+#: includes/class-rk-settings.php:875
+msgid "The free Receipt Bridge runs on a Windows PC, Mac or Raspberry Pi next to your thermal printer. When a print rule matches an order, the bridge prints it in under a second — no dialog, nobody at the computer. Browser printing stays free and unlimited either way."
+msgstr "De gratis Receipt Bridge draait op een Windows-pc, Mac of Raspberry Pi naast je bonprinter. Als een afdrukregel bij een bestelling past, drukt de bridge die binnen een seconde af — geen venster, niemand achter de computer nodig. Afdrukken via de browser blijft hoe dan ook gratis en onbeperkt."
+
+#: includes/class-rk-settings.php:877
+msgid "Get the bridge"
+msgstr "Download de bridge"
+
+#: includes/class-rk-settings.php:878
+#: includes/class-rk-settings.php:1224
+msgid "Read the 5-minute setup guide"
+msgstr "Lees de installatiehandleiding van 5 minuten"
+
+#: includes/class-rk-settings.php:881
+msgid "Receipt Bridges"
+msgstr "Receipt Bridges"
+
+#. translators: %s: downloads page URL.
+#: includes/class-rk-settings.php:886
+#, php-format
+msgid "Status is live from your bridges. Add another printer or bridge from the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard</a>."
+msgstr "De status komt live van je bridges. Voeg nog een printer of bridge toe via het <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit-dashboard</a>."
+
+#: includes/class-rk-settings.php:925
+#: includes/class-rk-template-cache.php:49
+msgid "No template selected."
+msgstr "Geen sjabloon geselecteerd."
+
+#: includes/class-rk-settings.php:976
+msgid "Connection"
+msgstr "Koppeling"
+
+#: includes/class-rk-settings.php:980
+msgid "Switch to a different account"
+msgstr "Ander account gebruiken"
+
+#: includes/class-rk-settings.php:984
+msgid "Switching signs you in to ReceiptKit and lets you pick another organization; the current key is replaced. Disconnecting keeps your print rules."
+msgstr "Bij wisselen log je in bij ReceiptKit en kies je een andere organisatie; de huidige sleutel wordt vervangen. Ontkoppelen bewaart je afdrukregels."
+
+#: includes/class-rk-settings.php:986
+msgid "Sign in or create a free account; we create the key for you."
+msgstr "Log in of maak een gratis account; wij maken de sleutel voor je aan."
+
+#: includes/class-rk-settings.php:1003
+msgid "Change the key manually"
+msgstr "Sleutel handmatig wijzigen"
+
+#: includes/class-rk-settings.php:1003
+msgid "Paste a public key instead"
+msgstr "Plak in plaats daarvan een openbare sleutel"
+
+#: includes/class-rk-settings.php:1005
+msgid "ReceiptKit public key"
+msgstr "Openbare ReceiptKit-sleutel"
+
+#. translators: %s: URL to the API keys settings page.
+#: includes/class-rk-settings.php:1011
+#, php-format
+msgid "Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard → API Keys</a>. Safe to store here: it can print, read printer status and manage this store’s sample orders, and it can’t see or change anything else in your ReceiptKit account."
+msgstr "Je <strong>openbare</strong> sleutel (begint met <code>rk_pub_</code>), uit je <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit-dashboard → API-sleutels</a>. Veilig om hier op te slaan: hij kan afdrukken, de printerstatus lezen en de voorbeeldbestellingen van deze winkel beheren, en kan verder niets in je ReceiptKit-account zien of wijzigen."
+
+#: includes/class-rk-settings.php:1019
+msgid "Extra order fields"
+msgstr "Extra bestelvelden"
+
+#: includes/class-rk-settings.php:1021
+msgid "Order meta keys to print"
+msgstr "Meta-sleutels van bestellingen om af te drukken"
+
+#: includes/class-rk-settings.php:1024
+msgid "One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}."
+msgstr "Eén meta-sleutel per regel, optioneel met een label na een “|”. Handig voor gegevens die andere plugins aan bestellingen toevoegen — bezorg- of afhaaltijden, fooien, cadeaumarkeringen. Alleen de sleutels die je opgeeft worden verstuurd, nooit alle verborgen velden. In sjablonen verschijnen ze als de herhaalbare lijst “metaFields” (label + waarde), en elke sleutel krijgt ook een eigen veld — bijv. “_delivery_time” wordt {{deliveryTime}}."
+
+#. translators: %d: number of order fields found.
+#: includes/class-rk-settings.php:1032
+#, php-format
+msgid "Fields found on your recent orders (%d)"
+msgid_plural "Fields found on your recent orders (%d)"
+msgstr[0] "Velden gevonden in je recente bestellingen (%d)"
+msgstr[1] "Velden gevonden in je recente bestellingen (%d)"
+
+#. translators: %d: number of recent orders scanned.
+#: includes/class-rk-settings.php:1038
+#, php-format
+msgid "Read from your last %d order and shown only here. Nothing is sent until you add a field and save."
+msgid_plural "Read from your last %d orders and shown only here. Nothing is sent until you add a field and save."
+msgstr[0] "Gelezen uit je laatste %d bestelling en alleen hier getoond. Er wordt niets verstuurd tot je een veld toevoegt en opslaat."
+msgstr[1] "Gelezen uit je laatste %d bestellingen en alleen hier getoond. Er wordt niets verstuurd tot je een veld toevoegt en opslaat."
+
+#: includes/class-rk-settings.php:1042
+msgid "No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them."
+msgstr "Geen extra velden in je recente bestellingen. Andere plugins voegen ze toe (bezorgdata, cadeauberichten, afhaaltijden); ze verschijnen hier zodra bestellingen ze bevatten."
+
+#: includes/class-rk-settings.php:1048
+msgid "Example"
+msgstr "Voorbeeld"
+
+#: includes/class-rk-settings.php:1049
+msgid "On orders"
+msgstr "In bestellingen"
+
+#: includes/class-rk-settings.php:1059
+msgid "Added: save to keep"
+msgstr "Toegevoegd: sla op om te bewaren"
+
+#: includes/class-rk-settings.php:1067
+msgid "Advanced"
+msgstr "Geavanceerd"
+
+#: includes/class-rk-settings.php:1069
+msgid "ReceiptKit URL"
+msgstr "ReceiptKit-URL"
+
+#: includes/class-rk-settings.php:1071
+msgid "Leave as the default unless directed otherwise."
+msgstr "Laat de standaardwaarde staan, tenzij je anders wordt gevraagd."
+
+#: includes/class-rk-settings.php:1075
+msgid "Save"
+msgstr "Opslaan"
+
+#: includes/class-rk-settings.php:1075
+msgid "Save & connect"
+msgstr "Opslaan en koppelen"
+
+#: includes/class-rk-settings.php:1080
+msgid "Setup guide"
+msgstr "Installatiehandleiding"
+
+#: includes/class-rk-settings.php:1097
+msgid "Decide what prints, where, and when. Each rule runs when an order event happens, checks any conditions you set against the order’s data, then prints one or more receipts. Changes save automatically."
+msgstr "Bepaal wat er wordt afgedrukt, waar en wanneer. Elke regel wordt uitgevoerd bij een bestelgebeurtenis, controleert de voorwaarden die je hebt ingesteld aan de hand van de bestelgegevens en drukt daarna een of meer bonnen af. Wijzigingen worden automatisch opgeslagen."
+
+#: includes/class-rk-settings.php:1106
+msgid "No print rules configured yet. Enable JavaScript to add rules."
+msgstr "Nog geen afdrukregels ingesteld. Schakel JavaScript in om regels toe te voegen."
+
+#: includes/class-rk-settings.php:1110
+msgid "enabled"
+msgstr "ingeschakeld"
+
+#: includes/class-rk-settings.php:1110
+msgid "disabled"
+msgstr "uitgeschakeld"
+
+#: includes/class-rk-settings.php:1113
+msgid "Enable JavaScript to edit these rules."
+msgstr "Schakel JavaScript in om deze regels te bewerken."
+
+#: includes/class-rk-settings.php:1177
+msgid "Print your first receipt in about two minutes — no printer software needed. Add the Receipt Bridge later for automatic printing."
+msgstr "Druk je eerste bon af in ongeveer twee minuten — zonder printersoftware. Voeg later de Receipt Bridge toe om automatisch af te drukken."
+
+#: includes/class-rk-settings.php:1181
+msgid "Create your ReceiptKit account"
+msgstr "Maak je ReceiptKit-account aan"
+
+#. translators: %s: receiptkit.io URL.
+#: includes/class-rk-settings.php:1184
+#, php-format
+msgid "Sign up free at <a href=\"%s\" target=\"_blank\" rel=\"noopener\">receiptkit.io</a>."
+msgstr "Registreer je gratis op <a href=\"%s\" target=\"_blank\" rel=\"noopener\">receiptkit.io</a>."
+
+#: includes/class-rk-settings.php:1188
+msgid "Create a receipt template"
+msgstr "Maak een bonsjabloon"
+
+#. translators: %s: templates page URL.
+#: includes/class-rk-settings.php:1191
+#, php-format
+msgid "Design your receipt in the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">template editor</a>, or start from a ready-made \"WooCommerce Order\" or \"WooCommerce Refund\" template in the gallery."
+msgstr "Ontwerp je bon in de <a href=\"%s\" target=\"_blank\" rel=\"noopener\">sjablooneditor</a>, of begin met een kant-en-klaar sjabloon \"WooCommerce Order\" of \"WooCommerce Refund\" uit de galerij."
+
+#: includes/class-rk-settings.php:1195
+msgid "Paste your public key above"
+msgstr "Plak hierboven je openbare sleutel"
+
+#. translators: %s: API keys page URL.
+#: includes/class-rk-settings.php:1198
+#, php-format
+msgid "Copy your public key from <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Settings → API Keys</a>, paste it into the Connection field above, and save."
+msgstr "Kopieer je openbare sleutel uit <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Instellingen → API-sleutels</a>, plak hem in het veld Koppeling hierboven en sla op."
+
+#: includes/class-rk-settings.php:1202
+msgid "Print your first receipt from your browser"
+msgstr "Druk je eerste bon af vanuit je browser"
+
+#. translators: %s: sample print page URL.
+#: includes/class-rk-settings.php:1206
+#, php-format
+msgid "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">Print a sample receipt</a> to any printer installed on this computer, or open any order and click Print in its ReceiptKit box."
+msgstr "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">Druk een voorbeeldbon af</a> op een printer die op deze computer is geïnstalleerd, of open een bestelling en klik op Afdrukken in het ReceiptKit-vak."
+
+#: includes/class-rk-settings.php:1210
+msgid "Once connected, print a sample receipt to any printer installed on this computer, or open any order and click Print in its ReceiptKit box."
+msgstr "Druk na het koppelen een voorbeeldbon af op een printer die op deze computer is geïnstalleerd, of open een bestelling en klik op Afdrukken in het ReceiptKit-vak."
+
+#: includes/class-rk-settings.php:1213
+msgid "Optional: install a Receipt Bridge for automatic printing"
+msgstr "Optioneel: installeer een Receipt Bridge om automatisch af te drukken"
+
+#. translators: %s: downloads page URL.
+#: includes/class-rk-settings.php:1216
+#, php-format
+msgid "Download the free <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Receipt Bridge</a> onto the computer or Raspberry Pi next to your receipt printer, then add a print rule. Orders then print by themselves — no dialog, no clicks."
+msgstr "Download de gratis <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Receipt Bridge</a> op de computer of Raspberry Pi naast je bonprinter en voeg daarna een afdrukregel toe. Bestellingen worden dan vanzelf afgedrukt — geen venster, geen klikken."
+
+#: includes/class-rk-settings.php:1223
+msgid "Create your free account →"
+msgstr "Maak je gratis account →"
+
+#: includes/class-rk-settings.php:1271
+msgid "Not connected yet. Connect with ReceiptKit below, or paste a public key and save."
+msgstr "Nog niet gekoppeld. Koppel hieronder met ReceiptKit, of plak een openbare sleutel en sla op."
+
+#. translators: %d: number of bridges.
+#: includes/class-rk-settings.php:1286
+#, php-format
+msgid "%d bridge"
+msgid_plural "%d bridges"
+msgstr[0] "%d bridge"
+msgstr[1] "%d bridges"
+
+#. translators: %d: number of printers.
+#: includes/class-rk-settings.php:1291
+#, php-format
+msgid "%d printer"
+msgid_plural "%d printers"
+msgstr[0] "%d printer"
+msgstr[1] "%d printers"
+
+#. translators: 1: bridge count, e.g. "2 bridges", 2: printer count, e.g. "3 printers".
+#: includes/class-rk-settings.php:1296
+#, php-format
+msgid "Connected to ReceiptKit — %1$s and %2$s available."
+msgstr "Gekoppeld aan ReceiptKit — %1$s en %2$s beschikbaar."
+
+#: includes/class-rk-settings.php:1314
+msgid "Invalid rules payload."
+msgstr "Ongeldige regelgegevens."
+
+#: includes/class-rk-settings.php:1341
+#: includes/class-rk-settings.php:1400
+msgid "Invalid rule payload."
+msgstr "Ongeldige regelgegevens."
+
+#: includes/class-rk-settings.php:1405
+msgid "This rule needs a printer and a template before it can be tested."
+msgstr "Deze regel heeft een printer en een sjabloon nodig voordat je hem kunt testen."
+
+#: includes/class-rk-settings.php:1444
+msgid "Enter a valid key (it starts with rk_pub_ or rk_live_)."
+msgstr "Voer een geldige sleutel in (die begint met rk_pub_ of rk_live_)."
+
+#. translators: 1: recommended printer model pre-wrapped in <strong>, 2: supported-printers docs URL.
+#: includes/class-rk-settings.php:1477
+#, php-format
+msgid "Recommended printer: %1$s — the model we run in production. We have also tested the Star TSP100/TSP143 series, Epson TM-T88 series, Rongta RP326, and Munbyn 80mm printers end-to-end, and most other ESC/POS-compatible printers are supported. Look up your model in the <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">printer compatibility matrix</a>. Printer not working? Tell us with the “Using a different printer?” form below; we prioritize support by demand and will contact you once it’s added."
+msgstr "Aanbevolen printer: %1$s — het model dat wij in productie gebruiken. We hebben ook de Star TSP100/TSP143-serie, de Epson TM-T88-serie, de Rongta RP326 en Munbyn-printers van 80 mm volledig getest, en de meeste andere ESC/POS-compatibele printers worden ondersteund. Zoek je model op in het <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">overzicht van compatibele printers</a>. Werkt je printer niet? Laat het ons weten via het formulier “Een andere printer?” hieronder; we geven voorrang aan ondersteuning waar veel vraag naar is en nemen contact met je op zodra die is toegevoegd."
+
+#. translators: %d: number of browser prints in the last 7 days.
+#: includes/class-rk-settings.php:1518
+#, php-format
+msgid "You printed %d receipt by hand this week."
+msgid_plural "You printed %d receipts by hand this week."
+msgstr[0] "Je hebt deze week %d bon met de hand afgedrukt."
+msgstr[1] "Je hebt deze week %d bonnen met de hand afgedrukt."
+
+#. translators: 1: bridge download URL, 2: dismiss URL.
+#: includes/class-rk-settings.php:1525
+#, php-format
+msgid "Install the free Receipt Bridge and they print themselves the moment an order comes in — no dialog, nobody at the computer. The first 500 automatic prints every month are free, and browser printing stays free and unlimited. <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">Get the bridge</a> · <a href=\"%2$s\">Remind me later</a>"
+msgstr "Installeer de gratis Receipt Bridge en ze worden vanzelf afgedrukt zodra er een bestelling binnenkomt — geen venster, niemand achter de computer nodig. De eerste 500 automatische afdrukken per maand zijn gratis, en afdrukken via de browser blijft gratis en onbeperkt. <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">Download de bridge</a> · <a href=\"%2$s\">Herinner me later</a>"
+
+#. translators: 1: template gallery URL, 2: Orderable docs URL.
+#: includes/class-rk-settings.php:1562
+#, php-format
+msgid "<strong>Orderable detected.</strong> Service type, delivery/pickup date and time slot, location, table number and tip are available in your templates as {{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}} and {{tip}} — nothing to configure. Start from the <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">“Orderable” templates in the gallery</a> and the “Orderable” recipes below. <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">Orderable setup guide</a>."
+msgstr "<strong>Orderable gedetecteerd.</strong> Servicetype, bezorg-/afhaaldatum en tijdslot, locatie, tafelnummer en fooi zijn in je sjablonen beschikbaar als {{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}} en {{tip}} — niets in te stellen. Begin met de <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">“Orderable”-sjablonen in de galerij</a> en de “Orderable”-recepten hieronder. <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">Installatiehandleiding Orderable</a>."
+
+#: includes/class-rk-settings.php:1576
+msgid "Using a different printer?"
+msgstr "Een andere printer?"
+
+#: includes/class-rk-settings.php:1577
+msgid "ReceiptKit prints to Star Micronics, Epson, Rongta, Munbyn, and most ESC/POS-compatible thermal printers. If yours isn’t working or isn’t covered, tell us what you have — we add printer support based on demand, and we will email you when yours is supported."
+msgstr "ReceiptKit drukt af op Star Micronics, Epson, Rongta, Munbyn en de meeste ESC/POS-compatibele bonprinters. Werkt de jouwe niet of staat hij er niet bij, laat ons dan weten wat je hebt — we voegen printerondersteuning toe op basis van de vraag en mailen je zodra de jouwe wordt ondersteund."
+
+#: includes/class-rk-settings.php:1584
+msgid "Printer make & model"
+msgstr "Merk en model printer"
+
+#: includes/class-rk-settings.php:1585
+msgid "e.g. Epson TM-T20III"
+msgstr "bijv. Epson TM-T20III"
+
+#: includes/class-rk-settings.php:1587
+msgid "Orders per month"
+msgstr "Bestellingen per maand"
+
+#: includes/class-rk-settings.php:1588
+msgid "e.g. 300"
+msgstr "bijv. 300"
+
+#: includes/class-rk-settings.php:1590
+msgid "Your email"
+msgstr "Je e-mailadres"
+
+#: includes/class-rk-settings.php:1593
+msgid "Anything else?"
+msgstr "Verder nog iets?"
+
+#: includes/class-rk-settings.php:1597
+msgid "Request printer support"
+msgstr "Printerondersteuning aanvragen"
+
+#: includes/class-rk-settings.php:1617
+msgid "Please provide a printer model and a valid email."
+msgstr "Vul een printermodel en een geldig e-mailadres in."
+
+#: includes/class-rk-settings.php:1683
+msgid "Processing"
+msgstr "In behandeling"
+
+#: includes/class-rk-settings.php:1684
+msgid "Local pickup"
+msgstr "Afhalen"
+
+#: includes/class-rk-settings.php:1686
+#: includes/class-rk-settings.php:1748
+msgid "Sample Widget"
+msgstr "Voorbeeldwidget"
+
+#: includes/class-rk-settings.php:1687
+msgid "Sample Gadget"
+msgstr "Voorbeeldgadget"
+
+#: includes/class-rk-settings.php:1702
+#: includes/class-rk-settings.php:1751
+msgid "Test payment"
+msgstr "Testbetaling"
+
+#: includes/class-rk-settings.php:1710
+msgid "This is a ReceiptKit test print."
+msgstr "Dit is een testafdruk van ReceiptKit."
+
+#: includes/class-rk-settings.php:1712
+msgid "Pickup time"
+msgstr "Afhaaltijd"
+
+#: includes/class-rk-settings.php:1715
+msgid "Today 6:30 PM"
+msgstr "Vandaag 18:30"
+
+#: includes/class-rk-settings.php:1745
+msgid "Damaged in transit (test)"
+msgstr "Beschadigd tijdens transport (test)"
+
+#: includes/class-rk-settings.php:1772
+msgid "Thanks — your printer request was sent. We will email you when it is supported."
+msgstr "Bedankt — je printeraanvraag is verstuurd. We mailen je zodra hij wordt ondersteund."
+
+#. translators: %s: error message.
+#: includes/class-rk-settings.php:1777
+#, php-format
+msgid "Could not send request: %s"
+msgstr "Kan de aanvraag niet versturen: %s"
+
+#: includes/class-rk-template-cache.php:73
+msgid "ReceiptKit returned an unexpected template payload."
+msgstr "ReceiptKit gaf onverwachte sjabloongegevens terug."
+
+#: receiptkit-for-woocommerce.php:87
+msgid "ReceiptKit for WooCommerce requires WooCommerce to be installed and active."
+msgstr "ReceiptKit for WooCommerce vereist dat WooCommerce geïnstalleerd en actief is."

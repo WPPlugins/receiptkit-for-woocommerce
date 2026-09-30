@@ -126,6 +126,14 @@ class RKWC_Connect {
 		$state = wp_generate_password( 32, false, false );
 		set_transient( self::STATE_TRANSIENT . get_current_user_id(), $state, self::STATE_TTL );
 
+		// Sample-orders opt-in (unchecked by default). Nothing is sent now: if
+		// ticked, the callback lands on the Sample orders tab.
+		if ( ! empty( $_POST['rkwc_samples_optin'] ) ) {
+			set_transient( RKWC_Sample_Orders::CONNECT_OPTIN . get_current_user_id(), 1, self::STATE_TTL );
+		} else {
+			delete_transient( RKWC_Sample_Orders::CONNECT_OPTIN . get_current_user_id() );
+		}
+
 		$args = array(
 			'site'      => rawurlencode( self::site_url() ),
 			'site_name' => rawurlencode( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
@@ -190,13 +198,28 @@ class RKWC_Connect {
 		$this->store_key( $api_key );
 		$seeded = $this->maybe_seed_first_rule( $api_key );
 
-		$this->redirect_settings(
-			array(
-				'rkwc_connect' => 'ok',
-				'rkwc_org'     => rawurlencode( $org_name ),
-				'rkwc_seeded'  => $seeded ? '1' : '0',
-			)
+		$args = array(
+			'rkwc_connect' => 'ok',
+			'rkwc_org'     => rawurlencode( $org_name ),
+			'rkwc_seeded'  => $seeded ? '1' : '0',
 		);
+
+		// Opted in to sample orders on the connect step: switch the feature on
+		// and open the Sample orders tab (the owner picks and sends from there).
+		$optin_key = RKWC_Sample_Orders::CONNECT_OPTIN . get_current_user_id();
+		if ( get_transient( $optin_key ) ) {
+			delete_transient( $optin_key );
+			RKWC_Sample_Orders::update_settings(
+				array(
+					'enabled'  => true,
+					'new_seen' => true,
+				)
+			);
+			wp_safe_redirect( RKWC_Sample_Orders::tab_url( $args ) );
+			exit;
+		}
+
+		$this->redirect_settings( $args );
 	}
 
 	/**
@@ -399,13 +422,26 @@ class RKWC_Connect {
 	/**
 	 * The "Connect with ReceiptKit" button (a tiny POST form).
 	 *
-	 * @param string $label   Button label.
-	 * @param string $classes Button classes.
+	 * @param string $label         Button label.
+	 * @param string $classes       Button classes.
+	 * @param bool   $samples_optin Show the sample-orders opt-in (first connect only).
 	 */
-	public static function render_connect_button( $label, $classes = 'button button-primary' ) {
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="rkwc-connect-form">';
+	public static function render_connect_button( $label, $classes = 'button button-primary', $samples_optin = false ) {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="rkwc-connect-form' . ( $samples_optin ? ' rkwc-connect-form--optin' : '' ) . '">';
 		echo '<input type="hidden" name="action" value="rkwc_connect_start" />';
 		wp_nonce_field( 'rkwc_connect_start' );
+		if ( $samples_optin ) {
+			// Above the button, as an option card, so it is read before connecting.
+			// Unchecked by default: explicit opt-in before any order data is sent.
+			echo '<label class="rkwc-connect-optin">';
+			echo '<input type="checkbox" name="rkwc_samples_optin" value="1" />';
+			echo '<span class="rkwc-connect-optin__body">';
+			echo '<span class="rkwc-connect-optin__title">' . esc_html__( 'Design with my real orders', 'receiptkit-for-woocommerce' );
+			echo ' <span class="rkwc-connect-optin__tag">' . esc_html__( 'Recommended', 'receiptkit-for-woocommerce' ) . '</span></span>';
+			echo '<span class="rkwc-connect-optin__text">' . esc_html__( 'See your receipts with a few of your real orders instead of made-up sample data. You choose and review them next; nothing is sent until you confirm, and customer details are hidden.', 'receiptkit-for-woocommerce' ) . '</span>';
+			echo '</span>';
+			echo '</label>';
+		}
 		echo '<button type="submit" class="' . esc_attr( $classes ) . '">' . esc_html( $label ) . '</button>';
 		echo '</form>';
 	}

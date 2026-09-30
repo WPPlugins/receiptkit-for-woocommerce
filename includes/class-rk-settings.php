@@ -29,11 +29,16 @@ class RKWC_Settings {
 	/** @var string Admin page hook suffix, for scoping asset enqueues. */
 	private $hook_suffix = '';
 
+	/** @var RKWC_Sample_Orders|null */
+	private $samples;
+
 	/**
-	 * @param array $options Plugin options.
+	 * @param array                   $options Plugin options.
+	 * @param RKWC_Sample_Orders|null $samples Sample-orders feature (its settings card).
 	 */
-	public function __construct( array $options ) {
+	public function __construct( array $options, $samples = null ) {
 		$this->options = $options;
+		$this->samples = $samples;
 	}
 
 	/**
@@ -87,35 +92,54 @@ class RKWC_Settings {
 
 		$config = $this->get_config();
 
-		// Tabs + Templates-tab thumbnails. The thumbnails render in the browser
-		// with ReceiptKit's hosted renderer (same script the print page loads);
-		// templates-tab.js polls for the global rather than depending on it so
-		// the tabs still work if that script cannot load.
+		// Sample orders tab (status, switch, delete).
+		if ( $this->samples ) {
+			$this->samples->enqueue_tab_assets();
+		}
+
+		// Tabs + the Templates tab's preview workspace. Previews render in the
+		// browser with ReceiptKit's hosted renderer (same script the print page
+		// loads) through the shared receipt-preview.js; the scripts wait for its
+		// global, so the tabs still work if that script cannot load.
 		$base = $this->api_base();
 		wp_enqueue_script( RKWC_Browser_Print::SCRIPT_HANDLE, RKWC_Browser_Print::script_url( $base ), array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- path is versioned.
+		$preview_handle = ( new RKWC_Browser_Print( $this->options ) )->register_preview_script(
+			array(
+				// The Templates tab's order picker reuses the Sample orders Browse endpoints.
+				'samplesNonce' => wp_create_nonce( RKWC_Sample_Orders::NONCE ),
+			)
+		);
 		$tabs_js_path = RKWC_PLUGIN_DIR . 'assets/js/templates-tab.js';
 		$tabs_js_ver  = file_exists( $tabs_js_path ) ? (string) filemtime( $tabs_js_path ) : RKWC_VERSION;
-		wp_enqueue_script( 'rkwc-templates-tab', RKWC_PLUGIN_URL . 'assets/js/templates-tab.js', array(), $tabs_js_ver, true );
+		wp_enqueue_script( 'rkwc-templates-tab', RKWC_PLUGIN_URL . 'assets/js/templates-tab.js', array( $preview_handle ), $tabs_js_ver, true );
+		$tpl_list = array();
+		foreach ( $this->config_list( $config, 'templates' ) as $t ) {
+			if ( ! empty( $t['id'] ) ) {
+				$tpl_list[] = array(
+					'id'   => (string) $t['id'],
+					'name' => ! empty( $t['name'] ) ? (string) $t['name'] : (string) $t['id'],
+				);
+			}
+		}
 		wp_localize_script(
 			'rkwc-templates-tab',
 			'rkwcTemplates',
 			array(
-				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
-				'action'       => 'rkwc_get_template',
-				'nonce'        => wp_create_nonce( 'rkwc_get_template' ),
-				'fontBaseUrl'  => $base,
-				'sample'       => self::sample_data(),
-				'sampleRefund' => self::sample_refund_data(),
-				'templates'    => $this->templates_for_js( $config ),
-				'i18n'         => array(
+				'defaultTemplate' => RKWC_Sample_Orders::default_template_id( $this->options, $tpl_list ),
+				'i18n'            => array(
 					'rendering'   => __( 'Rendering…', 'receiptkit-for-woocommerce' ),
-					'loadFailed'  => __( 'Could not load this template:', 'receiptkit-for-woocommerce' ),
-					'renderError' => __( 'Could not render the preview:', 'receiptkit-for-woocommerce' ),
-					'scriptError' => sprintf(
-						/* translators: %s: ReceiptKit host URL. */
-						__( 'Could not load the ReceiptKit renderer from %s. Check the ReceiptKit URL in Settings → Advanced and your internet connection, then reload.', 'receiptkit-for-woocommerce' ),
-						$base
-					),
+					'loading'     => __( 'Loading…', 'receiptkit-for-woocommerce' ),
+					'error'       => __( 'Error:', 'receiptkit-for-woocommerce' ),
+					'renderError' => __( 'The preview could not be drawn. You can still open the print page.', 'receiptkit-for-woocommerce' ),
+					'enterNumber' => __( 'Enter an order number.', 'receiptkit-for-woocommerce' ),
+					'pickOrder'   => __( 'Choose an order to preview it.', 'receiptkit-for-woocommerce' ),
+					'noOrders'    => __( 'No recent orders found.', 'receiptkit-for-woocommerce' ),
+					/* translators: %s: order number. */
+					'orderN'      => __( 'Order #%s', 'receiptkit-for-woocommerce' ),
+					/* translators: 1: template name, 2: order number. */
+					'altOrder'    => __( '%1$s with order #%2$s', 'receiptkit-for-woocommerce' ),
+					/* translators: %s: template name. */
+					'altSample'   => __( '%s with sample data', 'receiptkit-for-woocommerce' ),
 				),
 			)
 		);
@@ -252,6 +276,23 @@ class RKWC_Settings {
 			'testWouldNot'    => __( 'This rule would NOT print for the tested order.', 'receiptkit-for-woocommerce' ),
 			'testNoOrder'     => __( 'No recent order found to test against.', 'receiptkit-for-woocommerce' ),
 			'remove'          => __( 'Remove', 'receiptkit-for-woocommerce' ),
+			'whenManual'      => __( 'Manual (order action)', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: order status label, e.g. "Processing". */
+			'whenStatus'      => __( 'Order → %s', 'receiptkit-for-woocommerce' ),
+			'whenRefunded'    => __( 'Order refunded', 'receiptkit-for-woocommerce' ),
+			'whenCreated'     => __( 'Order created', 'receiptkit-for-woocommerce' ),
+			/* translators: %d: number of conditions on a print rule. */
+			'conditionCount'  => __( 'Conditions: %d', 'receiptkit-for-woocommerce' ),
+			'refreshLists'    => __( 'Refresh lists', 'receiptkit-for-woocommerce' ),
+			'untitledRule'    => __( '(untitled rule)', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: name of the print rule being duplicated. */
+			'copyName'        => __( '%s (copy)', 'receiptkit-for-woocommerce' ),
+			'close'           => __( 'Close', 'receiptkit-for-woocommerce' ),
+			'ruleNamePlaceholder' => __( 'e.g. Order receipt', 'receiptkit-for-woocommerce' ),
+			'testRecent'      => __( 'Test against a recent order', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: order number. */
+			'testedOrder'     => __( '(order %s)', 'receiptkit-for-woocommerce' ),
+			'error'           => __( 'Error', 'receiptkit-for-woocommerce' ),
 		);
 	}
 
@@ -576,10 +617,6 @@ class RKWC_Settings {
 							?>
 						</span>
 					<?php endif; ?>
-					<button type="button" class="button rkwc-settings-btn" data-rkwc-open-settings aria-haspopup="dialog">
-						<?php echo $this->gear_icon_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG. ?>
-						<span><?php esc_html_e( 'Settings', 'receiptkit-for-woocommerce' ); ?></span>
-					</button>
 				</div>
 			</div>
 			<hr class="wp-header-end" />
@@ -590,7 +627,7 @@ class RKWC_Settings {
 			<?php $this->render_orderable_notice(); ?>
 
 			<?php if ( $connected ) : ?>
-				<?php $this->render_tabs(); ?>
+				<?php $this->render_tabs( true ); ?>
 				<div id="rkwc-tab-rules" class="rkwc-tabpanel" role="tabpanel" aria-labelledby="rkwc-tabbtn-rules">
 					<?php $this->render_rules_section( true ); ?>
 					<?php $this->render_handraise(); ?>
@@ -598,29 +635,42 @@ class RKWC_Settings {
 				<div id="rkwc-tab-templates" class="rkwc-tabpanel" role="tabpanel" aria-labelledby="rkwc-tabbtn-templates" hidden>
 					<?php $this->render_templates_tab( $config ); ?>
 				</div>
+				<div id="rkwc-tab-<?php echo esc_attr( RKWC_Sample_Orders::TAB ); ?>" class="rkwc-tabpanel" role="tabpanel" aria-labelledby="rkwc-tabbtn-<?php echo esc_attr( RKWC_Sample_Orders::TAB ); ?>" hidden>
+					<?php RKWC_Sample_Orders::render_tab(); ?>
+				</div>
 				<div id="rkwc-tab-printers" class="rkwc-tabpanel" role="tabpanel" aria-labelledby="rkwc-tabbtn-printers" hidden>
 					<?php $this->render_printers_tab( $config ); ?>
 				</div>
 			<?php else : ?>
-				<div class="rkwc-connect-cta">
-					<h2><?php esc_html_e( 'Connect your ReceiptKit account to start printing', 'receiptkit-for-woocommerce' ); ?></h2>
-					<?php if ( RKWC_Connect::is_available() ) : ?>
-						<p><?php esc_html_e( 'One click links this store to ReceiptKit: sign in (or create a free account), and we set up your key and two receipt templates for you. Then build print rules that send WooCommerce orders to your receipt printer.', 'receiptkit-for-woocommerce' ); ?></p>
-						<div class="rkwc-connect-cta__actions">
-							<?php RKWC_Connect::render_connect_button( __( 'Connect with ReceiptKit', 'receiptkit-for-woocommerce' ), 'button button-primary button-hero' ); ?>
-						</div>
-						<p class="rkwc-connect-cta__alt">
-							<?php esc_html_e( 'Already have a public key?', 'receiptkit-for-woocommerce' ); ?>
-							<a href="#" data-rkwc-open-settings><?php esc_html_e( 'Paste it instead', 'receiptkit-for-woocommerce' ); ?></a>
-						</p>
-					<?php else : ?>
-						<p><?php esc_html_e( 'Paste your public key to link this store, then build print rules that send WooCommerce orders to your receipt printer. (One-click connect needs an https:// store.)', 'receiptkit-for-woocommerce' ); ?></p>
-						<button type="button" class="button button-primary" data-rkwc-open-settings><?php esc_html_e( 'Connect ReceiptKit', 'receiptkit-for-woocommerce' ); ?></button>
-					<?php endif; ?>
+				<?php $this->render_tabs( false ); ?>
+				<div id="rkwc-tab-connect" class="rkwc-tabpanel" role="tabpanel" aria-labelledby="rkwc-tabbtn-connect">
+					<?php
+					if ( $has_key ) {
+						// A key is stored but ReceiptKit refused it or could not be reached.
+						$this->render_connection_notice( $has_key, $config );
+					}
+					?>
+					<div class="rkwc-connect-cta">
+						<h2><?php esc_html_e( 'Connect your ReceiptKit account to start printing', 'receiptkit-for-woocommerce' ); ?></h2>
+						<?php if ( RKWC_Connect::is_available() ) : ?>
+							<p><?php esc_html_e( 'One click links this store to ReceiptKit: sign in (or create a free account), and we set up your key and two receipt templates for you. Then build print rules that send WooCommerce orders to your receipt printer.', 'receiptkit-for-woocommerce' ); ?></p>
+							<div class="rkwc-connect-cta__actions">
+								<?php RKWC_Connect::render_connect_button( __( 'Connect with ReceiptKit', 'receiptkit-for-woocommerce' ), 'button button-primary button-hero', true ); ?>
+							</div>
+							<p class="rkwc-connect-cta__alt">
+								<?php esc_html_e( 'Already have a public key?', 'receiptkit-for-woocommerce' ); ?>
+								<a href="<?php echo esc_url( self::settings_tab_url() ); ?>" data-rkwc-open-settings="key"><?php esc_html_e( 'Paste it instead', 'receiptkit-for-woocommerce' ); ?></a>
+							</p>
+						<?php else : ?>
+							<p><?php esc_html_e( 'Paste your public key to link this store, then build print rules that send WooCommerce orders to your receipt printer. (One-click connect needs an https:// store.)', 'receiptkit-for-woocommerce' ); ?></p>
+							<a class="button button-primary" href="<?php echo esc_url( self::settings_tab_url() ); ?>" data-rkwc-open-settings="key"><?php esc_html_e( 'Connect ReceiptKit', 'receiptkit-for-woocommerce' ); ?></a>
+						<?php endif; ?>
+					</div>
 				</div>
 			<?php endif; ?>
-
-			<?php $this->render_settings_modal( $o, $has_key, $config ); ?>
+			<div id="rkwc-tab-settings" class="rkwc-tabpanel" role="tabpanel" aria-labelledby="rkwc-tabbtn-settings" hidden>
+				<?php $this->render_settings_tab( $o, $has_key, $config ); ?>
+			</div>
 		</div>
 		<?php
 	}
@@ -628,34 +678,71 @@ class RKWC_Settings {
 	/* ───────────────────────────── Tabs ──────────────────────────────── */
 
 	/**
-	 * The tab bar: Print rules (default) / Templates / Printers & bridges.
-	 * Hash-based, remembered in localStorage by assets/js/templates-tab.js.
+	 * The tab bar. Connected: Print rules (default) / Templates / Sample orders
+	 * / Printers & bridges / Settings. Not connected: Connect (default) /
+	 * Settings. Hash-based (#sample-orders, or ?tab=sample-orders), remembered
+	 * in localStorage by assets/js/templates-tab.js.
+	 *
+	 * @param bool $connected Whether the account is connected.
 	 */
-	private function render_tabs() {
-		$tabs = array(
-			'rules'     => __( 'Print rules', 'receiptkit-for-woocommerce' ),
-			'templates' => __( 'Templates', 'receiptkit-for-woocommerce' ),
-			'printers'  => __( 'Printers & bridges', 'receiptkit-for-woocommerce' ),
-		);
+	private function render_tabs( $connected ) {
+		if ( $connected ) {
+			$tabs = array(
+				'rules'                 => __( 'Print rules', 'receiptkit-for-woocommerce' ),
+				'templates'             => __( 'Templates', 'receiptkit-for-woocommerce' ),
+				RKWC_Sample_Orders::TAB => __( 'Sample orders', 'receiptkit-for-woocommerce' ),
+				'printers'              => __( 'Printers & bridges', 'receiptkit-for-woocommerce' ),
+			);
+		} else {
+			$tabs = array(
+				'connect' => __( 'Connect', 'receiptkit-for-woocommerce' ),
+			);
+		}
+		$tabs['settings'] = __( 'Settings', 'receiptkit-for-woocommerce' );
+		$first            = (string) key( $tabs );
+		// "New" on the Sample orders tab until the feature is used or dismissed.
+		$samples_new = $connected && ! RKWC_Sample_Orders::get_settings()['new_seen'];
 		echo '<nav class="nav-tab-wrapper rkwc-tabs" role="tablist" aria-label="' . esc_attr__( 'ReceiptKit sections', 'receiptkit-for-woocommerce' ) . '">';
 		foreach ( $tabs as $key => $label ) {
-			$active = 'rules' === $key;
+			$active = $first === $key;
+			$pill   = ( RKWC_Sample_Orders::TAB === $key && $samples_new ) ? ' <span class="rkwc-new-pill" data-rkwc-samples-new>' . esc_html__( 'New', 'receiptkit-for-woocommerce' ) . '</span>' : '';
+			$icon   = 'settings' === $key ? $this->gear_icon_svg() : '';
 			printf(
-				'<a href="#%1$s" id="rkwc-tabbtn-%1$s" class="nav-tab%2$s" role="tab" aria-selected="%3$s" aria-controls="rkwc-tab-%1$s" data-rkwc-tab="%1$s">%4$s</a>',
+				'<a href="#%1$s" id="rkwc-tabbtn-%1$s" class="nav-tab rkwc-tab-%1$s%2$s" role="tab" aria-selected="%3$s" aria-controls="rkwc-tab-%1$s" data-rkwc-tab="%1$s">%6$s%4$s%5$s</a>',
 				esc_attr( $key ),
 				$active ? ' nav-tab-active' : '',
 				$active ? 'true' : 'false',
-				esc_html( $label )
+				esc_html( $label ),
+				$pill, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_html__() above.
+				$icon // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG.
 			);
 		}
 		echo '</nav>';
 	}
 
 	/**
-	 * Templates tab: one card per template on the org, with a live thumbnail
-	 * (rendered in the browser from sample data by templates-tab.js), a
-	 * Preview / Print link (sample page, this template + the store's default
-	 * printer), and an Edit link into the ReceiptKit editor.
+	 * URL of the Settings tab (the deep link that replaced the old Settings
+	 * dialog).
+	 *
+	 * @return string Unescaped URL.
+	 */
+	public static function settings_tab_url() {
+		return add_query_arg(
+			array(
+				'page' => self::PAGE_SLUG,
+				'tab'  => 'settings',
+			),
+			admin_url( 'admin.php' )
+		) . '#settings';
+	}
+
+	/**
+	 * Templates tab: a preview workspace. Left, the org's templates (small
+	 * thumbnail, name, "Used by N rules"; a select on narrow screens); right, a
+	 * large live preview of the selected one with sample data or one of the
+	 * store's orders, plus Print…, Edit in ReceiptKit and Use as sample.
+	 * templates-tab.js drives it; previews render in the browser and the order
+	 * is never sent to ReceiptKit to draw one.
 	 *
 	 * @param array $config Org config.
 	 */
@@ -669,9 +756,9 @@ class RKWC_Settings {
 		echo '<div class="rkwc-card rkwc-templates-card">';
 		echo '<div class="rkwc-card__head rkwc-card__head--row">';
 		echo '<div><h2>' . esc_html__( 'Templates', 'receiptkit-for-woocommerce' ) . '</h2>';
-		echo '<p>' . esc_html__( 'The receipts, tickets and slips on your ReceiptKit account, shown with sample order data. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list.', 'receiptkit-for-woocommerce' ) . '</p></div>';
+		echo '<p>' . esc_html__( 'The receipts, tickets and slips on your ReceiptKit account. Pick one to preview it with sample data or one of your orders. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list.', 'receiptkit-for-woocommerce' ) . '</p></div>';
 		echo '<div class="rkwc-card__actions">';
-		echo '<a class="button button-primary" href="' . $gallery_url . '" target="_blank" rel="noopener">' . esc_html__( 'New from the gallery', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link() returns an esc_url()'d URL.
+		echo '<a class="button button-primary" href="' . $gallery_url . '" target="_blank" rel="noopener">' . esc_html__( '+ New from the gallery', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link() returns an esc_url()'d URL.
 		echo '<a class="button" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh', 'receiptkit-for-woocommerce' ) . '</a>';
 		echo '</div></div>';
 
@@ -684,10 +771,9 @@ class RKWC_Settings {
 			return;
 		}
 
-		echo '<div class="rkwc-tplgrid" data-rkwc-tplgrid>';
+		$items = array();
 		foreach ( $templates as $t ) {
-			$id   = isset( $t['id'] ) ? (string) $t['id'] : '';
-			$name = isset( $t['name'] ) ? (string) $t['name'] : $id;
+			$id = isset( $t['id'] ) ? (string) $t['id'] : '';
 			if ( '' === $id ) {
 				continue;
 			}
@@ -697,25 +783,66 @@ class RKWC_Settings {
 					$used++;
 				}
 			}
-			// No printer in the link: the print page resolves it (this browser's
-			// last choice, then the store default), so it is remembered per computer.
-			$print_url = RKWC_Browser_Print::url( array( 'sample' => 1, 'template' => $id ) );
-			$edit_url  = self::link( $base, '/dashboard/templates/' . rawurlencode( $id ) . '/edit', 'templates-tab' );
-			echo '<div class="rkwc-tplcard" data-rkwc-tplcard data-template-id="' . esc_attr( $id ) . '" data-template-name="' . esc_attr( $name ) . '">';
-			echo '<div class="rkwc-tplcard__thumb" aria-hidden="true"><span class="rkwc-tplcard__spinner"></span></div>';
-			echo '<div class="rkwc-tplcard__body">';
-			echo '<div class="rkwc-tplcard__name">' . esc_html( $name ) . '</div>';
-			if ( $used > 0 ) {
-				echo '<div class="rkwc-tplcard__meta">' . esc_html( sprintf( /* translators: %d: number of rules. */ _n( 'Used by %d rule', 'Used by %d rules', $used, 'receiptkit-for-woocommerce' ), $used ) ) . '</div>';
-			}
-			echo '<div class="rkwc-tplcard__error" data-rkwc-tpl-error hidden></div>';
-			echo '<div class="rkwc-tplcard__actions">';
-			echo '<a class="button button-small" href="' . esc_url( $print_url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview / Print', 'receiptkit-for-woocommerce' ) . '</a>';
-			echo '<a class="button-link" href="' . $edit_url . '" target="_blank" rel="noopener">' . esc_html__( 'Edit in ReceiptKit', 'receiptkit-for-woocommerce' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url()'d by link().
-			echo '</div></div></div>';
+			$items[] = array(
+				'id'   => $id,
+				'name' => ! empty( $t['name'] ) ? (string) $t['name'] : $id,
+				'used' => $used,
+				'edit' => self::link( $base, '/dashboard/templates/' . rawurlencode( $id ) . '/edit', 'templates-tab' ),
+			);
 		}
+
+		echo '<div class="rkwc-tplws" data-rkwc-tplws>';
+
+		// ── Left: the list (a select on narrow screens) ──
+		echo '<div class="rkwc-tplws__side">';
+		echo '<label class="rkwc-tplws__selectlabel" for="rkwc-tplws-select">' . esc_html__( 'Template', 'receiptkit-for-woocommerce' ) . '</label>';
+		echo '<select id="rkwc-tplws-select" class="rkwc-tplws__select" data-rkwc-tplws-select>';
+		foreach ( $items as $it ) {
+			echo '<option value="' . esc_attr( $it['id'] ) . '">' . esc_html( $it['name'] ) . '</option>';
+		}
+		echo '</select>';
+		echo '<ul class="rkwc-tplws__list" aria-label="' . esc_attr__( 'Templates', 'receiptkit-for-woocommerce' ) . '">';
+		foreach ( $items as $it ) {
+			echo '<li><button type="button" class="rkwc-tplitem" aria-pressed="false" data-rkwc-tplitem data-template-id="' . esc_attr( $it['id'] ) . '" data-template-name="' . esc_attr( $it['name'] ) . '" data-edit-url="' . $it['edit'] . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- edit URL esc_url()'d by link().
+			echo '<span class="rkwc-tplitem__thumb" aria-hidden="true"></span>';
+			echo '<span class="rkwc-tplitem__text"><span class="rkwc-tplitem__name">' . esc_html( $it['name'] ) . '</span>';
+			if ( $it['used'] > 0 ) {
+				echo '<span class="rkwc-tplitem__meta">' . esc_html( sprintf( /* translators: %d: number of rules. */ _n( 'Used by %d rule', 'Used by %d rules', $it['used'], 'receiptkit-for-woocommerce' ), $it['used'] ) ) . '</span>';
+			}
+			echo '</span></button></li>';
+		}
+		echo '</ul></div>';
+
+		// ── Right: the preview ──
+		echo '<div class="rkwc-tplws__main">';
+		echo '<fieldset class="rkwc-tplws__show"><legend>' . esc_html__( 'Show with:', 'receiptkit-for-woocommerce' ) . '</legend>';
+		echo '<label><input type="radio" name="rkwc-tplws-source" value="sample" data-rkwc-tplws-source checked /> ' . esc_html__( 'Sample data', 'receiptkit-for-woocommerce' ) . '</label>';
+		echo '<label><input type="radio" name="rkwc-tplws-source" value="order" data-rkwc-tplws-source /> ' . esc_html__( 'An order', 'receiptkit-for-woocommerce' ) . '</label>';
+		echo '</fieldset>';
+
+		echo '<div class="rkwc-tplws__order" data-rkwc-tplws-order hidden>';
+		echo '<form class="rkwc-tplws__find" data-rkwc-tplws-find role="search">';
+		echo '<label class="screen-reader-text" for="rkwc-tplws-number">' . esc_html__( 'Find an order by number', 'receiptkit-for-woocommerce' ) . '</label>';
+		echo '<span class="rkwc-input-group"><input type="search" id="rkwc-tplws-number" inputmode="numeric" autocomplete="off" aria-describedby="rkwc-tplws-msg" placeholder="' . esc_attr__( 'Find order #…', 'receiptkit-for-woocommerce' ) . '" />';
+		echo '<button type="submit" class="button">' . esc_html__( 'Show', 'receiptkit-for-woocommerce' ) . '</button></span>';
+		echo '</form>';
+		echo '<label class="rkwc-tplws__recent"><span>' . esc_html__( 'or a recent order', 'receiptkit-for-woocommerce' ) . '</span> ';
+		echo '<select data-rkwc-tplws-recent><option value="">' . esc_html__( '— Choose an order —', 'receiptkit-for-woocommerce' ) . '</option></select></label>';
+		echo '<span class="rkwc-samples-inline-msg" id="rkwc-tplws-msg" data-rkwc-tplws-msg role="status"></span>';
 		echo '</div>';
+
+		echo '<div class="rkwc-tplws__preview" data-rkwc-tplws-preview aria-live="polite"></div>';
+		echo '<p class="description rkwc-tplws__privacy"><span class="dashicons dashicons-lock" aria-hidden="true"></span> ' . esc_html__( 'Previews are drawn in your browser; the order isn’t sent to ReceiptKit.', 'receiptkit-for-woocommerce' ) . '</p>';
+
+		echo '<div class="rkwc-tplws__actions">';
+		echo '<a class="button button-primary" href="#" target="_blank" rel="noopener" data-rkwc-tplws-print>' . esc_html__( 'Print…', 'receiptkit-for-woocommerce' ) . '</a>';
+		echo '<a class="button" href="#" target="_blank" rel="noopener" data-rkwc-tplws-edit>' . esc_html__( 'Edit in ReceiptKit', 'receiptkit-for-woocommerce' ) . ' <span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
+		echo '<button type="button" class="button" data-rkwc-tplws-use disabled title="' . esc_attr__( 'Add the chosen order to your sample orders (nothing is sent until you click Send there)', 'receiptkit-for-woocommerce' ) . '">' . esc_html__( 'Use as sample', 'receiptkit-for-woocommerce' ) . '</button>';
 		echo '</div>';
+		echo '</div>'; // main
+
+		echo '</div>'; // workspace
+		echo '</div>'; // card
 	}
 
 	/**
@@ -825,136 +952,134 @@ class RKWC_Settings {
 	private function api_base() {
 		return ! empty( $this->options['api_base'] ) ? $this->options['api_base'] : RKWC_DEFAULT_API_BASE;
 	}
-
 	/**
-	 * The Settings modal — connection, advanced, and the setup guide. Hidden by
-	 * default; opened by the hero's gear button, and auto-opened by admin.js when
-	 * the account isn't connected yet. Saving posts to options.php (page reload),
-	 * which is also what starts the live-status MQTT after a first connect.
+	 * The Settings tab: Connection, Extra order fields, Advanced, and the setup
+	 * guide (what used to be the Settings dialog). Saving posts to options.php
+	 * (page reload, back to this tab), which is also what starts the
+	 * live-status MQTT after a first connect.
 	 *
 	 * @param array               $o       Plugin options.
 	 * @param bool                $has_key Whether a key is set.
 	 * @param array|WP_Error|null $config  Config result, or null.
 	 */
-	private function render_settings_modal( $o, $has_key, $config ) {
+	private function render_settings_tab( $o, $has_key, $config ) {
 		$connected = is_array( $config );
+		$one_click = RKWC_Connect::is_available();
 		?>
-		<div id="rkwc-settings-modal" class="rkwc-modal-overlay rkwc-settings-overlay">
-			<div class="rkwc-modal" role="dialog" aria-modal="true" aria-labelledby="rkwc-settings-title">
-				<div class="rkwc-modal__head">
-					<h2 id="rkwc-settings-title" class="rkwc-modal__title">
-						<?php echo $connected ? esc_html__( 'Settings', 'receiptkit-for-woocommerce' ) : esc_html__( 'Connect ReceiptKit', 'receiptkit-for-woocommerce' ); ?>
-					</h2>
-					<button type="button" class="rkwc-modal__close" data-rkwc-close-settings aria-label="<?php esc_attr_e( 'Close', 'receiptkit-for-woocommerce' ); ?>">✕</button>
-				</div>
-				<div class="rkwc-modal__body">
-					<?php $this->render_connection_notice( $has_key, $config ); ?>
+		<div class="rkwc-card rkwc-settings-card">
+			<?php
+			// "Settings saved." after options.php redirects back here.
+			settings_errors();
+			$this->render_connection_notice( $has_key, $config );
+			?>
 
-					<h3 class="rkwc-modal__section"><?php esc_html_e( 'Connection', 'receiptkit-for-woocommerce' ); ?></h3>
-					<?php $one_click = RKWC_Connect::is_available(); ?>
-					<?php if ( $connected ) : ?>
-						<div class="rkwc-connect-actions">
-							<?php if ( $one_click ) : ?>
-								<?php RKWC_Connect::render_connect_button( __( 'Switch to a different account', 'receiptkit-for-woocommerce' ), 'button' ); ?>
-							<?php endif; ?>
-							<?php RKWC_Connect::render_disconnect_button(); ?>
-						</div>
-						<p class="description rkwc-connect-actions__hint"><?php esc_html_e( 'Switching signs you in to ReceiptKit and lets you pick another organization; the current key is replaced. Disconnecting keeps your print rules.', 'receiptkit-for-woocommerce' ); ?></p>
-					<?php elseif ( $one_click ) : ?>
-						<div class="rkwc-connect-actions">
-							<?php RKWC_Connect::render_connect_button( __( 'Connect with ReceiptKit', 'receiptkit-for-woocommerce' ), 'button button-primary' ); ?>
-						</div>
-						<p class="description rkwc-connect-actions__hint"><?php esc_html_e( 'Sign in or create a free account; we create the key for you.', 'receiptkit-for-woocommerce' ); ?></p>
+			<h2 class="rkwc-settings-section"><?php esc_html_e( 'Connection', 'receiptkit-for-woocommerce' ); ?></h2>
+			<?php if ( $connected ) : ?>
+				<div class="rkwc-connect-actions">
+					<?php if ( $one_click ) : ?>
+						<?php RKWC_Connect::render_connect_button( __( 'Switch to a different account', 'receiptkit-for-woocommerce' ), 'button' ); ?>
 					<?php endif; ?>
-
-					<form method="post" action="options.php">
-						<?php settings_fields( self::OPTION_GROUP ); ?>
-
-						<details class="rkwc-disclosure rkwc-manual-key"<?php echo ( $connected || $one_click ) ? '' : ' open'; ?>>
-							<summary><?php echo $connected ? esc_html__( 'Change the key manually', 'receiptkit-for-woocommerce' ) : esc_html__( 'Paste a public key instead', 'receiptkit-for-woocommerce' ); ?></summary>
-							<div class="rkwc-frow">
-								<label class="rkwc-frow__label" for="rkwc_api_key"><?php esc_html_e( 'ReceiptKit public key', 'receiptkit-for-woocommerce' ); ?></label>
-								<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[api_key]" id="rkwc_api_key" type="password" class="regular-text" autocomplete="off" value="<?php echo esc_attr( $o['api_key'] ); ?>" placeholder="rk_pub_…" />
-								<span class="rkwc-frow__hint description">
-									<?php
-									printf(
-										/* translators: %s: URL to the API keys settings page. */
-										wp_kses( __( 'Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href="%s" target="_blank" rel="noopener">ReceiptKit dashboard → API Keys</a>. Safe to store here — it can print and read status, nothing more.', 'receiptkit-for-woocommerce' ), array( 'code' => array(), 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
-										esc_url( self::tracked_url( $o['api_base'], '/dashboard/api-keys', 'connection-hint' ) )
-									);
-									?>
-								</span>
-							</div>
-						</details>
-
-						<h3 class="rkwc-modal__section"><?php esc_html_e( 'Extra order fields', 'receiptkit-for-woocommerce' ); ?></h3>
-						<div class="rkwc-frow">
-							<label class="rkwc-frow__label" for="rkwc_meta_keys"><?php esc_html_e( 'Order meta keys to print', 'receiptkit-for-woocommerce' ); ?></label>
-							<textarea name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[meta_keys]" id="rkwc_meta_keys" class="large-text code" rows="4" placeholder="<?php echo esc_attr( "_delivery_date | Delivery date\npickup_time" ); ?>"><?php echo esc_textarea( implode( "\n", ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ) ); ?></textarea>
-							<span class="rkwc-frow__hint description">
-								<?php esc_html_e( 'One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}.', 'receiptkit-for-woocommerce' ); ?>
-							</span>
-						</div>
-						<?php $rkwc_suggest = self::meta_key_suggestions( ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ); ?>
-						<details class="rkwc-disclosure rkwc-metapicker">
-							<summary>
-								<?php
-								/* translators: %d: number of order fields found. */
-								echo esc_html( sprintf( _n( 'Fields found on your recent orders (%d)', 'Fields found on your recent orders (%d)', count( $rkwc_suggest['keys'] ), 'receiptkit-for-woocommerce' ), count( $rkwc_suggest['keys'] ) ) );
-								?>
-							</summary>
-							<p class="description">
-								<?php
-								/* translators: %d: number of recent orders scanned. */
-								echo esc_html( sprintf( __( 'Read from your last %d orders and shown only here. Nothing is sent until you add a field and save.', 'receiptkit-for-woocommerce' ), $rkwc_suggest['total'] ) );
-								?>
-							</p>
-							<?php if ( empty( $rkwc_suggest['keys'] ) ) : ?>
-								<p><?php esc_html_e( 'No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them.', 'receiptkit-for-woocommerce' ); ?></p>
-							<?php else : ?>
-								<table class="widefat striped rkwc-metapicker__table">
-									<thead>
-										<tr>
-											<th><?php esc_html_e( 'Field', 'receiptkit-for-woocommerce' ); ?></th>
-											<th><?php esc_html_e( 'Example', 'receiptkit-for-woocommerce' ); ?></th>
-											<th><?php esc_html_e( 'On orders', 'receiptkit-for-woocommerce' ); ?></th>
-											<th><span class="screen-reader-text"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></span></th>
-										</tr>
-									</thead>
-									<tbody>
-										<?php foreach ( $rkwc_suggest['keys'] as $row ) : ?>
-											<tr>
-												<td><strong><?php echo esc_html( $row['label'] ); ?></strong><br /><code><?php echo esc_html( '{{' . $row['field'] . '}}' ); ?></code> <span class="description"><?php echo esc_html( $row['key'] ); ?></span></td>
-												<td><?php echo esc_html( $row['example'] ); ?></td>
-												<td><?php echo esc_html( sprintf( '%d / %d', $row['count'], $rkwc_suggest['total'] ) ); ?></td>
-												<td><button type="button" class="button button-small" data-rkwc-add-meta="<?php echo esc_attr( $row['key'] . ' | ' . $row['label'] ); ?>" data-added-label="<?php esc_attr_e( 'Added: save to keep', 'receiptkit-for-woocommerce' ); ?>"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></button></td>
-											</tr>
-										<?php endforeach; ?>
-									</tbody>
-								</table>
-							<?php endif; ?>
-						</details>
-
-						<details class="rkwc-disclosure">
-							<summary><?php esc_html_e( 'Advanced', 'receiptkit-for-woocommerce' ); ?></summary>
-							<div class="rkwc-frow">
-								<label class="rkwc-frow__label" for="rkwc_api_base"><?php esc_html_e( 'ReceiptKit URL', 'receiptkit-for-woocommerce' ); ?></label>
-								<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[api_base]" id="rkwc_api_base" type="url" class="regular-text" value="<?php echo esc_attr( $o['api_base'] ); ?>" />
-								<span class="rkwc-frow__hint description"><?php esc_html_e( 'Leave as the default unless directed otherwise.', 'receiptkit-for-woocommerce' ); ?></span>
-							</div>
-						</details>
-
-						<div class="rkwc-modal__foot rkwc-modal__foot--inline">
-							<?php submit_button( $connected ? __( 'Save', 'receiptkit-for-woocommerce' ) : __( 'Save & connect', 'receiptkit-for-woocommerce' ), 'primary', 'submit', false ); ?>
-						</div>
-					</form>
-
-					<details class="rkwc-disclosure rkwc-setupguide"<?php echo $connected ? '' : ' open'; ?>>
-						<summary><?php esc_html_e( 'Setup guide', 'receiptkit-for-woocommerce' ); ?></summary>
-						<?php $this->render_getting_started_steps(); ?>
-					</details>
+					<?php RKWC_Connect::render_disconnect_button(); ?>
 				</div>
-			</div>
+				<p class="description rkwc-connect-actions__hint"><?php esc_html_e( 'Switching signs you in to ReceiptKit and lets you pick another organization; the current key is replaced. Disconnecting keeps your print rules.', 'receiptkit-for-woocommerce' ); ?></p>
+			<?php elseif ( $one_click ) : ?>
+				<p class="description rkwc-connect-actions__hint rkwc-connect-actions__hint--above"><?php esc_html_e( 'Sign in or create a free account; we create the key for you.', 'receiptkit-for-woocommerce' ); ?></p>
+				<div class="rkwc-connect-actions">
+					<?php // The opt-in card lives on the Connect tab; this is a plain connect. ?>
+					<?php RKWC_Connect::render_connect_button( __( 'Connect with ReceiptKit', 'receiptkit-for-woocommerce' ), 'button button-primary' ); ?>
+				</div>
+			<?php endif; ?>
+
+			<form method="post" action="options.php" class="rkwc-settings-form">
+				<?php
+				// settings_fields() without its referer, so saving returns to this tab.
+				echo '<input type="hidden" name="option_page" value="' . esc_attr( self::OPTION_GROUP ) . '" />';
+				echo '<input type="hidden" name="action" value="update" />';
+				wp_nonce_field( self::OPTION_GROUP . '-options', '_wpnonce', false );
+				echo '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( wp_make_link_relative( add_query_arg( array( 'page' => self::PAGE_SLUG, 'tab' => 'settings' ), admin_url( 'admin.php' ) ) ) ) . '" />';
+				?>
+
+				<details class="rkwc-disclosure rkwc-manual-key" id="rkwc-manual-key"<?php echo ( $connected || $one_click ) ? '' : ' open'; ?>>
+					<summary><?php echo $connected ? esc_html__( 'Change the key manually', 'receiptkit-for-woocommerce' ) : esc_html__( 'Paste a public key instead', 'receiptkit-for-woocommerce' ); ?></summary>
+					<div class="rkwc-frow">
+						<label class="rkwc-frow__label" for="rkwc_api_key"><?php esc_html_e( 'ReceiptKit public key', 'receiptkit-for-woocommerce' ); ?></label>
+						<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[api_key]" id="rkwc_api_key" type="password" class="regular-text" autocomplete="off" value="<?php echo esc_attr( $o['api_key'] ); ?>" placeholder="rk_pub_…" />
+						<span class="rkwc-frow__hint description">
+							<?php
+							printf(
+								/* translators: %s: URL to the API keys settings page. */
+								wp_kses( __( 'Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href="%s" target="_blank" rel="noopener">ReceiptKit dashboard → API Keys</a>. Safe to store here: it can print, read printer status and manage this store’s sample orders, and it can’t see or change anything else in your ReceiptKit account.', 'receiptkit-for-woocommerce' ), array( 'code' => array(), 'strong' => array(), 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ),
+								esc_url( self::tracked_url( $o['api_base'], '/dashboard/api-keys', 'connection-hint' ) )
+							);
+							?>
+						</span>
+					</div>
+				</details>
+
+				<h2 class="rkwc-settings-section"><?php esc_html_e( 'Extra order fields', 'receiptkit-for-woocommerce' ); ?></h2>
+				<div class="rkwc-frow">
+					<label class="rkwc-frow__label" for="rkwc_meta_keys"><?php esc_html_e( 'Order meta keys to print', 'receiptkit-for-woocommerce' ); ?></label>
+					<textarea name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[meta_keys]" id="rkwc_meta_keys" class="large-text code" rows="4" placeholder="<?php echo esc_attr( "_delivery_date | Delivery date\npickup_time" ); ?>"><?php echo esc_textarea( implode( "\n", ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ) ); ?></textarea>
+					<span class="rkwc-frow__hint description">
+						<?php esc_html_e( 'One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}.', 'receiptkit-for-woocommerce' ); ?>
+					</span>
+				</div>
+				<?php $rkwc_suggest = self::meta_key_suggestions( ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ); ?>
+				<details class="rkwc-disclosure rkwc-metapicker">
+					<summary>
+						<?php
+						/* translators: %d: number of order fields found. */
+						echo esc_html( sprintf( _n( 'Fields found on your recent orders (%d)', 'Fields found on your recent orders (%d)', count( $rkwc_suggest['keys'] ), 'receiptkit-for-woocommerce' ), count( $rkwc_suggest['keys'] ) ) );
+						?>
+					</summary>
+					<p class="description">
+						<?php
+						/* translators: %d: number of recent orders scanned. */
+						echo esc_html( sprintf( _n( 'Read from your last %d order and shown only here. Nothing is sent until you add a field and save.', 'Read from your last %d orders and shown only here. Nothing is sent until you add a field and save.', $rkwc_suggest['total'], 'receiptkit-for-woocommerce' ), $rkwc_suggest['total'] ) );
+						?>
+					</p>
+					<?php if ( empty( $rkwc_suggest['keys'] ) ) : ?>
+						<p><?php esc_html_e( 'No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them.', 'receiptkit-for-woocommerce' ); ?></p>
+					<?php else : ?>
+						<table class="widefat striped rkwc-metapicker__table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Field', 'receiptkit-for-woocommerce' ); ?></th>
+									<th><?php esc_html_e( 'Example', 'receiptkit-for-woocommerce' ); ?></th>
+									<th><?php esc_html_e( 'On orders', 'receiptkit-for-woocommerce' ); ?></th>
+									<th><span class="screen-reader-text"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></span></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $rkwc_suggest['keys'] as $row ) : ?>
+									<tr>
+										<td><strong><?php echo esc_html( $row['label'] ); ?></strong><br /><code><?php echo esc_html( '{{' . $row['field'] . '}}' ); ?></code> <span class="description"><?php echo esc_html( $row['key'] ); ?></span></td>
+										<td><?php echo esc_html( $row['example'] ); ?></td>
+										<td><?php echo esc_html( sprintf( '%d / %d', $row['count'], $rkwc_suggest['total'] ) ); ?></td>
+										<td><button type="button" class="button button-small" data-rkwc-add-meta="<?php echo esc_attr( $row['key'] . ' | ' . $row['label'] ); ?>" data-added-label="<?php esc_attr_e( 'Added: save to keep', 'receiptkit-for-woocommerce' ); ?>"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></button></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					<?php endif; ?>
+				</details>
+
+				<h2 class="rkwc-settings-section"><?php esc_html_e( 'Advanced', 'receiptkit-for-woocommerce' ); ?></h2>
+				<div class="rkwc-frow">
+					<label class="rkwc-frow__label" for="rkwc_api_base"><?php esc_html_e( 'ReceiptKit URL', 'receiptkit-for-woocommerce' ); ?></label>
+					<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[api_base]" id="rkwc_api_base" type="url" class="regular-text" value="<?php echo esc_attr( $o['api_base'] ); ?>" />
+					<span class="rkwc-frow__hint description"><?php esc_html_e( 'Leave as the default unless directed otherwise.', 'receiptkit-for-woocommerce' ); ?></span>
+				</div>
+
+				<div class="rkwc-settings-foot">
+					<?php submit_button( $connected ? __( 'Save', 'receiptkit-for-woocommerce' ) : __( 'Save & connect', 'receiptkit-for-woocommerce' ), 'primary', 'submit', false ); ?>
+				</div>
+			</form>
+
+			<details class="rkwc-disclosure rkwc-setupguide"<?php echo $connected ? '' : ' open'; ?>>
+				<summary><?php esc_html_e( 'Setup guide', 'receiptkit-for-woocommerce' ); ?></summary>
+				<?php $this->render_getting_started_steps(); ?>
+			</details>
 		</div>
 		<?php
 	}
@@ -1034,7 +1159,7 @@ class RKWC_Settings {
 	}
 
 	/**
-	 * The "Getting started" steps, rendered inside the Settings modal's Setup guide
+	 * The "Getting started" steps, rendered inside the Settings tab's Setup guide
 	 * disclosure (no card wrapper).
 	 */
 	private function render_getting_started_steps() {
@@ -1156,11 +1281,21 @@ class RKWC_Settings {
 		}
 		$bridges  = $this->config_list( $config, 'bridges' );
 		$printers = $this->config_list( $config, 'printers' );
-		echo '<div class="notice notice-success inline"><p>' . esc_html( sprintf(
-			/* translators: 1: bridge count, 2: printer count. */
-			__( 'Connected to ReceiptKit — %1$d bridge(s), %2$d printer(s) available.', 'receiptkit-for-woocommerce' ),
-			count( $bridges ),
+		$bridge_text  = sprintf(
+			/* translators: %d: number of bridges. */
+			_n( '%d bridge', '%d bridges', count( $bridges ), 'receiptkit-for-woocommerce' ),
+			count( $bridges )
+		);
+		$printer_text = sprintf(
+			/* translators: %d: number of printers. */
+			_n( '%d printer', '%d printers', count( $printers ), 'receiptkit-for-woocommerce' ),
 			count( $printers )
+		);
+		echo '<div class="notice notice-success inline"><p>' . esc_html( sprintf(
+			/* translators: 1: bridge count, e.g. "2 bridges", 2: printer count, e.g. "3 printers". */
+			__( 'Connected to ReceiptKit — %1$s and %2$s available.', 'receiptkit-for-woocommerce' ),
+			$bridge_text,
+			$printer_text
 		) ) . '</p></div>';
 	}
 
@@ -1536,7 +1671,7 @@ class RKWC_Settings {
 	 */
 	public static function sample_data() {
 		$money = static function ( $amount ) {
-			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
+			return RKWC_Order_Mapper::money_text( wc_price( $amount ) );
 		};
 		$now  = new WC_DateTime();
 		$data = array(
@@ -1548,8 +1683,8 @@ class RKWC_Settings {
 			'orderStatus'     => __( 'Processing', 'receiptkit-for-woocommerce' ),
 			'shippingMethod'  => __( 'Local pickup', 'receiptkit-for-woocommerce' ),
 			'items'           => array(
-				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '2', 'price' => $money( 9.99 ), 'total' => $money( 19.98 ), 'priceInclTax' => $money( 10.99 ), 'totalInclTax' => $money( 21.98 ), 'meta' => "Size: Large\nColor: Blue" ),
-				array( 'name' => 'Sample Gadget', 'sku' => 'SKU-002', 'qty' => '1', 'price' => $money( 4.50 ), 'total' => $money( 4.50 ), 'priceInclTax' => $money( 4.95 ), 'totalInclTax' => $money( 4.95 ), 'meta' => '' ),
+				array( 'name' => __( 'Sample Widget', 'receiptkit-for-woocommerce' ), 'sku' => 'SKU-001', 'qty' => '2', 'price' => $money( 9.99 ), 'total' => $money( 19.98 ), 'priceInclTax' => $money( 10.99 ), 'totalInclTax' => $money( 21.98 ), 'meta' => "Size: Large\nColor: Blue" ),
+				array( 'name' => __( 'Sample Gadget', 'receiptkit-for-woocommerce' ), 'sku' => 'SKU-002', 'qty' => '1', 'price' => $money( 4.50 ), 'total' => $money( 4.50 ), 'priceInclTax' => $money( 4.95 ), 'totalInclTax' => $money( 4.95 ), 'meta' => '' ),
 			),
 			'subtotal'        => $money( 24.48 ),
 			'subtotalInclTax' => $money( 26.93 ),
@@ -1596,7 +1731,7 @@ class RKWC_Settings {
 	 */
 	public static function sample_refund_data() {
 		$money = static function ( $amount ) {
-			return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' ) );
+			return RKWC_Order_Mapper::money_text( wc_price( $amount ) );
 		};
 		$now = new WC_DateTime();
 		return array(
@@ -1610,7 +1745,7 @@ class RKWC_Settings {
 			'refundReason'   => __( 'Damaged in transit (test)', 'receiptkit-for-woocommerce' ),
 			'refundAmount'   => $money( 9.99 ),
 			'refundedItems'  => array(
-				array( 'name' => 'Sample Widget', 'sku' => 'SKU-001', 'qty' => '1', 'total' => $money( 9.99 ), 'totalInclTax' => $money( 10.99 ) ),
+				array( 'name' => __( 'Sample Widget', 'receiptkit-for-woocommerce' ), 'sku' => 'SKU-001', 'qty' => '1', 'total' => $money( 9.99 ), 'totalInclTax' => $money( 10.99 ) ),
 			),
 			'originalTotal'  => $money( 31.93 ),
 			'paymentMethod'  => __( 'Test payment', 'receiptkit-for-woocommerce' ),

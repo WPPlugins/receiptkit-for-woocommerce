@@ -229,3 +229,161 @@
 .rkwc-row__menu .rkwc-chooser__hint {
 	display: none;
 }
+
+/* Order screen: the Preview dialog (assets/js/order-preview.js). */
+body.rkwc-op-open {
+	overflow: hidden;
+}
+
+.rkwc-op-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 40px 16px;
+	background: rgba(15, 23, 42, 0.55);
+	overflow-y: auto;
+}
+
+.rkwc-op-overlay[hidden] {
+	display: none;
+}
+
+.rkwc-op {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 520px;
+	max-height: calc(100vh - 80px);
+	background: #fff;
+	border-radius: 12px;
+	box-shadow: 0 20px 60px rgba(15, 23, 42, 0.3);
+}
+
+.rkwc-op__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 18px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.rkwc-op__title {
+	margin: 0;
+	font-size: 16px;
+}
+
+.rkwc-op__x {
+	padding: 6px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: #50575e;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.rkwc-op__x:hover,
+.rkwc-op__x:focus-visible {
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.rkwc-op__body {
+	padding: 14px 18px;
+	overflow-y: auto;
+}
+
+.rkwc-op__row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 12px;
+}
+
+.rkwc-op__row label {
+	font-weight: 600;
+}
+
+.rkwc-op__row select {
+	width: 100%;
+	max-width: none;
+}
+
+.rkwc-op__preview {
+	display: flex;
+	justify-content: center;
+	min-height: 280px;
+	padding: 14px;
+	border-radius: 8px;
+	background: #f6f7f7;
+}
+
+.rkwc-op__paper {
+	width: 100%;
+	max-width: 360px;
+	align-self: flex-start;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.rkwc-op__img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.rkwc-op__skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+	max-width: 360px;
+	min-height: 300px;
+	padding: 22px 18px;
+	box-sizing: border-box;
+	background: #fff;
+}
+
+.rkwc-op__skeleton span {
+	display: block;
+	height: 10px;
+	border-radius: 4px;
+	background: #f0f0f1;
+}
+
+.rkwc-op__skeleton span:nth-child(1) {
+	width: 50%;
+	height: 16px;
+	align-self: center;
+}
+
+.rkwc-op__skeleton span:nth-child(3n) {
+	width: 70%;
+}
+
+.rkwc-op__fail {
+	align-self: center;
+	text-align: center;
+}
+
+.rkwc-op__fail p {
+	margin: 0 0 8px;
+}
+
+.rkwc-op__privacy {
+	margin: 8px 0 0;
+	font-size: 12px;
+}
+
+.rkwc-op__foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 18px;
+	border-top: 1px solid #f0f0f1;
+}

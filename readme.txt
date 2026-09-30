@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.4
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,8 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 * **Test a rule** against a recent order to see exactly which conditions pass before you enable it.
 * Send a **test print** from any rule's row to confirm that rule's printer end-to-end.
 * Design branded receipts, refund slips, packing slips, and kitchen tickets in ReceiptKit.
+* **Admin screens in your language**: the plugin's settings, rule editor and order screens are translated into Arabic, Danish, Dutch, French, German, Indonesian, Italian, Persian, Portuguese (Brazil), Spanish, Thai, Turkish and Vietnamese, and follow your WordPress language.
+* **Receipts in your store's language**: the plugin tells ReceiptKit your store's language and currency, so your ReceiptKit account can default its receipt language to match your store.
 
 = How it works =
 
@@ -73,7 +75,7 @@ For **browser printing**, any printer installed on your computer works — therm
 
 = Where do I get an API key? =
 
-In your ReceiptKit dashboard under **Settings → API Keys**. Use your public key (`rk_pub_…`) — it is safe to store here and can only print and read status.
+In your ReceiptKit dashboard under **Settings → API Keys**. Use your public key (`rk_pub_…`). It is safe to store here: it can print, read printer status and manage this store's sample orders, and it can't see or change anything else in your ReceiptKit account.
 
 = How do print rules work? =
 
@@ -109,26 +111,45 @@ This plugin is a connector for **ReceiptKit** (https://www.receiptkit.io), the c
 
 **1. Automatic printing (bridge).** When a print rule runs (or you click Test print), the plugin sends the mapped order data — line items, totals, order and customer details, and any extra order fields you configure — to ReceiptKit's print API at `www.receiptkit.io`, authenticated with your public API key, so the receipt can be rendered and delivered to your printer.
 
-**2. Browser printing.** Browser printing renders the receipt in your own browser; the order data never leaves it. To do that, the "Print receipt" page loads three things from your configured ReceiptKit host (`www.receiptkit.io` by default) over HTTPS, authenticated with your public API key where noted: (a) the **template definition** (your receipt design — layout, text and fields; authenticated), fetched by your server and cached locally for an hour; (b) ReceiptKit's **renderer script** (`/renderer/v1.0.0/receiptkit-browser-print.js`), the service's client-side component that turns a template plus order data into a printable receipt — loading it sends no order data, only the ordinary HTTP request; and (c) the **font files** your template uses, fetched by hash from ReceiptKit's public font endpoint. After a receipt is printed, the plugin sends a small **usage event** to ReceiptKit's API (event type, the template id, the order id, and "woocommerce" as the source) so your dashboard can show printing activity; no order contents are included.
+**2. Browser printing.** Browser printing renders the receipt in your own browser; the order data never leaves it. To do that, the "Print receipt" page loads three things from your configured ReceiptKit host (`www.receiptkit.io` by default) over HTTPS, authenticated with your public API key where noted: (a) the **template definition** (your receipt design — layout, text and fields; authenticated), fetched by your server and cached locally for an hour; (b) ReceiptKit's **renderer script** (`/renderer/v1.0.0/receiptkit-browser-print.js`), the service's client-side component that turns a template plus order data into a printable receipt — loading it sends no order data, only the ordinary HTTP request; and (c) the **font files** your template uses, fetched by hash from ReceiptKit's public font endpoint, which may redirect to ReceiptKit's font CDN at `d1uf62nizas2ue.cloudfront.net` (Amazon CloudFront, operated for ReceiptKit; it serves only font files, and the request carries no order data or API key). After a receipt is printed, the plugin sends a small **usage event** to ReceiptKit's API (event type, the template id, the order id, and "woocommerce" as the source) so your dashboard can show printing activity; no order contents are included.
 
 **3. Settings screen (data + live status).** The settings screen loads your bridges, printers and templates from ReceiptKit's API to populate the rule editor. It also opens a single read-only WebSocket connection (MQTT over WSS) to ReceiptKit's live-status message broker at `a3cdv9umpaq1po-ats.iot.us-east-1.amazonaws.com` — an AWS IoT Core endpoint operated for ReceiptKit — authorized with your public API key, to show live bridge and printer status (online/offline, out of paper, cover open). This connection only receives status messages for your account; no order or customer data is sent over it. The MQTT client library (`mqtt.min.js`) is bundled with the plugin.
 
 **4. Printer support requests.** If you submit the "Request printer support" form, the details you enter (printer make and model, order volume, your email, an optional note, and your store URL) are sent to ReceiptKit so we can follow up.
 
-Every request the plugin's server code makes to ReceiptKit carries the plugin version and the WooCommerce version (for example `receiptkit-for-woocommerce/1.4.4 WooCommerce/10.1.0`), alongside WordPress's standard User-Agent (WordPress version and your store URL), so ReceiptKit support knows what your store runs.
+**5. Sample orders (optional, off by default).** If you choose to, you can send up to 5 of your store's orders to ReceiptKit so its template designer can preview your templates with real receipts. *What is sent:* only the orders you pick and review on the plugin's Sample orders tab, as the same receipt data a print of that order would send (items, prices, totals, shipping and payment method, order notes and any extra order fields you configured), with the hiding you chose: "Hide customer details" (on by default) replaces the customer's name, email, phone, company and billing/shipping addresses with placeholders wherever they appear, and "Hide notes and extra fields" replaces those too. The tab shows each order exactly as it will be sent, as a receipt drawn with one of your templates and as the raw data; the receipt is drawn in your browser by ReceiptKit's hosted renderer (the same script browser printing loads, which also downloads the template's fonts), so no order data is sent to draw it. *When:* only when you click "Send to ReceiptKit" on that tab; nothing is sent when you connect, in the background, or on a schedule (the opt-in on the connect step is unchecked by default and only opens the Sample orders tab). *Why:* so the ReceiptKit template designer can show your receipts with real data; sample orders are used only for previews in your own templates, never printed, counted as prints or shared. *Retention:* ReceiptKit keeps them until you replace them (each send replaces the previous set), delete them, or delete your ReceiptKit account. *How to delete:* "Delete my samples from ReceiptKit" in the plugin's settings (Sample orders tab), or in ReceiptKit. The Sample orders tab also asks ReceiptKit how many sample orders it holds, to show "5 sample orders sent …"; that request sends no order data.
+
+Every request the plugin's server code makes to ReceiptKit carries the plugin version and the WooCommerce version (for example `receiptkit-for-woocommerce/1.5.0 WooCommerce/10.1.0`), alongside WordPress's standard User-Agent (WordPress version and your store URL), so ReceiptKit support knows what your store runs.
+
+The authenticated requests in (1), (2), (3) and (5) also carry your store's **language and money format**: the WordPress site language (for example `de_DE`), the WooCommerce store currency and its symbol, the currency position, the number of price decimals, and the decimal and thousand separators. ReceiptKit stores the latest values with your account so your receipts can default to your store's language and show prices the way your store does. These are store settings only; no order, customer or personal data is part of them. The printer support request form in (4) does not send them.
 
 Apart from the ReceiptKit renderer script and font files described in (2), which are part of the ReceiptKit service and load only on the "Print receipt" page, no remote scripts, styles or images are loaded from any host.
 
-ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy](https://www.receiptkit.io/privacy). The live-status endpoint runs on Amazon Web Services: [AWS privacy notice](https://aws.amazon.com/privacy/), [AWS service terms](https://aws.amazon.com/service-terms/).
+ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy](https://www.receiptkit.io/privacy). The live-status endpoint and the font CDN run on Amazon Web Services: [AWS privacy notice](https://aws.amazon.com/privacy/), [AWS service terms](https://aws.amazon.com/service-terms/).
 
 == Screenshots ==
 
-1. The ReceiptKit settings screen — your print rules, each with an enable/disable toggle, a live health indicator, and a per-row Test print, plus the "request printer support" form for printers not yet on the supported list.
-2. The print rule editor — a When / If / Then automation in a focused pop-up, with a bridge → printer → template print destination.
-3. The connection panel — link your store with your ReceiptKit public key; it shows live bridge and printer counts once connected.
-4. Browser printing — the "Print receipt" page renders the designed receipt for an order and prints it through your browser's print dialog; the order's ReceiptKit box shows its print history.
+1. The Print rules tab — your print rules, each with an on/off toggle, a live health indicator and a per-row Preview / Print, with tabs for Templates, Sample orders, Printers & bridges and Settings.
+2. The print rule editor — a When / If / Then automation in a focused pop-up, with a bridge → printer → template print destination and live bridge and printer status.
+3. The Templates tab — pick a template and preview it with sample data or one of your orders, drawn in your browser, with Print…, Edit in ReceiptKit and Use as sample.
+4. The Sample orders tab — review the orders you'll send as sample data, each drawn with the template you pick. Customer details are hidden by default and shown as placeholders; nothing is sent until you click "Send to ReceiptKit".
+5. The order screen — the ReceiptKit box's Preview shows the order drawn with any of your templates, with Print… to open the print page.
+6. The Printers & bridges tab — "This computer" for browser printing, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: preview your templates with your real orders. The new "Sample orders" tab has an on/off switch and, when on, suggests 5 varied recent orders (different shipping methods, a note, extra fields, a refund), lets you find any order by number or browse and filter recent orders, and shows each one exactly as it will be sent: as a receipt drawn with the template you pick, or as the raw data. When you change your samples later, the tab starts from the orders already on ReceiptKit. Customer details are hidden by default; notes and extra fields can be hidden too. Nothing is sent until you click "Send to ReceiptKit", and "Delete my samples from ReceiptKit" removes them. Optional and off by default; see "External services".
+* New: the connect step has an unchecked opt-in to set up sample orders right after connecting (it opens the Sample orders tab; nothing is sent at connect).
+* New: the Templates tab is a preview workspace. Pick a template from the list and see it large, with sample data or any of your orders (find it by number or pick a recent one). The preview is drawn in your browser; the order is not sent to ReceiptKit. From there, Print… opens the print page for that template and order, and "Use as sample" adds the order to your sample orders (nothing is sent until you click Send there).
+* New: the order screen's ReceiptKit box has a Preview button that shows this order drawn with any of your templates in a dialog, with Print… to open the print page. It is drawn in your browser, loads only when you click it, and the order is not sent to ReceiptKit.
+* Changed: the header's Settings button and its pop-up are replaced by a Settings tab (Connection, Extra order fields, Advanced and the setup guide). Saving returns to the tab. Before connecting, the page shows Connect and Settings tabs; "Paste it instead" opens the key field on the Settings tab.
+* New: the admin screens are translated into Arabic, Danish, Dutch, French, German, Indonesian, Italian, Persian, Portuguese (Brazil), Spanish, Thai, Turkish and Vietnamese (bundled with the plugin; WordPress.org language packs take precedence). They follow your WordPress language, including the rule table, rule editor, test results and live status.
+* New: requests to ReceiptKit include your store's language and currency format (site language, currency and symbol, currency position, price decimals and separators), so your ReceiptKit account can default its receipt language to your store's language. See "External services".
+* Improved: counts read naturally in every language ("1 printer", "2 printers"), and the rule table, rule editor and test results no longer show untranslated English.
+* Fixed: the order screen's printer note now says the cash drawer stays closed unless a print rule is set to open it.
+* Improved: printing a receipt in Japanese, Chinese, Korean, Arabic, Thai and other scripts from the browser shows "Preparing fonts…" with a percentage while the fonts it needs download. If one cannot be downloaded, the page says so and offers Retry instead of printing a receipt with missing characters.
+* Improved: prices on your receipts line up exactly. Amounts in your templates no longer end with a stray space, including currencies whose symbol carries its own space (such as the Bangladeshi taka shown after the amount).
 
 = 1.4.4 =
 * Improved: requests to ReceiptKit say which versions of this plugin and of WooCommerce sent them, so ReceiptKit support can see what your store runs. Nothing else is sent and nothing changes in your store.

@@ -282,8 +282,24 @@ class RKWC_Order_Mapper {
 	 * @return string
 	 */
 	private static function money( WC_Order $order, $amount ) {
-		$formatted = wc_price( $amount, array( 'currency' => $order->get_currency() ) );
-		return self::plain( $formatted );
+		return self::money_text( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) );
+	}
+
+	/**
+	 * Plain text of a wc_price() result, without spaces at either end.
+	 *
+	 * Some currency symbols carry their own space: WooCommerce defines the
+	 * taka as "&#2547;&nbsp;", so with the symbol on the right a price comes
+	 * out "1,650৳ " and a right-aligned price stops a space short of the edge
+	 * (wider at bigger sizes). trim() keeps the no-break space, so strip it
+	 * too; spaces inside the value ("1,650 ৳") stay.
+	 *
+	 * @param string $html wc_price() output.
+	 * @return string
+	 */
+	public static function money_text( $html ) {
+		$text = html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES, 'UTF-8' );
+		return (string) preg_replace( '/^[\s\x{00A0}\x{2007}\x{202F}]+|[\s\x{00A0}\x{2007}\x{202F}]+$/u', '', $text );
 	}
 
 	/**

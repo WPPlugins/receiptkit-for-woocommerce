@@ -51,6 +51,63 @@ class RKWC_Api_Client {
 	}
 
 	/**
+	 * Header describing the store's language and money format, sent on
+	 * authenticated calls only, so ReceiptKit can default receipts to the
+	 * store's language and format prices the way the store does:
+	 *
+	 *   X-ReceiptKit-Store: locale=fa_IR; currency=IRR; symbol=%EF%B7%BC; pos=right_space; dec=0; dsep=.; tsep=%2C
+	 *
+	 * Each value is rawurlencode()d, so the header stays ASCII and a separator
+	 * such as "," or ";" can't break the parse. Keys the server doesn't know
+	 * are ignored, and servers that predate this header ignore it entirely.
+	 *
+	 * The locale is the SITE locale (get_locale()), not determine_locale():
+	 * the latter follows the logged-in admin's profile language, but receipts
+	 * are read by the store's customers.
+	 *
+	 * @return array<string, string> Empty when there is nothing to send.
+	 */
+	public static function store_header() {
+		$fields = array();
+
+		$locale = get_locale();
+		if ( is_string( $locale ) && '' !== $locale ) {
+			$fields['locale'] = $locale;
+		}
+
+		if ( function_exists( 'get_woocommerce_currency' ) ) {
+			$currency = (string) get_woocommerce_currency();
+			if ( '' !== $currency ) {
+				$fields['currency'] = $currency;
+				if ( function_exists( 'get_woocommerce_currency_symbol' ) ) {
+					// WooCommerce stores symbols as HTML entities ("&#65020;").
+					$fields['symbol'] = html_entity_decode( (string) get_woocommerce_currency_symbol( $currency ), ENT_QUOTES, 'UTF-8' );
+				}
+			}
+			$fields['pos'] = (string) get_option( 'woocommerce_currency_pos', 'left' );
+			if ( function_exists( 'wc_get_price_decimals' ) ) {
+				$fields['dec'] = (string) (int) wc_get_price_decimals();
+			}
+			if ( function_exists( 'wc_get_price_decimal_separator' ) ) {
+				$fields['dsep'] = (string) wc_get_price_decimal_separator();
+			}
+			if ( function_exists( 'wc_get_price_thousand_separator' ) ) {
+				$fields['tsep'] = (string) wc_get_price_thousand_separator();
+			}
+		}
+
+		if ( empty( $fields ) ) {
+			return array();
+		}
+
+		$parts = array();
+		foreach ( $fields as $key => $value ) {
+			$parts[] = $key . '=' . rawurlencode( $value );
+		}
+		return array( 'X-ReceiptKit-Store' => implode( '; ', $parts ) );
+	}
+
+	/**
 	 * Whether a key is configured. Does not validate it remotely.
 	 *
 	 * @return bool
@@ -158,6 +215,35 @@ class RKWC_Api_Client {
 	}
 
 	/**
+	 * The store's sample orders on ReceiptKit (for the settings status line).
+	 *
+	 * @return array|WP_Error { samples: [{ id, label, createdAt, hidden }], limit }.
+	 */
+	public function get_sample_orders() {
+		return $this->request( 'GET', '/api/integrations/woocommerce/sample-orders' );
+	}
+
+	/**
+	 * Replace the store's sample orders on ReceiptKit. Called only from the
+	 * review screen's "Send to ReceiptKit", with orders the owner reviewed.
+	 *
+	 * @param array $orders [{ ref, label, data, hidden: { customer, notes } }], 1–5.
+	 * @return array|WP_Error Same shape as get_sample_orders().
+	 */
+	public function put_sample_orders( array $orders ) {
+		return $this->request( 'PUT', '/api/integrations/woocommerce/sample-orders', array( 'orders' => array_values( $orders ) ), 30 );
+	}
+
+	/**
+	 * Delete all of the store's sample orders from ReceiptKit.
+	 *
+	 * @return array|WP_Error { deleted }.
+	 */
+	public function delete_sample_orders() {
+		return $this->request( 'DELETE', '/api/integrations/woocommerce/sample-orders' );
+	}
+
+	/**
 	 * Send a fire-and-forget usage event (e.g. a browser print) so ReceiptKit
 	 * can show activity in the dashboard. Non-blocking: never delays or fails
 	 * the caller. Nothing about the order beyond its id is sent.
@@ -184,7 +270,7 @@ class RKWC_Api_Client {
 					'Authorization' => 'Bearer ' . $this->api_key,
 					'Content-Type'  => 'application/json',
 					'Accept'        => 'application/json',
-				) + self::plugin_header(),
+				) + self::plugin_header() + self::store_header(),
 				'body'     => wp_json_encode( $event ),
 			)
 		);
@@ -242,10 +328,11 @@ class RKWC_Api_Client {
 	 *
 	 * @param string     $method HTTP method.
 	 * @param string     $path   API path beginning with "/".
-	 * @param array|null $body   Optional JSON body.
+	 * @param array|null $body    Optional JSON body.
+	 * @param int        $timeout Seconds.
 	 * @return array|WP_Error Decoded JSON on success, WP_Error on failure.
 	 */
-	private function request( $method, $path, $body = null ) {
+	private function request( $method, $path, $body = null, $timeout = 15 ) {
 		if ( ! $this->has_key() ) {
 			return new WP_Error(
 				'rkwc_no_key',
@@ -255,12 +342,12 @@ class RKWC_Api_Client {
 
 		$args = array(
 			'method'  => $method,
-			'timeout' => 15,
+			'timeout' => (int) $timeout,
 			'headers' => array(
 				'Authorization' => 'Bearer ' . $this->api_key,
 				'Content-Type'  => 'application/json',
 				'Accept'        => 'application/json',
-			) + self::plugin_header(),
+			) + self::plugin_header() + self::store_header(),
 		);
 
 		if ( null !== $body ) {

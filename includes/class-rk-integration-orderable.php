@@ -80,7 +80,7 @@ class RKWC_Integration_Orderable {
 				}
 			}
 			$data['fees'] = abs( $other ) > 0.005
-				? trim( html_entity_decode( wp_strip_all_tags( wc_price( $other, array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ) )
+				? RKWC_Order_Mapper::money_text( wc_price( $other, array( 'currency' => $order->get_currency() ) ) )
 				: '';
 		}
 
@@ -200,7 +200,7 @@ class RKWC_Integration_Orderable {
 			if ( '' !== $name && false !== stripos( $name, 'tip' ) ) {
 				$amount = (float) $fee->get_total();
 				if ( $amount > 0.005 ) {
-					return trim( html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ) );
+					return RKWC_Order_Mapper::money_text( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) );
 				}
 			}
 		}

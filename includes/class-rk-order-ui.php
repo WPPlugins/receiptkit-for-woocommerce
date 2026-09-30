@@ -215,7 +215,12 @@ class RKWC_Order_UI {
 				<button type="button" class="button button-primary" data-rkwc-print>
 					<span class="dashicons dashicons-printer" aria-hidden="true"></span> <?php esc_html_e( 'Print', 'receiptkit-for-woocommerce' ); ?>
 				</button>
-				<a class="button" href="<?php echo esc_url( $preview_url ); ?>" target="_blank" rel="noopener" data-rkwc-preview><?php esc_html_e( 'Preview', 'receiptkit-for-woocommerce' ); ?></a>
+				<?php if ( 'box' === $context ) : ?>
+					<?php // Order screen: a quick live preview in a dialog (order-preview.js, loaded on first click). ?>
+					<button type="button" class="button" data-rkwc-quickpreview aria-haspopup="dialog"><?php esc_html_e( 'Preview', 'receiptkit-for-woocommerce' ); ?></button>
+				<?php else : ?>
+					<a class="button" href="<?php echo esc_url( $preview_url ); ?>" target="_blank" rel="noopener" data-rkwc-preview><?php esc_html_e( 'Preview', 'receiptkit-for-woocommerce' ); ?></a>
+				<?php endif; ?>
 			</div>
 			<p class="rkwc-chooser__status" role="status" aria-live="polite"></p>
 			<p class="rkwc-chooser__hint description" data-rkwc-hint-browser><?php esc_html_e( '“This computer” opens your browser’s print dialog — any printer installed here, no bridge needed. Named printers print through your Receipt Bridge with no dialog.', 'receiptkit-for-woocommerce' ); ?></p>
@@ -567,10 +572,45 @@ class RKWC_Order_UI {
 		$js_path = RKWC_PLUGIN_DIR . 'assets/js/order-ui.js';
 		$js_ver  = file_exists( $js_path ) ? (string) filemtime( $js_path ) : RKWC_VERSION;
 		wp_enqueue_script( 'rkwc-order-ui', RKWC_PLUGIN_URL . 'assets/js/order-ui.js', array(), $js_ver, true );
+		// The order screen's Preview dialog: its scripts load on the first click
+		// (not with the page), so only their URLs and config ride along here.
+		$quick_preview = array();
+		// Edit screens only: legacy post.php (shop_order) or HPOS ?page=wc-orders&action=edit.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check.
+		$hpos_edit = isset( $_GET['action'] ) && 'edit' === sanitize_key( wp_unslash( $_GET['action'] ) );
+		$is_edit   = 'shop_order' === $screen->id || ( 'edit-shop_order' !== $screen->id && $hpos_edit );
+		if ( $is_edit && $this->has_key() ) {
+			$templates = $this->browser_print->templates();
+			$op_path   = RKWC_PLUGIN_DIR . 'assets/js/order-preview.js';
+			$op_ver    = file_exists( $op_path ) ? (string) filemtime( $op_path ) : RKWC_VERSION;
+			$quick_preview = array(
+				'scripts'         => array(
+					RKWC_Browser_Print::preview_script_url(),
+					add_query_arg( 'ver', $op_ver, RKWC_PLUGIN_URL . 'assets/js/order-preview.js' ),
+				),
+				'config'          => $this->browser_print->preview_config( array( 'injectRenderer' => true ) ),
+				'templates'       => $templates,
+				'defaultTemplate' => RKWC_Sample_Orders::default_template_id( $this->options, $templates ),
+				'i18n'            => array(
+					/* translators: %s: order number. */
+					'title'       => __( 'Receipt preview: order #%s', 'receiptkit-for-woocommerce' ),
+					'template'    => __( 'Template', 'receiptkit-for-woocommerce' ),
+					'print'       => __( 'Print…', 'receiptkit-for-woocommerce' ),
+					'close'       => __( 'Close', 'receiptkit-for-woocommerce' ),
+					'rendering'   => __( 'Rendering…', 'receiptkit-for-woocommerce' ),
+					'renderError' => __( 'The preview could not be drawn. You can still open the print page.', 'receiptkit-for-woocommerce' ),
+					'privacy'     => __( 'Previews are drawn in your browser; the order isn’t sent to ReceiptKit.', 'receiptkit-for-woocommerce' ),
+					/* translators: 1: template name, 2: order number. */
+					'alt'         => __( '%1$s with order #%2$s', 'receiptkit-for-woocommerce' ),
+				),
+			);
+		}
+
 		wp_localize_script(
 			'rkwc-order-ui',
 			'rkwcOrderUi',
 			array(
+				'quickPreview'   => $quick_preview,
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
 				'printAction'    => self::AJAX_PRINT,
 				'defaultsAction' => self::AJAX_DEFAULTS,

@@ -3,7 +3,7 @@
  * Plugin Name:       ReceiptKit for WooCommerce
  * Plugin URI:        https://www.receiptkit.io/docs/woocommerce?utm_source=woocommerce-plugin&utm_medium=plugin&utm_campaign=plugin-uri
  * Description:        Print designed receipts for online orders on thermal printers. Print from your browser for free on any printer with a driver, or add the Receipt Bridge for silent automatic printing. Pre-made, custom-designed, or AI-generated templates.
- * Version:           1.4.4
+ * Version:           1.5.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -12,6 +12,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       receiptkit-for-woocommerce
+ * Domain Path:       /languages
  *
  * WC requires at least: 8.0
  * WC tested up to:      9.9
@@ -24,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RKWC_VERSION', '1.4.4' );
+define( 'RKWC_VERSION', '1.5.0' );
 
 // Version of ReceiptKit's hosted browser-print renderer this plugin loads
 // (the path is versioned, so a plugin release always gets the build it was
@@ -60,6 +61,18 @@ add_action(
 );
 
 /**
+ * Load the translations bundled in languages/. WordPress.org language packs
+ * (wp-content/languages/plugins/) are loaded automatically and take
+ * precedence; this only adds the plugin's own .mo files as a fallback.
+ */
+add_action(
+	'init',
+	static function () {
+		load_plugin_textdomain( 'receiptkit-for-woocommerce', false, dirname( RKWC_PLUGIN_BASENAME ) . '/languages' );
+	}
+);
+
+/**
  * Boot the plugin once all plugins (including WooCommerce) are loaded.
  */
 add_action(
@@ -91,6 +104,7 @@ add_action(
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-template-cache.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-browser-print.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-order-ui.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-sample-orders.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-connect.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-settings.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-plugin.php';
