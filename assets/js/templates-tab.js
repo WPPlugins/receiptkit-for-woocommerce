@@ -1,11 +1,11 @@
 /**
- * Settings page tabs (Print rules / Templates / Sample orders / Printers &
- * bridges / Settings; Connect / Settings before connecting) and the Templates
+ * Settings page tabs (Print rules / Templates / Printers & bridges /
+ * Settings; Connect / Settings before connecting) and the Templates
  * tab's preview workspace. Every switch fires a `rkwc:tab` event on document
  * ({ detail: { tab } }) so other scripts can start work lazily.
  *
  * Tabs: hash-based, no reload, remembered in localStorage (rkwc_settings_tab).
- * Deep links: #<tab> (e.g. #sample-orders), or ?tab=<tab> where a hash can't go.
+ * Deep links: #<tab> (e.g. #templates), or ?tab=<tab> where a hash can't go.
  * Workspace: starts the first time the Templates tab is shown. The selected
  * template and order are remembered for the session (sessionStorage).
  */
@@ -14,6 +14,24 @@
 
 	var cfg  = window.rkwcTemplates || {};
 	var i18n = cfg.i18n || {};
+
+	// Closing a dismissible notice (WordPress's × button) or card (our own ×,
+	// data-rkwc-close) is remembered for this user.
+	document.addEventListener( 'click', function ( ev ) {
+		var btn = ev.target && ev.target.closest ? ev.target.closest( '.notice-dismiss, [data-rkwc-close]' ) : null;
+		var box = btn ? btn.closest( '[data-rkwc-dismiss]' ) : null;
+		if ( ! box || ! cfg.dismissNonce ) {
+			return;
+		}
+		if ( btn.hasAttribute( 'data-rkwc-close' ) ) {
+			box.remove();
+		}
+		var body = new FormData();
+		body.append( 'action', 'rkwc_dismiss_notice' );
+		body.append( '_ajax_nonce', cfg.dismissNonce );
+		body.append( 'notice', box.getAttribute( 'data-rkwc-dismiss' ) );
+		fetch( window.ajaxurl || 'admin-ajax.php', { method: 'POST', credentials: 'same-origin', body: body } ).catch( function () {} );
+	} );
 	var LS_KEY = 'rkwc_settings_tab';
 
 	/* ── Tabs ─────────────────────────────────────────────────────────── */
@@ -99,7 +117,6 @@
 	var preview   = ws.querySelector( '[data-rkwc-tplws-preview]' );
 	var printBtn  = ws.querySelector( '[data-rkwc-tplws-print]' );
 	var editBtn   = ws.querySelector( '[data-rkwc-tplws-edit]' );
-	var useBtn    = ws.querySelector( '[data-rkwc-tplws-use]' );
 
 	var state = { template: '', source: 'sample', order: null }; // order: { id, number }
 	var drawSeq = 0;
@@ -169,7 +186,6 @@
 		var orderId = state.source === 'order' && state.order ? state.order.id : 0;
 		printBtn.href = P.printUrl( state.template, orderId );
 		editBtn.href = it ? it.getAttribute( 'data-edit-url' ) || '#' : '#';
-		useBtn.disabled = ! orderId;
 	}
 
 	function setPreview( children, busy ) {
@@ -223,7 +239,11 @@
 		}
 		if ( state.source === 'order' && ! state.order ) {
 			releaseUrl();
-			setPreview( [ node( 'p', 'rkwc-tplws__hint', t( 'pickOrder', 'Choose an order to preview it.' ) ) ] );
+			// A way back for someone who forgot the Sample data / An order switch.
+			var back = node( 'button', 'button-link rkwc-tplws__to-sample', t( 'viewSample', 'View with sample data' ) );
+			back.type = 'button';
+			back.addEventListener( 'click', function () { setSource( 'sample' ); } );
+			setPreview( [ node( 'p', 'rkwc-tplws__hint', t( 'pickOrder', 'Choose an order to preview it.' ) ), back ] );
 			return;
 		}
 		var seq  = ++drawSeq;
@@ -232,9 +252,9 @@
 		setPreview( skeleton(), true );
 		var dataP = state.source === 'order'
 			? P.orderData( state.order.id ).then( function ( d ) { return { data: d.data, sample: false, number: d.number }; } )
-			: Promise.resolve( { data: P.sampleFor( name ), sample: true } );
+			: Promise.resolve( { data: P.sampleFor( name ), sample: true, ownSample: true } );
 		dataP.then( function ( src ) {
-			return P.render( tid, src.data, { sample: src.sample } ).then( function ( out ) {
+			return P.render( tid, src.data, { sample: src.sample, ownSample: src.ownSample } ).then( function ( out ) {
 				out.number = src.number;
 				return out;
 			} );
@@ -390,14 +410,6 @@
 		} );
 	} );
 
-	/* ── Use as sample: hand the order to the Sample orders tab ── */
-	useBtn.addEventListener( 'click', function () {
-		if ( ! state.order || ! window.RKWCSamples ) {
-			return;
-		}
-		window.RKWCSamples.useOrder( state.order.id );
-	} );
-
 	/* ── Start: first time the tab is shown ── */
 	function start() {
 		if ( started ) {
@@ -431,7 +443,8 @@
 			}
 			var id    = it.getAttribute( 'data-template-id' );
 			var thumb = it.querySelector( '.rkwc-tplitem__thumb' );
-			return P.render( id, P.sampleFor( it.getAttribute( 'data-template-name' ) ), { sample: true } ).then( function ( out ) {
+			// The template's own sample values first (as in the designer).
+			return P.render( id, P.sampleFor( it.getAttribute( 'data-template-name' ) ), { sample: true, ownSample: true } ).then( function ( out ) {
 				var img = node( 'img' );
 				img.alt = '';
 				img.src = out.url;
@@ -453,5 +466,111 @@
 	var tplPanel = document.getElementById( 'rkwc-tab-templates' );
 	if ( tplPanel && ! tplPanel.hidden ) {
 		start();
+	}
+
+	/* ── "Update previews from my store": pick the templates ─────────────── */
+	// The button first lists the account's WooCommerce templates (pre-checked:
+	// the ones still showing made-up starter examples, or already the store's)
+	// and only the checked ones are updated. Templates with preview data the
+	// merchant chose stay as they are unless ticked.
+	var openBtn = document.querySelector( '[data-rkwc-previews-open]' );
+	var pickPanel = document.querySelector( '[data-rkwc-previews-panel]' );
+	if ( openBtn && pickPanel && cfg.previewsAction ) {
+		var pickForm = openBtn.form;
+		openBtn.addEventListener( 'click', function ( ev ) {
+			ev.preventDefault();
+			openBtn.disabled = true;
+			pickPanel.hidden = false;
+			pickPanel.textContent = i18n.pickLoading || '';
+			var body = new FormData();
+			body.append( 'action', cfg.previewsAction );
+			body.append( '_ajax_nonce', cfg.previewsNonce );
+			fetch( window.ajaxurl || ( cfg.ajaxUrl || 'admin-ajax.php' ), { method: 'POST', credentials: 'same-origin', body: body } )
+				.then( function ( r ) { return r.json(); } )
+				.then( function ( j ) {
+					if ( ! j || ! j.success ) {
+						throw new Error( ( j && j.data && j.data.message ) || '' );
+					}
+					renderPicker( j.data.templates || [] );
+				} )
+				.catch( function ( err ) {
+					pickPanel.textContent = ( i18n.error || '' ) + ' ' + ( err && err.message ? err.message : '' );
+					openBtn.disabled = false;
+				} );
+		} );
+
+		var renderPicker = function ( list ) {
+			pickPanel.textContent = '';
+			if ( ! list.length ) {
+				pickPanel.textContent = i18n.pickNone || '';
+				openBtn.disabled = false;
+				return;
+			}
+			var marker = document.createElement( 'input' );
+			marker.type = 'hidden';
+			marker.name = 'rkwc_picker';
+			marker.value = '1';
+			pickPanel.appendChild( marker );
+
+			var boxes = document.createElement( 'div' );
+			boxes.className = 'rkwc-previews-pick__list';
+			list.forEach( function ( t ) {
+				var label = document.createElement( 'label' );
+				var box = document.createElement( 'input' );
+				box.type = 'checkbox';
+				box.name = 'template_ids[]';
+				box.value = t.id;
+				box.checked = !! t.suggested;
+				label.appendChild( box );
+				label.appendChild( document.createTextNode( ' ' + t.name ) );
+				boxes.appendChild( label );
+			} );
+			pickPanel.appendChild( boxes );
+
+			var hint = document.createElement( 'p' );
+			hint.className = 'description';
+			hint.textContent = i18n.pickHint || '';
+			pickPanel.appendChild( hint );
+
+			var actions = document.createElement( 'p' );
+			actions.className = 'rkwc-previews-pick__actions';
+			var all = document.createElement( 'button' );
+			all.type = 'button';
+			all.className = 'button-link';
+			all.textContent = i18n.pickAll || '';
+			var none = document.createElement( 'button' );
+			none.type = 'button';
+			none.className = 'button-link';
+			none.textContent = i18n.pickClear || '';
+			var submit = document.createElement( 'button' );
+			submit.type = 'submit';
+			submit.className = 'button button-primary';
+			submit.textContent = i18n.pickSubmit || '';
+			var cancel = document.createElement( 'button' );
+			cancel.type = 'button';
+			cancel.className = 'button-link';
+			cancel.textContent = i18n.pickCancel || '';
+			var checks = function () { return boxes.querySelectorAll( 'input[type=checkbox]' ); };
+			var sync = function () {
+				submit.disabled = ! Array.prototype.some.call( checks(), function ( b ) { return b.checked; } );
+			};
+			all.addEventListener( 'click', function () { checks().forEach( function ( b ) { b.checked = true; } ); sync(); } );
+			none.addEventListener( 'click', function () { checks().forEach( function ( b ) { b.checked = false; } ); sync(); } );
+			boxes.addEventListener( 'change', sync );
+			cancel.addEventListener( 'click', function () {
+				pickPanel.hidden = true;
+				pickPanel.textContent = '';
+				openBtn.disabled = false;
+			} );
+			[ submit, all, none, cancel ].forEach( function ( el ) {
+				actions.appendChild( el );
+				actions.appendChild( document.createTextNode( ' ' ) );
+			} );
+			pickPanel.appendChild( actions );
+			sync();
+			if ( pickForm ) {
+				pickForm.addEventListener( 'submit', function () { submit.disabled = true; } );
+			}
+		};
 	}
 } )();

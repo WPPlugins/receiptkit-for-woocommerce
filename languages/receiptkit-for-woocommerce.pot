@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T16:27:44+00:00\n"
+"POT-Creation-Date: 2026-10-02T06:28:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: receiptkit-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 #: receiptkit-for-woocommerce.php
-#: includes/class-rk-settings.php:603
+#: includes/class-rk-settings.php:624
 msgid "ReceiptKit for WooCommerce"
 msgstr ""
 
@@ -33,8 +33,8 @@ msgstr ""
 #. Author of the plugin
 #: receiptkit-for-woocommerce.php
 #: includes/class-rk-order-ui.php:244
+#: includes/class-rk-settings.php:66
 #: includes/class-rk-settings.php:67
-#: includes/class-rk-settings.php:68
 msgid "ReceiptKit"
 msgstr ""
 
@@ -52,28 +52,28 @@ msgid "Invalid template id."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-rk-api-client.php:317
+#: includes/class-rk-api-client.php:321
 #, php-format
 msgid "Request failed (HTTP %d)."
 msgstr ""
 
-#: includes/class-rk-api-client.php:339
+#: includes/class-rk-api-client.php:343
 msgid "No ReceiptKit API key is configured. Add your public key (rk_pub_…) in the settings."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-rk-api-client.php:372
+#: includes/class-rk-api-client.php:376
 #, php-format
 msgid "ReceiptKit API returned HTTP %d."
 msgstr ""
 
 #: includes/class-rk-bridge-status.php:155
-#: includes/class-rk-settings.php:882
+#: includes/class-rk-settings.php:954
 msgid "Connecting to your devices…"
 msgstr ""
 
 #: includes/class-rk-bridge-status.php:156
-#: includes/class-rk-settings.php:257
+#: includes/class-rk-settings.php:269
 msgid "Checking…"
 msgstr ""
 
@@ -118,8 +118,7 @@ msgid "Paper low"
 msgstr ""
 
 #: includes/class-rk-browser-print.php:103
-#: includes/class-rk-sample-orders.php:287
-#: includes/class-rk-settings.php:159
+#: includes/class-rk-settings.php:171
 msgid "Unknown error."
 msgstr ""
 
@@ -135,25 +134,28 @@ msgstr ""
 #: includes/class-rk-browser-print.php:395
 #: includes/class-rk-browser-print.php:524
 #: includes/class-rk-connect.php:118
-#: includes/class-rk-connect.php:165
-#: includes/class-rk-connect.php:232
+#: includes/class-rk-connect.php:157
+#: includes/class-rk-connect.php:221
+#: includes/class-rk-order-picker.php:50
 #: includes/class-rk-order-ui.php:417
 #: includes/class-rk-order-ui.php:539
-#: includes/class-rk-sample-orders.php:515
-#: includes/class-rk-settings.php:920
-#: includes/class-rk-settings.php:1307
-#: includes/class-rk-settings.php:1334
-#: includes/class-rk-settings.php:1393
-#: includes/class-rk-settings.php:1433
-#: includes/class-rk-settings.php:1539
-#: includes/class-rk-settings.php:1607
+#: includes/class-rk-settings.php:992
+#: includes/class-rk-settings.php:1391
+#: includes/class-rk-settings.php:1418
+#: includes/class-rk-settings.php:1477
+#: includes/class-rk-settings.php:1517
+#: includes/class-rk-settings.php:1655
+#: includes/class-rk-settings.php:1692
+#: includes/class-rk-settings.php:1718
+#: includes/class-rk-settings.php:1745
+#: includes/class-rk-settings.php:1818
+#: includes/class-rk-store-setup.php:129
 msgid "You are not allowed to do this."
 msgstr ""
 
 #: includes/class-rk-browser-print.php:128
 #: includes/class-rk-browser-print.php:319
 #: includes/class-rk-order-ui.php:431
-#: includes/class-rk-sample-orders.php:703
 msgid "Order not found."
 msgstr ""
 
@@ -251,9 +253,7 @@ msgstr ""
 
 #. translators: %s: order number.
 #: includes/class-rk-browser-print.php:335
-#: includes/class-rk-sample-orders.php:304
-#: includes/class-rk-sample-orders.php:1085
-#: includes/class-rk-settings.php:138
+#: includes/class-rk-settings.php:139
 #, php-format
 msgid "Order #%s"
 msgstr ""
@@ -280,7 +280,6 @@ msgstr ""
 #: includes/class-rk-order-ui.php:178
 #: includes/class-rk-order-ui.php:328
 #: includes/class-rk-order-ui.php:333
-#: includes/class-rk-sample-orders.php:351
 msgid "Receipt"
 msgstr ""
 
@@ -340,7 +339,6 @@ msgstr ""
 
 #: includes/class-rk-browser-print.php:686
 #: includes/class-rk-order-ui.php:278
-#: includes/class-rk-settings.php:867
 msgid "This computer"
 msgstr ""
 
@@ -348,203 +346,206 @@ msgstr ""
 msgid "One-click connect needs an https:// store. Paste a public key instead."
 msgstr ""
 
-#: includes/class-rk-connect.php:181
+#: includes/class-rk-connect.php:180
 msgid "The connection request expired or did not match. Please click Connect ReceiptKit again."
 msgstr ""
 
-#: includes/class-rk-connect.php:184
+#: includes/class-rk-connect.php:183
 msgid "ReceiptKit did not return a connection code."
 msgstr ""
 
-#: includes/class-rk-connect.php:195
+#: includes/class-rk-connect.php:194
 msgid "ReceiptKit returned an unexpected key."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-rk-connect.php:275
+#: includes/class-rk-connect.php:264
 #, php-format
 msgid "ReceiptKit returned HTTP %d."
 msgstr ""
 
-#: includes/class-rk-connect.php:350
+#: includes/class-rk-connect.php:339
 #: includes/class-rk-rule-catalog.php:142
 #: includes/class-rk-rule-catalog.php:145
 msgid "Order receipt"
 msgstr ""
 
 #. translators: %s: organization name.
-#: includes/class-rk-connect.php:403
+#: includes/class-rk-connect.php:392
 #, php-format
 msgid "Connected to ReceiptKit as %s."
 msgstr ""
 
-#: includes/class-rk-connect.php:404
+#: includes/class-rk-connect.php:393
 msgid "Connected to ReceiptKit."
 msgstr ""
 
-#: includes/class-rk-connect.php:406
+#: includes/class-rk-connect.php:395
 msgid "We added an “Order receipt” rule using your new Customer Receipt template. Use its Test print (or the browser sample) to see it, then switch it on."
 msgstr ""
 
-#: includes/class-rk-connect.php:407
+#: includes/class-rk-connect.php:396
 msgid "Your bridges, printers and templates are loaded below."
 msgstr ""
 
-#: includes/class-rk-connect.php:410
+#: includes/class-rk-connect.php:399
+msgid "This store is already connected to ReceiptKit. Nothing changed."
+msgstr ""
+
+#: includes/class-rk-connect.php:401
 msgid "Disconnected from ReceiptKit. Your print rules were kept; connect again to resume printing."
 msgstr ""
 
 #. translators: %s: error message.
-#: includes/class-rk-connect.php:415
-#: includes/class-rk-settings.php:1277
+#: includes/class-rk-connect.php:406
+#: includes/class-rk-settings.php:1361
 #, php-format
 msgid "Could not connect to ReceiptKit: %s"
 msgstr ""
 
-#: includes/class-rk-connect.php:439
-msgid "Design with my real orders"
+#: includes/class-rk-connect.php:437
+msgid "Your templates get your logo, currency and a few example items from your catalog. No customer or order data is shared."
 msgstr ""
 
-#: includes/class-rk-connect.php:440
-msgid "Recommended"
-msgstr ""
-
-#: includes/class-rk-connect.php:441
-msgid "See your receipts with a few of your real orders instead of made-up sample data. You choose and review them next; nothing is sent until you confirm, and customer details are hidden."
-msgstr ""
-
-#: includes/class-rk-connect.php:453
+#: includes/class-rk-connect.php:444
 msgid "Disconnect this store from ReceiptKit? Printing stops until you connect again. Your print rules are kept."
 msgstr ""
 
-#: includes/class-rk-connect.php:456
+#: includes/class-rk-connect.php:447
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:166
-#: includes/class-rk-integration-orderable.php:228
-#: includes/class-rk-integration-orderable.php:346
+#: includes/class-rk-integration-orderable.php:168
+#: includes/class-rk-integration-orderable.php:241
+#: includes/class-rk-integration-orderable.php:359
 msgid "Delivery"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:167
-#: includes/class-rk-integration-orderable.php:229
+#: includes/class-rk-integration-orderable.php:169
+#: includes/class-rk-integration-orderable.php:242
+#: includes/class-rk-store-sample.php:485
 msgid "Pickup"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:168
-#: includes/class-rk-integration-orderable.php:230
+#: includes/class-rk-integration-orderable.php:170
+#: includes/class-rk-integration-orderable.php:243
 msgid "Table"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:220
+#: includes/class-rk-integration-orderable.php:233
 msgid "Orderable"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:224
+#: includes/class-rk-integration-orderable.php:237
 msgid "Orderable service type"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:226
+#: includes/class-rk-integration-orderable.php:239
 msgid "How the customer chose to receive the order."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:235
+#: includes/class-rk-integration-orderable.php:248
 msgid "Orderable ASAP order"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:237
+#: includes/class-rk-integration-orderable.php:250
 msgid "“Yes” when the customer chose “As soon as possible” instead of a time slot."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:239
+#: includes/class-rk-integration-orderable.php:252
 #: includes/class-rk-rule-catalog.php:53
 msgid "Yes"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:240
+#: includes/class-rk-integration-orderable.php:253
 #: includes/class-rk-rule-catalog.php:54
 msgid "No"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:245
+#: includes/class-rk-integration-orderable.php:258
 msgid "Orderable location"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:247
+#: includes/class-rk-integration-orderable.php:260
 msgid "The fulfilment location name (Orderable Pro multi-location)."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:267
+#: includes/class-rk-integration-orderable.php:280
 msgid "Orderable: kitchen ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:268
+#: includes/class-rk-integration-orderable.php:281
 msgid "Print a kitchen ticket for every Orderable order the moment it is paid. Pair with the “Orderable – Kitchen Ticket” template."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:270
+#: includes/class-rk-integration-orderable.php:283
 msgid "Orderable kitchen ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:280
+#: includes/class-rk-integration-orderable.php:293
 msgid "Orderable: delivery ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:281
+#: includes/class-rk-integration-orderable.php:294
 msgid "Print a driver ticket with the address and time slot for delivery orders only. Pair with the “Orderable – Delivery Driver Ticket” template."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:283
+#: includes/class-rk-integration-orderable.php:296
 msgid "Orderable delivery ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:295
+#: includes/class-rk-integration-orderable.php:308
 msgid "Orderable: pickup ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:296
+#: includes/class-rk-integration-orderable.php:309
 msgid "Print a counter ticket with the pickup time for pickup orders only. Pair with the “Orderable – Packing Slip” template."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:298
+#: includes/class-rk-integration-orderable.php:311
 msgid "Orderable pickup ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:310
+#: includes/class-rk-integration-orderable.php:323
 msgid "Orderable: table ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:311
+#: includes/class-rk-integration-orderable.php:324
 msgid "Print a ticket with the table number for QR table orders (Orderable Pro). Pair with the “Orderable – Kitchen Ticket” template."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:313
+#: includes/class-rk-integration-orderable.php:326
 msgid "Orderable table ticket"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:325
+#: includes/class-rk-integration-orderable.php:338
 msgid "Orderable: customer receipt"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:326
+#: includes/class-rk-integration-orderable.php:339
 msgid "Print a priced receipt to hand to the customer or tape to the bag. Pair with the “Orderable – Order Confirmation” template."
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:328
+#: includes/class-rk-integration-orderable.php:341
 msgid "Orderable customer receipt"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:348
+#: includes/class-rk-integration-orderable.php:361
 msgid "Today"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:350
+#: includes/class-rk-integration-orderable.php:363
 msgid "Today 6:30 PM – 7:00 PM"
 msgstr ""
 
-#: includes/class-rk-integration-orderable.php:351
+#: includes/class-rk-integration-orderable.php:364
 msgid "Main Street"
+msgstr ""
+
+#. translators: %s: order number the owner typed.
+#: includes/class-rk-order-picker.php:64
+#, php-format
+msgid "No order #%s found."
 msgstr ""
 
 #: includes/class-rk-order-ui.php:172
@@ -566,7 +567,7 @@ msgid "Refund #%1$s (%2$s)"
 msgstr ""
 
 #: includes/class-rk-order-ui.php:206
-#: includes/class-rk-settings.php:242
+#: includes/class-rk-settings.php:254
 msgid "Printer"
 msgstr ""
 
@@ -588,7 +589,7 @@ msgid "No prints yet."
 msgstr ""
 
 #: includes/class-rk-order-ui.php:280
-#: includes/class-rk-settings.php:241
+#: includes/class-rk-settings.php:253
 msgid "Bridge"
 msgstr ""
 
@@ -662,23 +663,24 @@ msgid "Receipt preview: order #%s"
 msgstr ""
 
 #: includes/class-rk-order-ui.php:597
-#: includes/class-rk-settings.php:243
-#: includes/class-rk-settings.php:798
+#: includes/class-rk-settings.php:255
+#: includes/class-rk-settings.php:871
 msgid "Template"
 msgstr ""
 
 #: includes/class-rk-order-ui.php:598
-#: includes/class-rk-settings.php:838
+#: includes/class-rk-settings.php:911
 msgid "Print…"
 msgstr ""
 
 #: includes/class-rk-order-ui.php:599
-#: includes/class-rk-settings.php:290
+#: includes/class-rk-settings.php:302
+#: includes/class-rk-store-setup.php:103
+#: includes/class-rk-store-setup.php:107
 msgid "Close"
 msgstr ""
 
 #: includes/class-rk-order-ui.php:600
-#: includes/class-rk-sample-orders.php:353
 #: includes/class-rk-settings.php:130
 msgid "Rendering…"
 msgstr ""
@@ -689,20 +691,19 @@ msgid "The preview could not be drawn. You can still open the print page."
 msgstr ""
 
 #: includes/class-rk-order-ui.php:602
-#: includes/class-rk-settings.php:835
+#: includes/class-rk-settings.php:908
 msgid "Previews are drawn in your browser; the order isn’t sent to ReceiptKit."
 msgstr ""
 
 #. translators: 1: template name, 2: order number.
 #: includes/class-rk-order-ui.php:604
-#: includes/class-rk-settings.php:140
+#: includes/class-rk-settings.php:141
 #, php-format
 msgid "%1$s with order #%2$s"
 msgstr ""
 
 #: includes/class-rk-order-ui.php:620
-#: includes/class-rk-sample-orders.php:307
-#: includes/class-rk-settings.php:208
+#: includes/class-rk-settings.php:220
 msgid "Sending…"
 msgstr ""
 
@@ -710,8 +711,8 @@ msgstr ""
 msgid "Opened in a new tab."
 msgstr ""
 
-#: includes/class-rk-plugin.php:110
-#: includes/class-rk-settings.php:701
+#: includes/class-rk-plugin.php:115
+#: includes/class-rk-settings.php:723
 msgid "Settings"
 msgstr ""
 
@@ -789,7 +790,6 @@ msgid "The status the order moved from."
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:67
-#: includes/class-rk-sample-orders.php:322
 msgid "Order"
 msgstr ""
 
@@ -802,7 +802,6 @@ msgid "The grand total, incl. tax & shipping."
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:70
-#: includes/class-rk-sample-orders.php:331
 msgid "Subtotal"
 msgstr ""
 
@@ -811,8 +810,7 @@ msgid "Line-item total before tax/shipping."
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:71
-#: includes/class-rk-sample-orders.php:335
-#: includes/class-rk-settings.php:1699
+#: includes/class-rk-settings.php:1912
 msgid "Tax"
 msgstr ""
 
@@ -829,7 +827,6 @@ msgid "Total shipping charged."
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:73
-#: includes/class-rk-sample-orders.php:332
 msgid "Discount"
 msgstr ""
 
@@ -886,7 +883,6 @@ msgid "How the order was created, e.g. checkout, admin, rest-api."
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:83
-#: includes/class-rk-sample-orders.php:338
 msgid "Customer"
 msgstr ""
 
@@ -928,7 +924,6 @@ msgid "The note left at checkout."
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:93
-#: includes/class-rk-sample-orders.php:330
 msgid "Items"
 msgstr ""
 
@@ -965,7 +960,6 @@ msgid "Does the order have a shipping method/cost?"
 msgstr ""
 
 #: includes/class-rk-rule-catalog.php:102
-#: includes/class-rk-sample-orders.php:342
 msgid "Refund"
 msgstr ""
 
@@ -1115,513 +1109,16 @@ msgstr ""
 msgid "Untitled rule"
 msgstr ""
 
-#: includes/class-rk-sample-orders.php:173
-#: includes/class-rk-sample-orders.php:174
-msgid "Choose sample orders"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:285
-#: includes/class-rk-sample-orders.php:470
 #: includes/class-rk-settings.php:131
 msgid "Loading…"
 msgstr ""
 
-#: includes/class-rk-sample-orders.php:286
 #: includes/class-rk-settings.php:132
 msgid "Error:"
 msgstr ""
 
-#: includes/class-rk-sample-orders.php:288
-msgid "No orders found yet. Sample orders come from your store’s real orders, so come back after your first few orders."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:289
-msgid "No recent orders match these filters."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:290
-msgid "Include"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:291
-msgid "Name in the designer"
-msgstr ""
-
-#. translators: %s: order number.
-#: includes/class-rk-sample-orders.php:293
-#, php-format
-msgid "Include order #%s"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:294
-msgid "Not included"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:295
-msgid "Building the preview…"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:296
-msgid "The sample orders were not sent."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:297
-#: includes/class-rk-settings.php:278
-msgid "Remove"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:298
-#: includes/class-rk-sample-orders.php:482
-#: includes/class-rk-settings.php:1050
-#: includes/class-rk-settings.php:1059
-msgid "Add"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:299
-msgid "Added"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:300
-msgid "For developers: the exact data sent (raw JSON)"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:301
-msgid "hidden"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:302
-msgid "Highlighted values are placeholders: the real values are not sent."
-msgstr ""
-
-#. translators: 1: number of orders selected, 2: the maximum (5).
-#: includes/class-rk-sample-orders.php:306
-#, php-format
-msgid "%1$d of %2$d selected"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:308
-#: includes/class-rk-sample-orders.php:729
-#: includes/class-rk-sample-orders.php:768
-msgid "Select at least one order to send."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:309
-msgid "That order is already in the list."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:310
 #: includes/class-rk-settings.php:134
 msgid "Enter an order number."
-msgstr ""
-
-#. translators: %s: order number being added.
-#: includes/class-rk-sample-orders.php:312
-#, php-format
-msgid "Which order should #%s replace?"
-msgstr ""
-
-#. translators: %d: the maximum number of sample orders (5).
-#: includes/class-rk-sample-orders.php:314
-#, php-format
-msgid "You can send up to %d orders. Choose the one to swap out."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:315
-msgid "Replace this one"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:316
-#: includes/class-rk-sample-orders.php:501
-msgid "Cancel"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:317
-msgid "‹ Newer"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:318
-msgid "Older ›"
-msgstr ""
-
-#. translators: 1: current page, 2: number of pages.
-#: includes/class-rk-sample-orders.php:320
-#, php-format
-msgid "Page %1$d of %2$d"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:321
-msgid "Date"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:323
-#: includes/class-rk-sample-orders.php:336
-msgid "Total"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:324
-#: includes/class-rk-sample-orders.php:490
-msgid "Shipping method"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:325
-msgid "Details"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:326
-msgid "note"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:327
-msgid "extra fields"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:328
-msgid "refund"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:329
-msgid "No shipping"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:333
-msgid "Shipping"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:334
-msgid "Fees"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:337
-msgid "Payment"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:339
-msgid "Ship to"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:340
-msgid "Bill to"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:341
-msgid "Note"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:343
-msgid "Reason"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:344
-msgid "Checking ReceiptKit…"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:345
-msgid "Delete your sample orders from ReceiptKit? Templates that use them go back to their own sample data. Nothing changes in your store."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:346
-msgid "Deleting…"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:347
-#: includes/class-rk-settings.php:196
-msgid "Saved"
-msgstr ""
-
-#. translators: %d: number of orders in the list.
-#: includes/class-rk-sample-orders.php:349
-#, php-format
-msgid "Selected orders (%d)"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:350
-msgid "Preview as"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:352
-msgid "Data sent"
-msgstr ""
-
-#. translators: %s: order number.
-#: includes/class-rk-sample-orders.php:355
-#, php-format
-msgid "Receipt preview for order #%s"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:356
-msgid "Customer details shown as placeholders"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:357
-msgid "Sample orders are off. Turn them on and add this order to your selection? Nothing is sent until you click “Send to ReceiptKit”."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:358
-msgid "The receipt preview is not available right now, so this shows the data sent."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:397
-msgid "Use my store’s orders as sample data"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:399
-msgid "Delete my samples from ReceiptKit"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:402
-msgid "Dismiss"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:407
-msgid "Choose a few of your store’s real orders for the ReceiptKit designer to use as sample data, so your templates preview with real items, prices, notes and extra fields instead of made-up data. Come back here any time to change or delete them."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:408
-msgid "You choose and review every order before anything is sent, and customer details are hidden by default. Nothing is ever sent automatically."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:419
-msgid "Pick up to 5 orders. The ReceiptKit designer uses them as sample data, so you see real items, prices, notes and extra fields while you design."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:426
-msgid "Privacy"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:427
-msgid "Names, email, phone, company and billing/shipping addresses are replaced with placeholders everywhere they appear."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:429
-msgid "Hide customer details"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:431
-msgid "Customer notes, refund reasons and your extra order fields are free text that can contain personal details. Check them below, or hide them."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:433
-msgid "Hide notes and extra fields"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:436
-msgid "Nothing is sent until you click Send."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:437
-msgid "Send to ReceiptKit"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:440
-msgid "Preview with:"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:447
-msgid "Open your templates in ReceiptKit"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:451
-msgid "Hidden details are replaced with placeholders, and each preview shows exactly what is sent. Sample orders are only used for previews in your own templates; nothing is printed or shared."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:454
-#: includes/class-rk-settings.php:693
-msgid "Sample orders"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:455
-msgid "Selected orders"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:456
-msgid "Browse your orders"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:460
-msgid "Suggested from your recent orders for variety: different shipping methods, a customer note, extra fields and a refund where your store has them. Change the list as you like."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:465
-msgid "Start over with suggested orders"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:479
-#: includes/class-rk-settings.php:825
-msgid "Find an order by number"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:481
-#: includes/class-rk-settings.php:826
-msgid "Find order #…"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:487
-msgid "Has a note"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:488
-msgid "Has extra fields"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:489
-msgid "Refunded"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:491
-msgid "Any"
-msgstr ""
-
-#. translators: %s: order number the owner typed.
-#: includes/class-rk-sample-orders.php:566
-#, php-format
-msgid "No order #%s found."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:577
-msgid "Only paid, completed, on-hold or refunded orders can be used as samples."
-msgstr ""
-
-#. translators: %d: number of sample orders already on ReceiptKit.
-#: includes/class-rk-sample-orders.php:675
-#, php-format
-msgid "%d order is on ReceiptKit now. Untick or remove it if you don’t want it, add others from “Browse your orders”, then click “Send to ReceiptKit”."
-msgid_plural "These %d orders are on ReceiptKit now. Untick or remove any you don’t want, add others from “Browse your orders”, then click “Send to ReceiptKit”."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of previously sent orders that were deleted from WooCommerce.
-#: includes/class-rk-sample-orders.php:680
-#, php-format
-msgid "%d order you sent before is no longer in WooCommerce, so it was left out."
-msgid_plural "%d orders you sent before are no longer in WooCommerce, so they were left out."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-rk-sample-orders.php:712
-msgid "This order is too large to use as a sample (over 64 KB of receipt data)."
-msgstr ""
-
-#. translators: %d: maximum number of sample orders (5).
-#: includes/class-rk-sample-orders.php:733
-#, php-format
-msgid "You can send up to %d sample orders."
-msgstr ""
-
-#. translators: %d: order ID.
-#: includes/class-rk-sample-orders.php:749
-#, php-format
-msgid "Order %d was not found."
-msgstr ""
-
-#. translators: %s: order number.
-#: includes/class-rk-sample-orders.php:754
-#, php-format
-msgid "Order #%s is too large to use as a sample (over 64 KB of receipt data)."
-msgstr ""
-
-#. translators: %d: number of sample orders deleted.
-#: includes/class-rk-sample-orders.php:833
-#, php-format
-msgid "Deleted %d sample order from ReceiptKit."
-msgid_plural "Deleted %d sample orders from ReceiptKit."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-rk-sample-orders.php:836
-#: includes/class-rk-sample-orders.php:884
-msgid "No sample orders on ReceiptKit."
-msgstr ""
-
-#. translators: 1: number of sample orders, 2: date they were sent.
-#: includes/class-rk-sample-orders.php:889
-#, php-format
-msgid "%1$d sample order sent %2$s."
-msgid_plural "%1$d sample orders sent %2$s."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: number of sample orders already on ReceiptKit, 2: date they were sent.
-#: includes/class-rk-sample-orders.php:895
-#, php-format
-msgid "Replaces %1$d sample order you sent on %2$s."
-msgid_plural "Replaces the %1$d sample orders you sent on %2$s."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of sample orders.
-#: includes/class-rk-sample-orders.php:902
-#, php-format
-msgid "%d sample order on ReceiptKit."
-msgid_plural "%d sample orders on ReceiptKit."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of sample orders already on ReceiptKit.
-#: includes/class-rk-sample-orders.php:907
-#, php-format
-msgid "Replaces %d sample order already on ReceiptKit."
-msgid_plural "Replaces the %d sample orders already on ReceiptKit."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-rk-sample-orders.php:912
-msgid "Your templates keep the data they already show."
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:1088
-msgid "with note"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:1091
-msgid "with extra fields"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:1094
-msgid "refunded"
-msgstr ""
-
-#. translators: Placeholder first name that replaces a real customer's name in sample orders.
-#: includes/class-rk-sample-orders.php:1284
-msgid "Jane"
-msgstr ""
-
-#. translators: Placeholder last name that replaces a real customer's name in sample orders.
-#: includes/class-rk-sample-orders.php:1286
-msgid "Sample"
-msgstr ""
-
-#. translators: Placeholder company name that replaces a real customer's company in sample orders.
-#: includes/class-rk-sample-orders.php:1288
-msgid "Sample Company"
-msgstr ""
-
-#. translators: Placeholder street address that replaces a real customer's address in sample orders.
-#: includes/class-rk-sample-orders.php:1290
-msgid "123 Main Street"
-msgstr ""
-
-#. translators: Placeholder second address line (apartment, suite) in sample orders.
-#: includes/class-rk-sample-orders.php:1292
-msgid "Apt 4"
-msgstr ""
-
-#. translators: Placeholder city that replaces a real customer's city in sample orders.
-#: includes/class-rk-sample-orders.php:1294
-msgid "Springfield"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:1356
-#: includes/class-rk-sample-orders.php:1367
-#: includes/class-rk-sample-orders.php:1397
-msgid "(hidden)"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:1385
-msgid "Customer note (hidden)"
-msgstr ""
-
-#: includes/class-rk-sample-orders.php:1389
-msgid "Refund reason (hidden)"
 msgstr ""
 
 #: includes/class-rk-settings.php:135
@@ -1629,645 +1126,702 @@ msgid "Choose an order to preview it."
 msgstr ""
 
 #: includes/class-rk-settings.php:136
+msgid "View with sample data"
+msgstr ""
+
+#: includes/class-rk-settings.php:137
 msgid "No recent orders found."
 msgstr ""
 
 #. translators: %s: template name.
-#: includes/class-rk-settings.php:142
+#: includes/class-rk-settings.php:143
 #, php-format
 msgid "%s with sample data"
 msgstr ""
 
-#: includes/class-rk-settings.php:153
+#: includes/class-rk-settings.php:145
+msgid "Loading your templates…"
+msgstr ""
+
+#: includes/class-rk-settings.php:146
+msgid "No WooCommerce templates found."
+msgstr ""
+
+#: includes/class-rk-settings.php:147
+msgid "Pre-selected: templates that still show made-up starter examples. Templates with preview data you chose yourself are not."
+msgstr ""
+
+#: includes/class-rk-settings.php:148
+msgid "Select all"
+msgstr ""
+
+#: includes/class-rk-settings.php:149
+msgid "Select none"
+msgstr ""
+
+#: includes/class-rk-settings.php:150
+msgid "Update selected templates"
+msgstr ""
+
+#: includes/class-rk-settings.php:151
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-rk-settings.php:165
 msgid "Connecting…"
 msgstr ""
 
-#: includes/class-rk-settings.php:154
+#: includes/class-rk-settings.php:166
 msgid "Refreshing…"
 msgstr ""
 
-#: includes/class-rk-settings.php:155
+#: includes/class-rk-settings.php:167
 msgid "Connected — your bridges, printers and templates are loaded below."
 msgstr ""
 
-#: includes/class-rk-settings.php:156
+#: includes/class-rk-settings.php:168
 msgid "Lists refreshed."
 msgstr ""
 
-#: includes/class-rk-settings.php:157
+#: includes/class-rk-settings.php:169
 msgid "Could not connect:"
 msgstr ""
 
-#: includes/class-rk-settings.php:158
+#: includes/class-rk-settings.php:170
 msgid "Enter your public key first."
 msgstr ""
 
-#: includes/class-rk-settings.php:193
+#: includes/class-rk-settings.php:205
 msgid "Preview / Print"
 msgstr ""
 
-#: includes/class-rk-settings.php:194
+#: includes/class-rk-settings.php:206
 msgid "Open a sample receipt with this rule’s template and printer already selected — preview it, or print it from there."
 msgstr ""
 
-#: includes/class-rk-settings.php:195
+#: includes/class-rk-settings.php:207
 msgid "Saving…"
 msgstr ""
 
-#: includes/class-rk-settings.php:197
-msgid "Could not save:"
-msgstr ""
-
-#: includes/class-rk-settings.php:198
-msgid "Add print rule"
-msgstr ""
-
-#: includes/class-rk-settings.php:199
-msgid "Add condition"
-msgstr ""
-
-#: includes/class-rk-settings.php:200
-msgid "Delete rule"
-msgstr ""
-
-#: includes/class-rk-settings.php:201
-msgid "Delete this print rule?"
-msgstr ""
-
-#: includes/class-rk-settings.php:202
-msgid "Duplicate"
-msgstr ""
-
-#: includes/class-rk-settings.php:203
-msgid "Edit"
-msgstr ""
-
-#: includes/class-rk-settings.php:204
-msgid "Done"
-msgstr ""
-
-#: includes/class-rk-settings.php:205
-msgid "Test"
-msgstr ""
-
-#: includes/class-rk-settings.php:206
-msgid "Testing…"
-msgstr ""
-
-#: includes/class-rk-settings.php:207
-msgid "Test print"
+#: includes/class-rk-settings.php:208
+msgid "Saved"
 msgstr ""
 
 #: includes/class-rk-settings.php:209
-msgid "Sent ✓"
+msgid "Could not save:"
 msgstr ""
 
 #: includes/class-rk-settings.php:210
-msgid "Failed:"
+msgid "Add print rule"
 msgstr ""
 
 #: includes/class-rk-settings.php:211
-msgid "Set a bridge, printer and template first"
+msgid "Add condition"
 msgstr ""
 
 #: includes/class-rk-settings.php:212
-msgid "Enabled"
+msgid "Delete rule"
 msgstr ""
 
 #: includes/class-rk-settings.php:213
-msgid "Off"
+msgid "Delete this print rule?"
 msgstr ""
 
 #: includes/class-rk-settings.php:214
-msgid "This rule won’t print — switch it on when you’re ready."
+msgid "Duplicate"
 msgstr ""
 
 #: includes/class-rk-settings.php:215
-msgid "New rules start switched off — set it up, send a test print, then switch it on from the rules table."
+msgid "Edit"
 msgstr ""
 
 #: includes/class-rk-settings.php:216
-msgid "Also add to the order “Print” actions menu"
+msgid "Done"
 msgstr ""
 
 #: includes/class-rk-settings.php:217
-msgid "Only once per order"
+msgid "Test"
 msgstr ""
 
 #: includes/class-rk-settings.php:218
-#: includes/class-rk-settings.php:252
-msgid "When"
+msgid "Testing…"
 msgstr ""
 
 #: includes/class-rk-settings.php:219
-msgid "If"
-msgstr ""
-
-#: includes/class-rk-settings.php:220
-msgid "Then print to"
+msgid "Test print"
 msgstr ""
 
 #: includes/class-rk-settings.php:221
-msgid "Match ALL of these"
+msgid "Sent ✓"
 msgstr ""
 
 #: includes/class-rk-settings.php:222
-msgid "Match ANY of these"
+msgid "Failed:"
 msgstr ""
 
 #: includes/class-rk-settings.php:223
-msgid "Print when"
+msgid "Set a bridge, printer and template first"
 msgstr ""
 
 #: includes/class-rk-settings.php:224
+msgid "Enabled"
+msgstr ""
+
+#: includes/class-rk-settings.php:225
+msgid "Off"
+msgstr ""
+
+#: includes/class-rk-settings.php:226
+msgid "This rule won’t print — switch it on when you’re ready."
+msgstr ""
+
+#: includes/class-rk-settings.php:227
+msgid "New rules start switched off — set it up, send a test print, then switch it on from the rules table."
+msgstr ""
+
+#: includes/class-rk-settings.php:228
+msgid "Also add to the order “Print” actions menu"
+msgstr ""
+
+#: includes/class-rk-settings.php:229
+msgid "Only once per order"
+msgstr ""
+
+#: includes/class-rk-settings.php:230
+#: includes/class-rk-settings.php:264
+msgid "When"
+msgstr ""
+
+#: includes/class-rk-settings.php:231
+msgid "If"
+msgstr ""
+
+#: includes/class-rk-settings.php:232
+msgid "Then print to"
+msgstr ""
+
+#: includes/class-rk-settings.php:233
+msgid "Match ALL of these"
+msgstr ""
+
+#: includes/class-rk-settings.php:234
+msgid "Match ANY of these"
+msgstr ""
+
+#: includes/class-rk-settings.php:235
+msgid "Print when"
+msgstr ""
+
+#: includes/class-rk-settings.php:236
 msgid "No conditions configured"
 msgstr ""
 
 #. translators: %s: order status label, e.g. "Processing".
-#: includes/class-rk-settings.php:226
+#: includes/class-rk-settings.php:238
 #, php-format
 msgid "This rule prints every time an order changes to %s."
 msgstr ""
 
-#: includes/class-rk-settings.php:227
+#: includes/class-rk-settings.php:239
 msgid "This rule prints every time an order is refunded."
 msgstr ""
 
-#: includes/class-rk-settings.php:228
+#: includes/class-rk-settings.php:240
 msgid "This rule prints every time an order is created."
 msgstr ""
 
-#: includes/class-rk-settings.php:229
+#: includes/class-rk-settings.php:241
 msgid "This rule prints only when you run it from the order’s “Actions” menu."
 msgstr ""
 
-#: includes/class-rk-settings.php:230
+#: includes/class-rk-settings.php:242
 msgid "Add a condition to limit it to only some orders."
 msgstr ""
 
-#: includes/class-rk-settings.php:231
-#: includes/class-rk-settings.php:1047
+#: includes/class-rk-settings.php:243
+#: includes/class-rk-settings.php:1121
 msgid "Field"
 msgstr ""
 
-#: includes/class-rk-settings.php:232
+#: includes/class-rk-settings.php:244
 msgid "Condition"
 msgstr ""
 
-#: includes/class-rk-settings.php:233
+#: includes/class-rk-settings.php:245
 msgid "Value"
 msgstr ""
 
-#: includes/class-rk-settings.php:234
+#: includes/class-rk-settings.php:246
 msgid "— Choose a field —"
 msgstr ""
 
-#: includes/class-rk-settings.php:235
+#: includes/class-rk-settings.php:247
 msgid "— Select a template —"
 msgstr ""
 
-#: includes/class-rk-settings.php:236
+#: includes/class-rk-settings.php:248
 msgid "— Select a printer —"
 msgstr ""
 
-#: includes/class-rk-settings.php:237
+#: includes/class-rk-settings.php:249
 msgid "— Select a bridge —"
 msgstr ""
 
-#: includes/class-rk-settings.php:238
+#: includes/class-rk-settings.php:250
 msgid "to"
 msgstr ""
 
-#: includes/class-rk-settings.php:239
+#: includes/class-rk-settings.php:251
 msgid "Copies"
 msgstr ""
 
-#: includes/class-rk-settings.php:240
+#: includes/class-rk-settings.php:252
 msgid "Cash drawer"
 msgstr ""
 
-#: includes/class-rk-settings.php:244
+#: includes/class-rk-settings.php:256
 msgid "Print destination"
 msgstr ""
 
-#: includes/class-rk-settings.php:245
+#: includes/class-rk-settings.php:257
 msgid "Start from a recipe"
 msgstr ""
 
-#: includes/class-rk-settings.php:246
+#: includes/class-rk-settings.php:258
 msgid "Rule name"
 msgstr ""
 
-#: includes/class-rk-settings.php:247
+#: includes/class-rk-settings.php:259
 msgid "New print rule"
 msgstr ""
 
-#: includes/class-rk-settings.php:248
+#: includes/class-rk-settings.php:260
 msgid "Edit print rule"
 msgstr ""
 
-#: includes/class-rk-settings.php:249
+#: includes/class-rk-settings.php:261
 msgid "No print rules yet"
 msgstr ""
 
-#: includes/class-rk-settings.php:250
+#: includes/class-rk-settings.php:262
 msgid "A print rule decides what prints, where, and when. Add your first one, or start from a ready-made recipe."
 msgstr ""
 
-#: includes/class-rk-settings.php:251
+#: includes/class-rk-settings.php:263
 msgid "Rule"
 msgstr ""
 
-#: includes/class-rk-settings.php:253
+#: includes/class-rk-settings.php:265
 msgid "Prints to"
 msgstr ""
 
-#: includes/class-rk-settings.php:254
+#: includes/class-rk-settings.php:266
 msgid "Status"
 msgstr ""
 
-#: includes/class-rk-settings.php:255
+#: includes/class-rk-settings.php:267
 msgid "Actions"
 msgstr ""
 
-#: includes/class-rk-settings.php:256
+#: includes/class-rk-settings.php:268
 msgid "No printer set"
 msgstr ""
 
-#: includes/class-rk-settings.php:258
+#: includes/class-rk-settings.php:270
 msgid "Disabled"
 msgstr ""
 
-#: includes/class-rk-settings.php:259
+#: includes/class-rk-settings.php:271
 msgid "Not ready"
 msgstr ""
 
 #. translators: %s: a natural-language list of what's missing, e.g. "bridge, printer and template".
-#: includes/class-rk-settings.php:261
+#: includes/class-rk-settings.php:273
 #, php-format
 msgid "Select a %s"
 msgstr ""
 
-#: includes/class-rk-settings.php:262
+#: includes/class-rk-settings.php:274
 msgid "and"
 msgstr ""
 
-#: includes/class-rk-settings.php:263
+#: includes/class-rk-settings.php:275
 msgid "bridge"
 msgstr ""
 
-#: includes/class-rk-settings.php:264
+#: includes/class-rk-settings.php:276
 msgid "printer"
 msgstr ""
 
-#: includes/class-rk-settings.php:265
+#: includes/class-rk-settings.php:277
 msgid "template"
 msgstr ""
 
-#: includes/class-rk-settings.php:266
+#: includes/class-rk-settings.php:278
 msgid "⚠ Unavailable template"
 msgstr ""
 
-#: includes/class-rk-settings.php:267
+#: includes/class-rk-settings.php:279
 msgid "Template unavailable"
 msgstr ""
 
-#: includes/class-rk-settings.php:268
+#: includes/class-rk-settings.php:280
 msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
 msgstr ""
 
-#: includes/class-rk-settings.php:269
+#: includes/class-rk-settings.php:281
 msgid "Choose a template and printer"
 msgstr ""
 
-#: includes/class-rk-settings.php:270
+#: includes/class-rk-settings.php:282
 msgid "Bridge online"
 msgstr ""
 
-#: includes/class-rk-settings.php:271
+#: includes/class-rk-settings.php:283
 msgid "Bridge offline — start the Receipt Bridge app"
 msgstr ""
 
-#: includes/class-rk-settings.php:272
+#: includes/class-rk-settings.php:284
 msgid "One bridge on your account"
 msgstr ""
 
-#: includes/class-rk-settings.php:273
+#: includes/class-rk-settings.php:285
 msgid "No printers on this bridge."
 msgstr ""
 
-#: includes/class-rk-settings.php:274
+#: includes/class-rk-settings.php:286
 msgid "Connect your account above to load your bridges, printers and templates."
 msgstr ""
 
-#: includes/class-rk-settings.php:275
+#: includes/class-rk-settings.php:287
 msgid "This rule WOULD print for the tested order."
 msgstr ""
 
-#: includes/class-rk-settings.php:276
+#: includes/class-rk-settings.php:288
 msgid "This rule would NOT print for the tested order."
 msgstr ""
 
-#: includes/class-rk-settings.php:277
+#: includes/class-rk-settings.php:289
 msgid "No recent order found to test against."
 msgstr ""
 
-#: includes/class-rk-settings.php:279
+#: includes/class-rk-settings.php:290
+msgid "Remove"
+msgstr ""
+
+#: includes/class-rk-settings.php:291
 msgid "Manual (order action)"
 msgstr ""
 
 #. translators: %s: order status label, e.g. "Processing".
-#: includes/class-rk-settings.php:281
+#: includes/class-rk-settings.php:293
 #, php-format
 msgid "Order → %s"
 msgstr ""
 
-#: includes/class-rk-settings.php:282
+#: includes/class-rk-settings.php:294
 msgid "Order refunded"
 msgstr ""
 
-#: includes/class-rk-settings.php:283
+#: includes/class-rk-settings.php:295
 msgid "Order created"
 msgstr ""
 
 #. translators: %d: number of conditions on a print rule.
-#: includes/class-rk-settings.php:285
+#: includes/class-rk-settings.php:297
 #, php-format
 msgid "Conditions: %d"
 msgstr ""
 
-#: includes/class-rk-settings.php:286
-#: includes/class-rk-settings.php:1127
+#: includes/class-rk-settings.php:298
+#: includes/class-rk-settings.php:1211
 msgid "Refresh lists"
 msgstr ""
 
-#: includes/class-rk-settings.php:287
+#: includes/class-rk-settings.php:299
 msgid "(untitled rule)"
 msgstr ""
 
 #. translators: %s: name of the print rule being duplicated.
-#: includes/class-rk-settings.php:289
+#: includes/class-rk-settings.php:301
 #, php-format
 msgid "%s (copy)"
 msgstr ""
 
-#: includes/class-rk-settings.php:291
+#: includes/class-rk-settings.php:303
 msgid "e.g. Order receipt"
 msgstr ""
 
-#: includes/class-rk-settings.php:292
+#: includes/class-rk-settings.php:304
 msgid "Test against a recent order"
 msgstr ""
 
 #. translators: %s: order number.
-#: includes/class-rk-settings.php:294
+#: includes/class-rk-settings.php:306
 #, php-format
 msgid "(order %s)"
 msgstr ""
 
-#: includes/class-rk-settings.php:295
+#: includes/class-rk-settings.php:307
 msgid "Error"
 msgstr ""
 
-#: includes/class-rk-settings.php:499
+#: includes/class-rk-settings.php:520
 msgid "(a list of values)"
 msgstr ""
 
-#: includes/class-rk-settings.php:604
+#: includes/class-rk-settings.php:625
 msgid "Automatically print WooCommerce orders and refunds to a Star Micronics, Epson, Rongta, Munbyn, or ESC/POS-compatible thermal printer — designed templates, sub-second printing, driven by rules you control."
 msgstr ""
 
-#: includes/class-rk-settings.php:608
+#: includes/class-rk-settings.php:629
 msgid "Connected to ReceiptKit"
 msgstr ""
 
 #. translators: %s: organization name.
-#: includes/class-rk-settings.php:613
+#: includes/class-rk-settings.php:634
 #, php-format
 msgid "Connected · %s"
 msgstr ""
 
-#: includes/class-rk-settings.php:615
+#: includes/class-rk-settings.php:636
+#: includes/class-rk-store-setup.php:83
 msgid "Connected"
 msgstr ""
 
-#: includes/class-rk-settings.php:654
+#: includes/class-rk-settings.php:677
 msgid "Connect your ReceiptKit account to start printing"
 msgstr ""
 
-#: includes/class-rk-settings.php:656
-msgid "One click links this store to ReceiptKit: sign in (or create a free account), and we set up your key and two receipt templates for you. Then build print rules that send WooCommerce orders to your receipt printer."
+#: includes/class-rk-settings.php:679
+msgid "Sign in or create a free account. We’ll set up your receipt templates; then add rules to print your orders."
 msgstr ""
 
-#: includes/class-rk-settings.php:658
-#: includes/class-rk-settings.php:989
+#: includes/class-rk-settings.php:681
+#: includes/class-rk-settings.php:1063
 msgid "Connect with ReceiptKit"
 msgstr ""
 
-#: includes/class-rk-settings.php:661
+#: includes/class-rk-settings.php:684
 msgid "Already have a public key?"
 msgstr ""
 
-#: includes/class-rk-settings.php:662
+#: includes/class-rk-settings.php:685
 msgid "Paste it instead"
 msgstr ""
 
-#: includes/class-rk-settings.php:665
+#: includes/class-rk-settings.php:688
 msgid "Paste your public key to link this store, then build print rules that send WooCommerce orders to your receipt printer. (One-click connect needs an https:// store.)"
 msgstr ""
 
-#: includes/class-rk-settings.php:666
+#: includes/class-rk-settings.php:689
 msgid "Connect ReceiptKit"
 msgstr ""
 
-#: includes/class-rk-settings.php:691
-#: includes/class-rk-settings.php:1096
+#: includes/class-rk-settings.php:714
+#: includes/class-rk-settings.php:1180
 msgid "Print rules"
 msgstr ""
 
-#: includes/class-rk-settings.php:692
-#: includes/class-rk-settings.php:758
-#: includes/class-rk-settings.php:804
+#: includes/class-rk-settings.php:715
+#: includes/class-rk-settings.php:806
+#: includes/class-rk-settings.php:877
 msgid "Templates"
 msgstr ""
 
-#: includes/class-rk-settings.php:694
-#: includes/class-rk-settings.php:862
+#: includes/class-rk-settings.php:716
+#: includes/class-rk-settings.php:934
 msgid "Printers & bridges"
 msgstr ""
 
-#: includes/class-rk-settings.php:698
+#: includes/class-rk-settings.php:720
 msgid "Connect"
 msgstr ""
 
-#: includes/class-rk-settings.php:705
+#: includes/class-rk-settings.php:725
 msgid "ReceiptKit sections"
 msgstr ""
 
-#: includes/class-rk-settings.php:708
-msgid "New"
-msgstr ""
-
-#: includes/class-rk-settings.php:759
+#: includes/class-rk-settings.php:807
 msgid "The receipts, tickets and slips on your ReceiptKit account. Pick one to preview it with sample data or one of your orders. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list."
 msgstr ""
 
-#: includes/class-rk-settings.php:761
+#: includes/class-rk-settings.php:809
 msgid "+ New from the gallery"
 msgstr ""
 
-#: includes/class-rk-settings.php:762
+#: includes/class-rk-settings.php:810
 msgid "Refresh"
 msgstr ""
 
-#: includes/class-rk-settings.php:767
+#: includes/class-rk-settings.php:822
+msgid "Update previews from my store"
+msgstr ""
+
+#: includes/class-rk-settings.php:823
+msgid "Refreshes your WooCommerce templates’ preview data with your store’s currency, date format, tax names and a few example items from your catalog. Your designs aren’t changed, and no customer or order data is included."
+msgstr ""
+
+#: includes/class-rk-settings.php:834
+msgid "Add the latest starter templates"
+msgstr ""
+
+#: includes/class-rk-settings.php:835
+msgid "Adds new copies of the latest Customer Receipt and Kitchen Ticket designs, with your store’s logo, currency and a few example items from your catalog. Your existing templates and print rules aren’t changed, and no customer or order data is included."
+msgstr ""
+
+#: includes/class-rk-settings.php:840
 msgid "No templates yet"
 msgstr ""
 
-#: includes/class-rk-settings.php:768
+#: includes/class-rk-settings.php:841
 msgid "A template is the design of a receipt — logo, line items, totals, QR codes, whatever you want on the paper. Start from a WooCommerce starter in the gallery: it is already mapped to the order fields this plugin sends, so it prints correctly without editing."
 msgstr ""
 
-#: includes/class-rk-settings.php:769
+#: includes/class-rk-settings.php:842
 msgid "Open the WooCommerce gallery"
 msgstr ""
 
 #. translators: %d: number of rules.
-#: includes/class-rk-settings.php:810
+#: includes/class-rk-settings.php:883
 #, php-format
 msgid "Used by %d rule"
 msgid_plural "Used by %d rules"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-rk-settings.php:818
+#: includes/class-rk-settings.php:891
 msgid "Show with:"
 msgstr ""
 
-#: includes/class-rk-settings.php:819
+#: includes/class-rk-settings.php:892
 msgid "Sample data"
 msgstr ""
 
-#: includes/class-rk-settings.php:820
+#: includes/class-rk-settings.php:893
 msgid "An order"
 msgstr ""
 
-#: includes/class-rk-settings.php:827
+#: includes/class-rk-settings.php:898
+msgid "Find an order by number"
+msgstr ""
+
+#: includes/class-rk-settings.php:899
+msgid "Find order #…"
+msgstr ""
+
+#: includes/class-rk-settings.php:900
 msgid "Show"
 msgstr ""
 
-#: includes/class-rk-settings.php:829
+#: includes/class-rk-settings.php:902
 msgid "or a recent order"
 msgstr ""
 
-#: includes/class-rk-settings.php:830
+#: includes/class-rk-settings.php:903
 msgid "— Choose an order —"
 msgstr ""
 
-#: includes/class-rk-settings.php:839
+#: includes/class-rk-settings.php:912
 msgid "Edit in ReceiptKit"
 msgstr ""
 
-#: includes/class-rk-settings.php:840
-msgid "Add the chosen order to your sample orders (nothing is sent until you click Send there)"
+#: includes/class-rk-settings.php:935
+msgid "Two ways to print. With the browser’s print dialog: click Print and choose any printer on the computer you’re using. With the free Receipt Bridge: receipts go straight to your receipt printer with no dialog, automatically when a print rule matches and whenever you click Print."
 msgstr ""
 
-#: includes/class-rk-settings.php:840
-msgid "Use as sample"
+#: includes/class-rk-settings.php:939
+msgid "Browser print dialog"
 msgstr ""
 
-#: includes/class-rk-settings.php:863
-msgid "Where receipts can go. Anything on this computer prints through the browser; printers behind a Receipt Bridge print automatically, with no dialog."
-msgstr ""
-
-#: includes/class-rk-settings.php:868
+#: includes/class-rk-settings.php:940
 msgid "Always available"
 msgstr ""
 
-#: includes/class-rk-settings.php:869
-msgid "Any printer installed on this computer, through the browser’s print dialog — pick it when you print an order. No bridge needed."
+#: includes/class-rk-settings.php:941
+msgid "Click Print on an order and choose any printer installed on the computer you’re using. The print dialog opens each time. No bridge needed."
 msgstr ""
 
-#: includes/class-rk-settings.php:874
-msgid "Print automatically with a Receipt Bridge"
+#: includes/class-rk-settings.php:946
+msgid "Print straight to your receipt printer with a Receipt Bridge"
 msgstr ""
 
-#: includes/class-rk-settings.php:875
-msgid "The free Receipt Bridge runs on a Windows PC, Mac or Raspberry Pi next to your thermal printer. When a print rule matches an order, the bridge prints it in under a second — no dialog, nobody at the computer. Browser printing stays free and unlimited either way."
+#: includes/class-rk-settings.php:947
+msgid "Install the free Receipt Bridge on this computer, or on any Windows PC, Mac or Raspberry Pi connected to your receipt printer. Orders then print in under a second with no dialog: automatically when a print rule matches, or when you click Print on an order, even from another computer or your phone. Browser printing stays free and unlimited either way."
 msgstr ""
 
-#: includes/class-rk-settings.php:877
+#: includes/class-rk-settings.php:949
 msgid "Get the bridge"
 msgstr ""
 
-#: includes/class-rk-settings.php:878
-#: includes/class-rk-settings.php:1224
+#: includes/class-rk-settings.php:950
+#: includes/class-rk-settings.php:1308
 msgid "Read the 5-minute setup guide"
 msgstr ""
 
-#: includes/class-rk-settings.php:881
+#: includes/class-rk-settings.php:953
 msgid "Receipt Bridges"
 msgstr ""
 
 #. translators: %s: downloads page URL.
-#: includes/class-rk-settings.php:886
+#: includes/class-rk-settings.php:958
 #, php-format
 msgid "Status is live from your bridges. Add another printer or bridge from the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard</a>."
 msgstr ""
 
-#: includes/class-rk-settings.php:925
+#: includes/class-rk-settings.php:997
 #: includes/class-rk-template-cache.php:49
 msgid "No template selected."
 msgstr ""
 
-#: includes/class-rk-settings.php:976
+#: includes/class-rk-settings.php:1048
 msgid "Connection"
 msgstr ""
 
-#: includes/class-rk-settings.php:980
+#: includes/class-rk-settings.php:1052
 msgid "Switch to a different account"
 msgstr ""
 
-#: includes/class-rk-settings.php:984
+#: includes/class-rk-settings.php:1059
 msgid "Switching signs you in to ReceiptKit and lets you pick another organization; the current key is replaced. Disconnecting keeps your print rules."
 msgstr ""
 
-#: includes/class-rk-settings.php:986
+#: includes/class-rk-settings.php:1061
 msgid "Sign in or create a free account; we create the key for you."
 msgstr ""
 
-#: includes/class-rk-settings.php:1003
+#: includes/class-rk-settings.php:1077
 msgid "Change the key manually"
 msgstr ""
 
-#: includes/class-rk-settings.php:1003
+#: includes/class-rk-settings.php:1077
 msgid "Paste a public key instead"
 msgstr ""
 
-#: includes/class-rk-settings.php:1005
+#: includes/class-rk-settings.php:1079
 msgid "ReceiptKit public key"
 msgstr ""
 
 #. translators: %s: URL to the API keys settings page.
-#: includes/class-rk-settings.php:1011
+#: includes/class-rk-settings.php:1085
 #, php-format
-msgid "Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard → API Keys</a>. Safe to store here: it can print, read printer status and manage this store’s sample orders, and it can’t see or change anything else in your ReceiptKit account."
+msgid "Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard → API Keys</a>. Safe to store here: it can print and read printer status, and it can’t see or change anything else in your ReceiptKit account."
 msgstr ""
 
-#: includes/class-rk-settings.php:1019
+#: includes/class-rk-settings.php:1093
 msgid "Extra order fields"
 msgstr ""
 
-#: includes/class-rk-settings.php:1021
+#: includes/class-rk-settings.php:1095
 msgid "Order meta keys to print"
 msgstr ""
 
-#: includes/class-rk-settings.php:1024
+#: includes/class-rk-settings.php:1098
 msgid "One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}."
 msgstr ""
 
 #. translators: %d: number of order fields found.
-#: includes/class-rk-settings.php:1032
+#: includes/class-rk-settings.php:1106
 #, php-format
 msgid "Fields found on your recent orders (%d)"
 msgid_plural "Fields found on your recent orders (%d)"
@@ -2275,141 +1829,158 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of recent orders scanned.
-#: includes/class-rk-settings.php:1038
+#: includes/class-rk-settings.php:1112
 #, php-format
 msgid "Read from your last %d order and shown only here. Nothing is sent until you add a field and save."
 msgid_plural "Read from your last %d orders and shown only here. Nothing is sent until you add a field and save."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-rk-settings.php:1042
+#: includes/class-rk-settings.php:1116
 msgid "No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them."
 msgstr ""
 
-#: includes/class-rk-settings.php:1048
+#: includes/class-rk-settings.php:1122
 msgid "Example"
 msgstr ""
 
-#: includes/class-rk-settings.php:1049
+#: includes/class-rk-settings.php:1123
 msgid "On orders"
 msgstr ""
 
-#: includes/class-rk-settings.php:1059
+#: includes/class-rk-settings.php:1124
+#: includes/class-rk-settings.php:1133
+msgid "Add"
+msgstr ""
+
+#: includes/class-rk-settings.php:1133
 msgid "Added: save to keep"
 msgstr ""
 
-#: includes/class-rk-settings.php:1067
+#: includes/class-rk-settings.php:1141
+msgid "Line items"
+msgstr ""
+
+#: includes/class-rk-settings.php:1146
+msgid "Don’t repeat options that are already in the product name"
+msgstr ""
+
+#: includes/class-rk-settings.php:1148
+msgid "Example: for “Ramen - Small”, the “Size: Small” line is left out because the name already says it. Other options and add-ons still print. WooCommerce’s order emails do the same."
+msgstr ""
+
+#: includes/class-rk-settings.php:1151
 msgid "Advanced"
 msgstr ""
 
-#: includes/class-rk-settings.php:1069
+#: includes/class-rk-settings.php:1153
 msgid "ReceiptKit URL"
 msgstr ""
 
-#: includes/class-rk-settings.php:1071
+#: includes/class-rk-settings.php:1155
 msgid "Leave as the default unless directed otherwise."
 msgstr ""
 
-#: includes/class-rk-settings.php:1075
+#: includes/class-rk-settings.php:1159
 msgid "Save"
 msgstr ""
 
-#: includes/class-rk-settings.php:1075
+#: includes/class-rk-settings.php:1159
 msgid "Save & connect"
 msgstr ""
 
-#: includes/class-rk-settings.php:1080
+#: includes/class-rk-settings.php:1164
 msgid "Setup guide"
 msgstr ""
 
-#: includes/class-rk-settings.php:1097
+#: includes/class-rk-settings.php:1181
 msgid "Decide what prints, where, and when. Each rule runs when an order event happens, checks any conditions you set against the order’s data, then prints one or more receipts. Changes save automatically."
 msgstr ""
 
-#: includes/class-rk-settings.php:1106
+#: includes/class-rk-settings.php:1190
 msgid "No print rules configured yet. Enable JavaScript to add rules."
 msgstr ""
 
-#: includes/class-rk-settings.php:1110
+#: includes/class-rk-settings.php:1194
 msgid "enabled"
 msgstr ""
 
-#: includes/class-rk-settings.php:1110
+#: includes/class-rk-settings.php:1194
 msgid "disabled"
 msgstr ""
 
-#: includes/class-rk-settings.php:1113
+#: includes/class-rk-settings.php:1197
 msgid "Enable JavaScript to edit these rules."
 msgstr ""
 
-#: includes/class-rk-settings.php:1177
+#: includes/class-rk-settings.php:1261
 msgid "Print your first receipt in about two minutes — no printer software needed. Add the Receipt Bridge later for automatic printing."
 msgstr ""
 
-#: includes/class-rk-settings.php:1181
+#: includes/class-rk-settings.php:1265
 msgid "Create your ReceiptKit account"
 msgstr ""
 
 #. translators: %s: receiptkit.io URL.
-#: includes/class-rk-settings.php:1184
+#: includes/class-rk-settings.php:1268
 #, php-format
 msgid "Sign up free at <a href=\"%s\" target=\"_blank\" rel=\"noopener\">receiptkit.io</a>."
 msgstr ""
 
-#: includes/class-rk-settings.php:1188
+#: includes/class-rk-settings.php:1272
 msgid "Create a receipt template"
 msgstr ""
 
 #. translators: %s: templates page URL.
-#: includes/class-rk-settings.php:1191
+#: includes/class-rk-settings.php:1275
 #, php-format
 msgid "Design your receipt in the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">template editor</a>, or start from a ready-made \"WooCommerce Order\" or \"WooCommerce Refund\" template in the gallery."
 msgstr ""
 
-#: includes/class-rk-settings.php:1195
+#: includes/class-rk-settings.php:1279
 msgid "Paste your public key above"
 msgstr ""
 
 #. translators: %s: API keys page URL.
-#: includes/class-rk-settings.php:1198
+#: includes/class-rk-settings.php:1282
 #, php-format
 msgid "Copy your public key from <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Settings → API Keys</a>, paste it into the Connection field above, and save."
 msgstr ""
 
-#: includes/class-rk-settings.php:1202
+#: includes/class-rk-settings.php:1286
 msgid "Print your first receipt from your browser"
 msgstr ""
 
 #. translators: %s: sample print page URL.
-#: includes/class-rk-settings.php:1206
+#: includes/class-rk-settings.php:1290
 #, php-format
 msgid "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">Print a sample receipt</a> to any printer installed on this computer, or open any order and click Print in its ReceiptKit box."
 msgstr ""
 
-#: includes/class-rk-settings.php:1210
+#: includes/class-rk-settings.php:1294
 msgid "Once connected, print a sample receipt to any printer installed on this computer, or open any order and click Print in its ReceiptKit box."
 msgstr ""
 
-#: includes/class-rk-settings.php:1213
+#: includes/class-rk-settings.php:1297
 msgid "Optional: install a Receipt Bridge for automatic printing"
 msgstr ""
 
 #. translators: %s: downloads page URL.
-#: includes/class-rk-settings.php:1216
+#: includes/class-rk-settings.php:1300
 #, php-format
 msgid "Download the free <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Receipt Bridge</a> onto the computer or Raspberry Pi next to your receipt printer, then add a print rule. Orders then print by themselves — no dialog, no clicks."
 msgstr ""
 
-#: includes/class-rk-settings.php:1223
+#: includes/class-rk-settings.php:1307
 msgid "Create your free account →"
 msgstr ""
 
-#: includes/class-rk-settings.php:1271
+#: includes/class-rk-settings.php:1355
 msgid "Not connected yet. Connect with ReceiptKit below, or paste a public key and save."
 msgstr ""
 
 #. translators: %d: number of bridges.
-#: includes/class-rk-settings.php:1286
+#: includes/class-rk-settings.php:1370
 #, php-format
 msgid "%d bridge"
 msgid_plural "%d bridges"
@@ -2417,7 +1988,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of printers.
-#: includes/class-rk-settings.php:1291
+#: includes/class-rk-settings.php:1375
 #, php-format
 msgid "%d printer"
 msgid_plural "%d printers"
@@ -2425,36 +1996,36 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: bridge count, e.g. "2 bridges", 2: printer count, e.g. "3 printers".
-#: includes/class-rk-settings.php:1296
+#: includes/class-rk-settings.php:1380
 #, php-format
 msgid "Connected to ReceiptKit — %1$s and %2$s available."
 msgstr ""
 
-#: includes/class-rk-settings.php:1314
+#: includes/class-rk-settings.php:1398
 msgid "Invalid rules payload."
 msgstr ""
 
-#: includes/class-rk-settings.php:1341
-#: includes/class-rk-settings.php:1400
+#: includes/class-rk-settings.php:1425
+#: includes/class-rk-settings.php:1484
 msgid "Invalid rule payload."
 msgstr ""
 
-#: includes/class-rk-settings.php:1405
+#: includes/class-rk-settings.php:1489
 msgid "This rule needs a printer and a template before it can be tested."
 msgstr ""
 
-#: includes/class-rk-settings.php:1444
+#: includes/class-rk-settings.php:1528
 msgid "Enter a valid key (it starts with rk_pub_ or rk_live_)."
 msgstr ""
 
 #. translators: 1: recommended printer model pre-wrapped in <strong>, 2: supported-printers docs URL.
-#: includes/class-rk-settings.php:1477
+#: includes/class-rk-settings.php:1566
 #, php-format
 msgid "Recommended printer: %1$s — the model we run in production. We have also tested the Star TSP100/TSP143 series, Epson TM-T88 series, Rongta RP326, and Munbyn 80mm printers end-to-end, and most other ESC/POS-compatible printers are supported. Look up your model in the <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">printer compatibility matrix</a>. Printer not working? Tell us with the “Using a different printer?” form below; we prioritize support by demand and will contact you once it’s added."
 msgstr ""
 
 #. translators: %d: number of browser prints in the last 7 days.
-#: includes/class-rk-settings.php:1518
+#: includes/class-rk-settings.php:1633
 #, php-format
 msgid "You printed %d receipt by hand this week."
 msgid_plural "You printed %d receipts by hand this week."
@@ -2462,103 +2033,269 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: bridge download URL, 2: dismiss URL.
-#: includes/class-rk-settings.php:1525
+#: includes/class-rk-settings.php:1640
 #, php-format
 msgid "Install the free Receipt Bridge and they print themselves the moment an order comes in — no dialog, nobody at the computer. The first 500 automatic prints every month are free, and browser printing stays free and unlimited. <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">Get the bridge</a> · <a href=\"%2$s\">Remind me later</a>"
 msgstr ""
 
 #. translators: 1: template gallery URL, 2: Orderable docs URL.
-#: includes/class-rk-settings.php:1562
+#: includes/class-rk-settings.php:1768
 #, php-format
 msgid "<strong>Orderable detected.</strong> Service type, delivery/pickup date and time slot, location, table number and tip are available in your templates as {{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}} and {{tip}} — nothing to configure. Start from the <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">“Orderable” templates in the gallery</a> and the “Orderable” recipes below. <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">Orderable setup guide</a>."
 msgstr ""
 
-#: includes/class-rk-settings.php:1576
+#: includes/class-rk-settings.php:1786
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-rk-settings.php:1787
 msgid "Using a different printer?"
 msgstr ""
 
-#: includes/class-rk-settings.php:1577
+#: includes/class-rk-settings.php:1788
 msgid "ReceiptKit prints to Star Micronics, Epson, Rongta, Munbyn, and most ESC/POS-compatible thermal printers. If yours isn’t working or isn’t covered, tell us what you have — we add printer support based on demand, and we will email you when yours is supported."
 msgstr ""
 
-#: includes/class-rk-settings.php:1584
+#: includes/class-rk-settings.php:1795
 msgid "Printer make & model"
 msgstr ""
 
-#: includes/class-rk-settings.php:1585
+#: includes/class-rk-settings.php:1796
 msgid "e.g. Epson TM-T20III"
 msgstr ""
 
-#: includes/class-rk-settings.php:1587
+#: includes/class-rk-settings.php:1798
 msgid "Orders per month"
 msgstr ""
 
-#: includes/class-rk-settings.php:1588
+#: includes/class-rk-settings.php:1799
 msgid "e.g. 300"
 msgstr ""
 
-#: includes/class-rk-settings.php:1590
+#: includes/class-rk-settings.php:1801
 msgid "Your email"
 msgstr ""
 
-#: includes/class-rk-settings.php:1593
+#: includes/class-rk-settings.php:1804
 msgid "Anything else?"
 msgstr ""
 
-#: includes/class-rk-settings.php:1597
+#: includes/class-rk-settings.php:1808
 msgid "Request printer support"
 msgstr ""
 
-#: includes/class-rk-settings.php:1617
+#: includes/class-rk-settings.php:1828
 msgid "Please provide a printer model and a valid email."
 msgstr ""
 
-#: includes/class-rk-settings.php:1683
+#: includes/class-rk-settings.php:1896
 msgid "Processing"
 msgstr ""
 
-#: includes/class-rk-settings.php:1684
+#: includes/class-rk-settings.php:1897
+#: includes/class-rk-store-sample.php:520
 msgid "Local pickup"
 msgstr ""
 
-#: includes/class-rk-settings.php:1686
-#: includes/class-rk-settings.php:1748
+#: includes/class-rk-settings.php:1899
+#: includes/class-rk-settings.php:1970
 msgid "Sample Widget"
 msgstr ""
 
-#: includes/class-rk-settings.php:1687
+#: includes/class-rk-settings.php:1900
 msgid "Sample Gadget"
 msgstr ""
 
-#: includes/class-rk-settings.php:1702
-#: includes/class-rk-settings.php:1751
+#: includes/class-rk-settings.php:1922
+#: includes/class-rk-settings.php:1973
 msgid "Test payment"
 msgstr ""
 
-#: includes/class-rk-settings.php:1710
+#: includes/class-rk-settings.php:1930
 msgid "This is a ReceiptKit test print."
 msgstr ""
 
-#: includes/class-rk-settings.php:1712
+#: includes/class-rk-settings.php:1932
 msgid "Pickup time"
 msgstr ""
 
-#: includes/class-rk-settings.php:1715
+#: includes/class-rk-settings.php:1935
 msgid "Today 6:30 PM"
 msgstr ""
 
-#: includes/class-rk-settings.php:1745
+#: includes/class-rk-settings.php:1967
 msgid "Damaged in transit (test)"
 msgstr ""
 
-#: includes/class-rk-settings.php:1772
+#. translators: %d: number of templates updated.
+#: includes/class-rk-settings.php:1996
+#, php-format
+msgid "Updated the preview data of %d template with your store’s products and formats."
+msgid_plural "Updated the preview data of %d templates with your store’s products and formats."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: error message.
+#: includes/class-rk-settings.php:2003
+#, php-format
+msgid "Could not update the previews: %s"
+msgstr ""
+
+#. translators: %d: number of templates added.
+#: includes/class-rk-settings.php:2014
+#, php-format
+msgid "Added %d starter template with your store’s logo, currency and products. Find it in the list below."
+msgid_plural "Added %d starter templates with your store’s logo, currency and products. Find them in the list below."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: error message.
+#: includes/class-rk-settings.php:2021
+#, php-format
+msgid "Could not add the starter templates: %s"
+msgstr ""
+
+#: includes/class-rk-settings.php:2030
 msgid "Thanks — your printer request was sent. We will email you when it is supported."
 msgstr ""
 
 #. translators: %s: error message.
-#: includes/class-rk-settings.php:1777
+#: includes/class-rk-settings.php:2035
 #, php-format
 msgid "Could not send request: %s"
+msgstr ""
+
+#: includes/class-rk-store-sample.php:118
+msgid "Please ring the bell when you arrive."
+msgstr ""
+
+#: includes/class-rk-store-sample.php:138
+msgid "Customer changed their mind"
+msgstr ""
+
+#: includes/class-rk-store-sample.php:177
+#: includes/class-rk-store-sample.php:200
+msgid "Connect ReceiptKit first."
+msgstr ""
+
+#: includes/class-rk-store-sample.php:353
+msgid "Example item"
+msgstr ""
+
+#: includes/class-rk-store-sample.php:353
+msgid "Another example item"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:60
+msgid "Your receipts are ready"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:61
+msgid "No logo found"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:62
+msgid "We couldn’t set up your template previews."
+msgstr ""
+
+#: includes/class-rk-store-setup.php:63
+msgid "Printing works either way."
+msgstr ""
+
+#: includes/class-rk-store-setup.php:64
+msgid "Your customer receipt"
+msgstr ""
+
+#. translators: 1: position, 2: number of templates.
+#: includes/class-rk-store-setup.php:66
+#, php-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:67
+msgid "New"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:68
+msgid "Updated"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:69
+#: includes/class-rk-store-setup.php:116
+msgid "Previous template"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:70
+#: includes/class-rk-store-setup.php:118
+msgid "Next template"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:84
+msgid "Populating your template preview data…"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:85
+msgid "Adding your logo"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:86
+msgid "Preparing your templates"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:91
+msgid "Setting up your receipts"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:101
+msgid "Choose a printer →"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:102
+msgid "Edit in designer"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:106
+msgid "Try again"
+msgstr ""
+
+#. translators: %d: number of templates.
+#: includes/class-rk-store-setup.php:180
+#, php-format
+msgid "%d template set up in your store’s language"
+msgid_plural "%d templates set up in your store’s language"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of templates.
+#: includes/class-rk-store-setup.php:182
+#, php-format
+msgid "%d template set up"
+msgid_plural "%d templates set up"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-rk-store-setup.php:184
+msgid "Your logo, example items and prices"
+msgstr ""
+
+#: includes/class-rk-store-setup.php:185
+msgid "Your example items and prices"
+msgstr ""
+
+#. translators: %d: number of templates.
+#: includes/class-rk-store-setup.php:189
+#, php-format
+msgid "%d existing template kept as it was"
+msgid_plural "%d existing templates kept as they were"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-rk-store-setup.php:192
+msgid "To show your store’s items in your existing templates, use “Update previews from my store” on the Templates tab."
+msgstr ""
+
+#: includes/class-rk-store-setup.php:194
+msgid "No logo that prints well was found. You can add one in the designer."
 msgstr ""
 
 #: includes/class-rk-template-cache.php:73

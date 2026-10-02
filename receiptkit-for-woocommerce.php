@@ -3,7 +3,7 @@
  * Plugin Name:       ReceiptKit for WooCommerce
  * Plugin URI:        https://www.receiptkit.io/docs/woocommerce?utm_source=woocommerce-plugin&utm_medium=plugin&utm_campaign=plugin-uri
  * Description:        Print designed receipts for online orders on thermal printers. Print from your browser for free on any printer with a driver, or add the Receipt Bridge for silent automatic printing. Pre-made, custom-designed, or AI-generated templates.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
  * Domain Path:       /languages
  *
  * WC requires at least: 8.0
- * WC tested up to:      9.9
+ * WC tested up to:      11.1
  *
  * @package ReceiptKit_WooCommerce
  */
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RKWC_VERSION', '1.5.0' );
+define( 'RKWC_VERSION', '1.6.0' );
 
 // Version of ReceiptKit's hosted browser-print renderer this plugin loads
 // (the path is versioned, so a plugin release always gets the build it was
@@ -95,6 +95,9 @@ add_action(
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rules.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-integration-orderable.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-order-mapper.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-store-logo.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-store-sample.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-store-setup.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-context.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-evaluator.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-rule-catalog.php';
@@ -104,7 +107,7 @@ add_action(
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-template-cache.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-browser-print.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-order-ui.php';
-		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-sample-orders.php';
+		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-order-picker.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-connect.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-settings.php';
 		require_once RKWC_PLUGIN_DIR . 'includes/class-rk-plugin.php';

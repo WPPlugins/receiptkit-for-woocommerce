@@ -54,13 +54,13 @@ class RKWC_Browser_Print {
 
 	/**
 	 * Register assets/js/receipt-preview.js (window.RKWCPreview) with its
-	 * config: the shared in-browser preview used by the Templates tab, the
-	 * Sample orders previews and the order screen's Preview dialog. It fetches
+	 * config: the shared in-browser preview used by the Templates tab and the
+	 * order screen's Preview dialog. It fetches
 	 * the template (local cache) and, for an order, the receipt data from this
 	 * site's admin-ajax, then draws it with ReceiptKit's hosted renderer in the
 	 * browser. Order data is never sent to ReceiptKit to draw a preview.
 	 *
-	 * @param array $extra Extra config keys (e.g. samplesNonce, injectRenderer).
+	 * @param array $extra Extra config keys (e.g. pickerNonce, injectRenderer).
 	 * @return string The script handle.
 	 */
 	public function register_preview_script( array $extra = array() ) {

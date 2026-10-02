@@ -42,12 +42,15 @@ class RKWC_Plugin {
 		$connect = new RKWC_Connect( $options );
 		$connect->register();
 
-		// Store sample orders: the owner-reviewed "Send to ReceiptKit" screen and the
-		// settings page's Sample orders tab. Nothing is sent in the background.
-		$samples = new RKWC_Sample_Orders( $options );
-		$samples->register();
+		// Order lookups for the Templates tab's "Show with: An order" picker.
+		$picker = new RKWC_Order_Picker();
+		$picker->register();
 
-		$this->settings = new RKWC_Settings( $options, $samples );
+		// "Setting up your receipts" after connecting (store preview data + logo).
+		$setup = new RKWC_Store_Setup();
+		$setup->register();
+
+		$this->settings = new RKWC_Settings( $options );
 		$this->settings->register();
 
 		// Rule engine: evaluates every enabled rule's When/If and prints its single
@@ -84,9 +87,11 @@ class RKWC_Plugin {
 	 */
 	public static function get_options() {
 		$defaults = array(
-			'api_base'  => RKWC_DEFAULT_API_BASE,
-			'api_key'   => '',
-			'meta_keys' => array(),
+			'api_base'          => RKWC_DEFAULT_API_BASE,
+			'api_key'           => '',
+			'meta_keys'         => array(),
+			// Leave out item options the product name already shows (RKWC_Order_Mapper::item_meta).
+			'hide_name_options' => true,
 		);
 		$stored  = get_option( self::OPTION_KEY, array() );
 		$stored  = is_array( $stored ) ? $stored : array();

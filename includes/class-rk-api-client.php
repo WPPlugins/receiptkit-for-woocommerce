@@ -215,32 +215,36 @@ class RKWC_Api_Client {
 	}
 
 	/**
-	 * The store's sample orders on ReceiptKit (for the settings status line).
+	 * Send the store sample (RKWC_Store_Sample::build()) so ReceiptKit fills
+	 * the store's templates' sample values with it.
 	 *
-	 * @return array|WP_Error { samples: [{ id, label, createdAt, hidden }], limit }.
+	 * @param array  $sample Store sample.
+	 * @param string $apply  "connect" (the starter copies just created) or "all".
+	 * @return array|WP_Error { updated, relocalized } or error.
 	 */
-	public function get_sample_orders() {
-		return $this->request( 'GET', '/api/integrations/woocommerce/sample-orders' );
+	public function send_store_sample( array $sample, $apply, $template_ids = null, $integrations = null ) {
+		$body = array(
+			'sample' => $sample,
+			'apply'  => in_array( $apply, array( 'connect', 'starters' ), true ) ? $apply : 'all',
+		);
+		// "starters": also add the starters of these detected integrations.
+		if ( is_array( $integrations ) ) {
+			$body['integrations'] = array_values( $integrations );
+		}
+		// "all" from the picker: only these templates (none given = every one).
+		if ( is_array( $template_ids ) ) {
+			$body['templateIds'] = array_values( $template_ids );
+		}
+		return $this->request( 'POST', '/api/integrations/woocommerce/store-sample', $body, 30 );
 	}
 
 	/**
-	 * Replace the store's sample orders on ReceiptKit. Called only from the
-	 * review screen's "Send to ReceiptKit", with orders the owner reviewed.
+	 * The account's WooCommerce templates for the "Update previews" picker.
 	 *
-	 * @param array $orders [{ ref, label, data, hidden: { customer, notes } }], 1–5.
-	 * @return array|WP_Error Same shape as get_sample_orders().
+	 * @return array|WP_Error { templates: [ { id, name, suggested } ] }.
 	 */
-	public function put_sample_orders( array $orders ) {
-		return $this->request( 'PUT', '/api/integrations/woocommerce/sample-orders', array( 'orders' => array_values( $orders ) ), 30 );
-	}
-
-	/**
-	 * Delete all of the store's sample orders from ReceiptKit.
-	 *
-	 * @return array|WP_Error { deleted }.
-	 */
-	public function delete_sample_orders() {
-		return $this->request( 'DELETE', '/api/integrations/woocommerce/sample-orders' );
+	public function get_store_sample_templates() {
+		return $this->request( 'GET', '/api/integrations/woocommerce/store-sample' );
 	}
 
 	/**

@@ -63,6 +63,9 @@ class RKWC_Order_Mapper {
 
 		$data = array(
 			'storeName'       => get_bloginfo( 'name' ),
+			// The store's own contact details for the receipt header (1.6.0+).
+			'storeAddress'    => self::store_address(),
+			'storePhone'      => self::store_phone(),
 			'orderNumber'     => $order->get_order_number(),
 			// Date only, in the store's date format (kept as-is for existing
 			// templates); orderTime / orderDateTime add the store's time format.
@@ -93,6 +96,12 @@ class RKWC_Order_Mapper {
 			'customerNote'    => $order->get_customer_note(),
 		);
 
+		// The same order-level amounts as plain numbers (1.6.0+), for template
+		// rules ("show Shipping when shippingAmount is not zero"): the
+		// formatted fields above are for printing, and a store's own format
+		// ("0,00 kr.", "۰٫۰۰ تومان") is not something a rule should parse.
+		$data = array_merge( $data, self::amounts( $order->get_subtotal(), $order->get_total_discount(), $order->get_shipping_total(), $fees_total, $order->get_total_tax(), $order->get_total() ) );
+
 		$data = self::add_extra_meta( $data, $order, $extra_meta_keys );
 
 		/**
@@ -102,6 +111,74 @@ class RKWC_Order_Mapper {
 		 * @param WC_Order $order The order.
 		 */
 		return apply_filters( 'rkwc_order_data', $data, $order );
+	}
+
+	/**
+	 * The store's address (WooCommerce → Settings → General), laid out the way
+	 * the store's country writes addresses, one line per row. Blank when not
+	 * set.
+	 *
+	 * @return string
+	 */
+	public static function store_address() {
+		if ( ! function_exists( 'WC' ) || ! WC()->countries ) {
+			return '';
+		}
+		$c       = WC()->countries;
+		$country = (string) $c->get_base_country();
+		$state   = (string) $c->get_base_state();
+		$parts   = array(
+			'address_1' => (string) $c->get_base_address(),
+			'address_2' => (string) $c->get_base_address_2(),
+			'city'      => (string) $c->get_base_city(),
+			'postcode'  => (string) $c->get_base_postcode(),
+			'state'     => $state,
+			'country'   => $country,
+		);
+		if ( '' === trim( $parts['address_1'] . $parts['city'] . $parts['postcode'] ) ) {
+			return '';
+		}
+		// The store's own country is noise on its own receipt: never forced on,
+		// whatever an order being formatted at the same time switched on.
+		$hide = static function () {
+			return false;
+		};
+		add_filter( 'woocommerce_formatted_address_force_country_display', $hide, PHP_INT_MAX );
+		$address = self::plain( $c->get_formatted_address( $parts ) );
+		remove_filter( 'woocommerce_formatted_address_force_country_display', $hide, PHP_INT_MAX );
+		return $address;
+	}
+
+	/**
+	 * The store's phone number (WooCommerce's "Point of Sale" store details,
+	 * WooCommerce 9.9+), or blank.
+	 *
+	 * @return string
+	 */
+	public static function store_phone() {
+		return trim( (string) get_option( 'woocommerce_pos_store_phone', '' ) );
+	}
+
+	/**
+	 * Order-level amounts as plain numbers, rounded to the store's price
+	 * decimals: subtotalAmount, discountAmount, shippingAmount, feesAmount,
+	 * taxAmount, totalAmount. Shared with RKWC_Store_Sample.
+	 *
+	 * @return array
+	 */
+	public static function amounts( $subtotal, $discount, $shipping, $fees, $tax, $total ) {
+		$decimals = function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2;
+		$num      = function ( $v ) use ( $decimals ) {
+			return round( (float) $v, $decimals );
+		};
+		return array(
+			'subtotalAmount' => $num( $subtotal ),
+			'discountAmount' => $num( $discount ),
+			'shippingAmount' => $num( $shipping ),
+			'feesAmount'     => $num( $fees ),
+			'taxAmount'      => $num( $tax ),
+			'totalAmount'    => $num( $total ),
+		);
 	}
 
 	/**
@@ -151,7 +228,10 @@ class RKWC_Order_Mapper {
 
 	/**
 	 * Item variations/add-ons as one newline-separated plain string
-	 * (e.g. "Size: Large\nExtras: No onions").
+	 * (e.g. "Size: Large\nExtras: No onions"). With "Hide options already in
+	 * the product name" on (the default), a variation's options that its name
+	 * already shows ("Ramen - Small") are left out, by WooCommerce's own rule
+	 * (wc_is_attribute_in_product_name, as in its order emails).
 	 *
 	 * @param WC_Order_Item $item The line item.
 	 * @return string
@@ -161,7 +241,7 @@ class RKWC_Order_Mapper {
 			return '';
 		}
 		$lines = array();
-		foreach ( $item->get_formatted_meta_data( '_', true ) as $meta ) {
+		foreach ( $item->get_formatted_meta_data( '_', ! self::hide_name_options() ) as $meta ) {
 			$key   = self::plain( $meta->display_key );
 			$value = self::plain( $meta->display_value );
 			if ( '' === $value ) {
@@ -170,6 +250,17 @@ class RKWC_Order_Mapper {
 			$lines[] = '' !== $key ? $key . ': ' . $value : $value;
 		}
 		return implode( "\n", $lines );
+	}
+
+	/**
+	 * The "Don’t repeat options that are already in the product name" setting (on unless the
+	 * merchant turned it off).
+	 *
+	 * @return bool
+	 */
+	public static function hide_name_options() {
+		$options = get_option( RKWC_Plugin::OPTION_KEY, array() );
+		return ! is_array( $options ) || ! array_key_exists( 'hide_name_options', $options ) || ! empty( $options['hide_name_options'] );
 	}
 
 	/**
@@ -234,6 +325,8 @@ class RKWC_Order_Mapper {
 		$data = array(
 			'context'         => 'refund',
 			'storeName'       => get_bloginfo( 'name' ),
+			'storeAddress'    => self::store_address(),
+			'storePhone'      => self::store_phone(),
 			'orderNumber'     => $order->get_order_number(),
 			'refundNumber'    => (string) $refund->get_id(),
 			'refundDate'      => wc_format_datetime( $refund_date ),

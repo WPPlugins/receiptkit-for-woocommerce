@@ -156,12 +156,29 @@
 		return ( cfg.printers || [] ).filter( function ( p ) { return p.bridgeId === bid; } );
 	}
 
+	// Built off-screen, then swapped in only when it differs from what is
+	// showing: every bridge answers the 60 s discover with the same status,
+	// and redrawing on each answer made the panel flicker.
 	function renderPanel() {
 		if ( ! panel ) {
-			return;
+			return false;
 		}
-		panel.innerHTML = '';
+		var live = panel;
+		panel = document.createElement( 'div' );
+		try {
+			drawPanel();
+		} finally {
+			var html = panel.innerHTML;
+			panel = live;
+			if ( html === live.innerHTML ) {
+				return false;
+			}
+			live.innerHTML = html;
+		}
+		return true;
+	}
 
+	function drawPanel() {
 		var bridges = ( cfg.bridges || [] ).slice();
 		// Include any bridge we've heard from that isn't in the config list.
 		Object.keys( Live.statusByBridge ).concat( Object.keys( Live.presence ) ).forEach( function ( bid ) {
@@ -210,9 +227,25 @@
 		} );
 	}
 
+	// What the rules table and rule editor show (admin.js): announced only
+	// when it changed, for the same reason.
+	var lastSignature = '';
+	function healthSignature() {
+		var bridges = ( cfg.bridges || [] ).map( function ( b ) { return b.value; } )
+			.concat( Object.keys( Live.statusByBridge ), Object.keys( Live.presence ) );
+		return JSON.stringify( bridges.map( function ( bid ) {
+			return [ bid, Live.bridgeOnline( bid ), ( cfg.printers || [] ).filter( function ( pr ) { return pr.bridgeId === bid; } )
+				.map( function ( pr ) { return Live.printerHealth( bid, pr.value ).state; } ) ];
+		} ) );
+	}
+
 	function update() {
 		renderPanel();
-		announce();
+		var sig = healthSignature();
+		if ( sig !== lastSignature ) {
+			lastSignature = sig;
+			announce();
+		}
 	}
 
 	if ( panel ) {
@@ -274,26 +307,44 @@
 		}, SETTLE_MS );
 	}
 
-	// The link went down/away — we can no longer judge a bridge, so fall back to
-	// "Checking…" rather than wrongly reporting offline.
+	// The link went down/away. Short drops are normal on a page left open
+	// (the client reconnects within seconds), so keep showing the last known
+	// status for LINK_GRACE_MS; only a longer outage falls back to "Checking…"
+	// (we can no longer judge a bridge, and must not wrongly report offline).
+	var LINK_GRACE_MS = 30000;
+	var linkDownTimer = null;
 	function linkDown() {
-		Live.connected = false;
-		Live.settled = false;
-		if ( settleTimer ) {
-			clearTimeout( settleTimer );
-			settleTimer = null;
+		if ( linkDownTimer || ! Live.connected ) {
+			return;
 		}
-		update();
+		linkDownTimer = setTimeout( function () {
+			linkDownTimer = null;
+			Live.connected = false;
+			Live.settled = false;
+			if ( settleTimer ) {
+				clearTimeout( settleTimer );
+				settleTimer = null;
+			}
+			update();
+		}, LINK_GRACE_MS );
 	}
 
 	client.on( 'connect', function () {
+		// Back within the grace window: keep the settled view (no "Checking…").
+		var brief = !! linkDownTimer && Live.settled;
+		if ( linkDownTimer ) {
+			clearTimeout( linkDownTimer );
+			linkDownTimer = null;
+		}
 		Live.connected = true;
 		client.subscribe( base + '/to-client/+/presence', { qos: 1 } );
 		client.subscribe( base + '/to-client/+/status', { qos: 1 } );
 		discover();
 		// Poll every known bridge for immediate printer status.
 		( cfg.bridges || [] ).forEach( function ( b ) { statusPoll( b.value ); } );
-		scheduleSettle();
+		if ( ! brief ) {
+			scheduleSettle();
+		}
 		update();
 	} );
 

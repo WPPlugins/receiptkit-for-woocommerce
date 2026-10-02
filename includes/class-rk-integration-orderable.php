@@ -82,6 +82,7 @@ class RKWC_Integration_Orderable {
 			$data['fees'] = abs( $other ) > 0.005
 				? RKWC_Order_Mapper::money_text( wc_price( $other, array( 'currency' => $order->get_currency() ) ) )
 				: '';
+			$data['feesAmount'] = round( $other, wc_get_price_decimals() );
 		}
 
 		return array_merge( $data, $fields );
@@ -130,6 +131,7 @@ class RKWC_Integration_Orderable {
 			'locationName'    => trim( (string) $order->get_meta( self::META_LOCATION ) ),
 			'tableNumber'     => self::table_number( $order ),
 			'tip'             => self::tip( $order ),
+			'tipAmount'       => self::tip_amount( $order ),
 			// Orderable's receipts show "Total items: N" (total quantity).
 			'itemCount'       => (string) (int) $order->get_item_count(),
 		);
@@ -195,16 +197,27 @@ class RKWC_Integration_Orderable {
 	 * @return string
 	 */
 	private static function tip( WC_Order $order ) {
+		$amount = self::tip_amount( $order );
+		return $amount > 0.005 ? RKWC_Order_Mapper::money_text( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) ) : '';
+	}
+
+	/**
+	 * The checkout tip as a plain number (0 when none), for template rules.
+	 *
+	 * @param WC_Order $order The order.
+	 * @return float
+	 */
+	private static function tip_amount( WC_Order $order ) {
 		foreach ( $order->get_fees() as $fee ) {
 			$name = is_callable( array( $fee, 'get_name' ) ) ? (string) $fee->get_name() : '';
 			if ( '' !== $name && false !== stripos( $name, 'tip' ) ) {
 				$amount = (float) $fee->get_total();
 				if ( $amount > 0.005 ) {
-					return RKWC_Order_Mapper::money_text( wc_price( $amount, array( 'currency' => $order->get_currency() ) ) );
+					return round( $amount, wc_get_price_decimals() );
 				}
 			}
 		}
-		return '';
+		return 0.0;
 	}
 
 	/**
@@ -351,6 +364,7 @@ class RKWC_Integration_Orderable {
 			'locationName'    => __( 'Main Street', 'receiptkit-for-woocommerce' ),
 			'tableNumber'     => '',
 			'tip'             => '',
+			'tipAmount'       => 0,
 			'itemCount'       => '3',
 		);
 	}

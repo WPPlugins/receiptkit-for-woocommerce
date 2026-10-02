@@ -590,7 +590,7 @@ class RKWC_Order_UI {
 				),
 				'config'          => $this->browser_print->preview_config( array( 'injectRenderer' => true ) ),
 				'templates'       => $templates,
-				'defaultTemplate' => RKWC_Sample_Orders::default_template_id( $this->options, $templates ),
+				'defaultTemplate' => RKWC_Settings::default_template_id( $this->options, $templates ),
 				'i18n'            => array(
 					/* translators: %s: order number. */
 					'title'       => __( 'Receipt preview: order #%s', 'receiptkit-for-woocommerce' ),

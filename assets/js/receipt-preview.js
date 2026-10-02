@@ -1,7 +1,6 @@
 /**
  * Shared in-browser receipt previews (window.RKWCPreview), used by the
- * Templates tab, the Sample orders previews and the order screen's Preview
- * dialog.
+ * Templates tab and the order screen's Preview dialog.
  *
  * The template JSON comes from this site's admin-ajax (locally cached), an
  * order's receipt data from this site's admin-ajax (the print page's mapper),
@@ -111,13 +110,26 @@
 	 * @param {string} templateId
 	 * @param {Object} data
 	 * @param {Object} [opts] { sample: true } fills fields the data lacks from
-	 *                        the template's own defaults (sample data only).
+	 *                        the template's own defaults (sample data only);
+	 *                        { ownSample: true } puts the template's own sample
+	 *                        values FIRST (the store sample ReceiptKit wrote in,
+	 *                        as the designer shows it), `data` only filling gaps.
 	 * @return {Promise<{url:string, width:number, height:number}>} Revoke url when done.
 	 */
 	function render( templateId, data, opts ) {
 		opts = opts || {};
 		return Promise.all( [ renderer(), templateJson( templateId ) ] ).then( function ( r ) {
-			return r[ 0 ].render( { template: r[ 1 ], data: data || {}, fontBaseUrl: cfg.fontBaseUrl, fillFromDefaults: !! opts.sample } );
+			var d = data || {};
+			if ( opts.ownSample ) {
+				var tpl = 'string' === typeof r[ 1 ] ? JSON.parse( r[ 1 ] ) : r[ 1 ];
+				d = Object.assign( {}, d );
+				( ( tpl && tpl.properties ) || [] ).forEach( function ( p ) {
+					if ( p && p.key && undefined !== p.defaultValue ) {
+						d[ p.key ] = p.defaultValue;
+					}
+				} );
+			}
+			return r[ 0 ].render( { template: r[ 1 ], data: d, fontBaseUrl: cfg.fontBaseUrl, fillFromDefaults: !! opts.sample } );
 		} ).then( function ( out ) {
 			return {
 				url: URL.createObjectURL( new Blob( [ out.svg ], { type: 'image/svg+xml' } ) ),
@@ -140,20 +152,20 @@
 		return url;
 	}
 
-	/* Order lookups: the Sample orders "Browse" endpoints (settings page only). */
+	/* Order lookups for the Templates tab's order picker (settings page only; see RKWC_Order_Picker). */
 
-	function samplesPost( fields ) {
-		if ( ! cfg.samplesNonce ) {
+	function pickerPost( fields ) {
+		if ( ! cfg.pickerNonce ) {
 			return Promise.reject( new Error( unknown() ) );
 		}
-		fields.action = 'rkwc_samples_orders';
-		fields._ajax_nonce = cfg.samplesNonce;
+		fields.action = cfg.pickerAction || 'rkwc_order_picker';
+		fields._ajax_nonce = cfg.pickerNonce;
 		return post( fields );
 	}
 
 	/** Find an order by the number the owner sees: resolves with a list row. */
 	function findOrder( number ) {
-		return samplesPost( { mode: 'number', number: number } ).then( function ( d ) {
+		return pickerPost( { mode: 'number', number: number } ).then( function ( d ) {
 			var o = ( d.orders || [] )[ 0 ];
 			if ( ! o ) {
 				throw new Error( unknown() );
@@ -162,9 +174,9 @@
 		} );
 	}
 
-	/** The store's most recent orders (first Browse page): resolves with list rows. */
+	/** The store's most recent orders: resolves with list rows. */
 	function recentOrders() {
-		return samplesPost( { mode: 'browse', page: 1 } ).then( function ( d ) {
+		return pickerPost( { mode: 'recent' } ).then( function ( d ) {
 			return d.orders || [];
 		} );
 	}
