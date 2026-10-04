@@ -1905,8 +1905,15 @@ class RKWC_Settings {
 			// templates' "hide when empty" rows behave the same in a sample print.
 			'discount'       => '',
 			'coupons'        => '',
+			'couponLines'    => array(),
 			'shipping'       => $money( 5.00 ),
 			'fees'           => '',
+			'feeLines'       => array(),
+			// With tax (prices-include-tax stores print these; 1.7.0+).
+			'discountInclTax'  => '',
+			'shippingInclTax'  => $money( 5.00 ),
+			'feesInclTax'      => '',
+			'pricesIncludeTax' => false,
 			'tax'            => $money( 2.45 ),
 			'taxLines'       => array(
 				array( 'label' => __( 'Tax', 'receiptkit-for-woocommerce' ), 'amount' => $money( 2.45 ) ),
@@ -1920,6 +1927,9 @@ class RKWC_Settings {
 			'taxAmount'      => 2.45,
 			'totalAmount'    => 31.93,
 			'paymentMethod'  => __( 'Test payment', 'receiptkit-for-woocommerce' ),
+			'payments'       => array(
+				array( 'label' => __( 'Test payment', 'receiptkit-for-woocommerce' ), 'amount' => $money( 31.93 ) ),
+			),
 			'customerName'   => 'Jane Sample',
 			'customerEmail'  => 'jane@example.com',
 			// Shaped like the real thing: WooCommerce's formatted addresses start

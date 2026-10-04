@@ -48,9 +48,49 @@ class RKWC_Order_Mapper {
 			);
 		}
 
+		// Lists for the Line items "one line per fee / coupon" rows (1.7.0+).
+		// Their amounts are as the store shows prices: with tax when its
+		// prices include tax, so the rows add up to the total either way.
+		$incl_tax   = (bool) $order->get_prices_include_tax();
 		$fees_total = 0.0;
+		$fees_tax   = 0.0;
+		$fee_lines  = array();
 		foreach ( $order->get_fees() as $fee ) {
-			$fees_total += (float) $fee->get_total();
+			$fee_total   = (float) $fee->get_total();
+			$fee_tax     = (float) $fee->get_total_tax();
+			$fees_total += $fee_total;
+			$fees_tax   += $fee_tax;
+			if ( abs( $fee_total ) > 0.005 ) {
+				$fee_lines[] = array(
+					'label'  => $fee->get_name(),
+					'amount' => self::money( $order, $incl_tax ? $fee_total + $fee_tax : $fee_total ),
+				);
+			}
+		}
+
+		$coupon_lines = array();
+		foreach ( $order->get_items( 'coupon' ) as $coupon ) {
+			/** @var WC_Order_Item_Coupon $coupon */
+			$amount = (float) $coupon->get_discount() + ( $incl_tax ? (float) $coupon->get_discount_tax() : 0.0 );
+			if ( $amount > 0.005 ) {
+				$coupon_lines[] = array(
+					'label'  => $coupon->get_code(),
+					'amount' => self::money( $order, $amount ),
+				);
+			}
+		}
+
+		// What was paid, one line per tender (1.7.0+). Core WooCommerce
+		// records one payment method per order; a POS plugin that records cash
+		// tendered and change can fill `payments`, `change` and `rounding`
+		// through the rkwc_order_data filter (with rounding, `total` is then
+		// the rounded amount due: the rounding row prints just above TOTAL).
+		$payments = array();
+		if ( '' !== $order->get_payment_method_title() && (float) $order->get_total() > 0 ) {
+			$payments[] = array(
+				'label'  => $order->get_payment_method_title(),
+				'amount' => self::money( $order, (float) $order->get_total() ),
+			);
 		}
 
 		$tax_lines = array();
@@ -81,13 +121,22 @@ class RKWC_Order_Mapper {
 			// Blank when zero so "hide if empty" template fields stay clean.
 			'discount'        => $order->get_total_discount() > 0 ? self::money( $order, (float) $order->get_total_discount() ) : '',
 			'coupons'         => implode( ', ', $order->get_coupon_codes() ),
+			'couponLines'     => $coupon_lines,
+			// With tax, for receipts whose prices include tax (1.7.0+): with
+			// subtotalInclTax and the items' *InclTax they add up to `total`.
+			'discountInclTax' => $order->get_total_discount( false ) > 0 ? self::money( $order, (float) $order->get_total_discount( false ) ) : '',
+			'shippingInclTax' => self::money( $order, (float) $order->get_shipping_total() + (float) $order->get_shipping_tax() ),
+			'feesInclTax'     => abs( $fees_total ) > 0.005 ? self::money( $order, $fees_total + $fees_tax ) : '',
+			'pricesIncludeTax' => $incl_tax,
 			'shipping'        => self::money( $order, (float) $order->get_shipping_total() ),
 			'fees'            => abs( $fees_total ) > 0.005 ? self::money( $order, $fees_total ) : '',
+			'feeLines'        => $fee_lines,
 			'tax'             => self::money( $order, (float) $order->get_total_tax() ),
 			// Per-rate breakdown ("VAT 20%": "£4.28") for tax-invoice templates.
 			'taxLines'        => $tax_lines,
 			'total'           => self::money( $order, (float) $order->get_total() ),
 			'paymentMethod'   => $order->get_payment_method_title(),
+			'payments'        => $payments,
 			'customerName'    => trim( $order->get_formatted_billing_full_name() ),
 			'customerEmail'   => $order->get_billing_email(),
 			'customerPhone'   => $order->get_billing_phone(),

@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,12 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.7.0 =
+* New: each print now includes what was paid, one line per payment (`payments`: the payment method and the order total), so receipts can show the payment under the TOTAL the way tills print it.
+* New: one line per coupon (`couponLines`: the code and its discount) and per fee (`feeLines`: the fee's name and amount), for receipts that list each one instead of a single Discount or Fees line.
+* New: for stores whose prices include tax, the discount, shipping and fees with tax (`discountInclTax`, `shippingInclTax`, `feesInclTax`) and `pricesIncludeTax`, so a "prices include tax" receipt adds up to the total, with the tax shown after it ("Incl. VAT 20%").
+* Improved: the new fields are in your store's template previews too. Nothing that was sent before has changed, so existing templates print exactly as before.
 
 = 1.6.0 =
 * New: your receipt templates now preview the way your receipts print. When you connect, ReceiptKit sets up your templates in your store's language, with your logo, currency, date format, tax names and example items from your catalog. "Update previews from my store" on the Templates tab refreshes them anytime. Preview data only; no customer or order data is included.
