@@ -173,9 +173,11 @@ class RKWC_Api_Client {
 	 * @param string $drawer           Drawer mode: START|END|BOTH|NONE.
 	 * @param string $bridge_id        Owning bridge ID. When supplied, lets the cloud skip
 	 *                                 the per-print DB lookup that resolves the printer's bridge.
+	 * @param array  $trigger          What sent it, for ReceiptKit's print history:
+	 *                                 { kind: rule|order_screen|test, ruleId?, event? }.
 	 * @return array|WP_Error Decoded response, or WP_Error.
 	 */
-	public function print_receipt( $printer_endpoint, $template_id, array $data, $drawer = 'NONE', $bridge_id = '' ) {
+	public function print_receipt( $printer_endpoint, $template_id, array $data, $drawer = 'NONE', $bridge_id = '', array $trigger = array() ) {
 		$body = array(
 			'printerEndpoint' => $printer_endpoint,
 			'templateId'      => $template_id,
@@ -192,7 +194,78 @@ class RKWC_Api_Client {
 			$body['bridgeId'] = $bridge_id;
 		}
 
+		if ( ! empty( $trigger['kind'] ) ) {
+			$body['trigger'] = $trigger;
+		}
+
 		return $this->request( 'POST', '/api/bridge/print', $body );
+	}
+
+	/**
+	 * Send the store's print rules (RKWC_Rules_Sync::payload()) so the
+	 * ReceiptKit dashboard can show them. Read-only copy on ReceiptKit's side.
+	 *
+	 * @param array $rules Rules as RKWC_Rules_Sync::payload() builds them.
+	 * @return array|WP_Error { ok, rules, changed } or error.
+	 */
+	public function sync_rules( array $rules ) {
+		return $this->request(
+			'PUT',
+			'/api/integrations/woocommerce/rules',
+			array(
+				'version' => 1,
+				'rules'   => $rules,
+			),
+			10
+		);
+	}
+
+	/**
+	 * Send a diagnostics snapshot (RKWC_Diagnostics::build()) for support.
+	 *
+	 * @param array $report Diagnostics report.
+	 * @return array|WP_Error { ok, code } or error.
+	 */
+	public function send_diagnostics( array $report ) {
+		return $this->request( 'POST', '/api/integrations/woocommerce/diagnostics', array( 'report' => $report ), 15 );
+	}
+
+	/**
+	 * Send the deactivation feedback (RKWC_Feedback). The key is optional:
+	 * most stores that deactivate never connected, so it is sent only when
+	 * one is configured. Short timeout: deactivating must never wait long.
+	 *
+	 * @param string $base_url ReceiptKit base URL.
+	 * @param string $api_key  API key, or '' when not connected.
+	 * @param array  $body     { reason, note?, email? }.
+	 * @return true|WP_Error
+	 */
+	public static function send_feedback( $base_url, $api_key, array $body ) {
+		$client  = new self( $base_url, $api_key );
+		$headers = array(
+			'Content-Type' => 'application/json',
+			'Accept'       => 'application/json',
+		) + self::plugin_header();
+		if ( $client->has_key() ) {
+			$headers['Authorization'] = 'Bearer ' . $client->api_key;
+		}
+		$response = wp_remote_post(
+			$client->base_url . '/api/integrations/woocommerce/feedback',
+			array(
+				'timeout' => 3,
+				'headers' => $headers,
+				'body'    => wp_json_encode( $body ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( $code < 200 || $code >= 300 ) {
+			/* translators: %d: HTTP status code. */
+			return new WP_Error( 'rkwc_feedback_http_' . $code, sprintf( __( 'ReceiptKit API returned HTTP %d.', 'receiptkit-for-woocommerce' ), $code ) );
+		}
+		return true;
 	}
 
 	/**

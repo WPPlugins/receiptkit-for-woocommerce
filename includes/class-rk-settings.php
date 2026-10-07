@@ -1160,6 +1160,8 @@ class RKWC_Settings {
 				</div>
 			</form>
 
+			<?php RKWC_Diagnostics::render_section(); ?>
+
 			<details class="rkwc-disclosure rkwc-setupguide"<?php echo $connected ? '' : ' open'; ?>>
 				<summary><?php esc_html_e( 'Setup guide', 'receiptkit-for-woocommerce' ); ?></summary>
 				<?php $this->render_getting_started_steps(); ?>
@@ -1498,7 +1500,12 @@ class RKWC_Settings {
 			$rule['template_id'],
 			$data,
 			! empty( $rule['drawer'] ) ? $rule['drawer'] : 'NONE',
-			! empty( $rule['bridge_id'] ) ? $rule['bridge_id'] : ''
+			! empty( $rule['bridge_id'] ) ? $rule['bridge_id'] : '',
+			array(
+				'kind'   => 'test',
+				'ruleId' => $rule['id'],
+				'event'  => $rule['event'],
+			)
 		);
 		$elapsed_ms = (int) round( ( microtime( true ) - $start ) * 1000 );
 
@@ -1963,27 +1970,71 @@ class RKWC_Settings {
 		$money = static function ( $amount ) {
 			return RKWC_Order_Mapper::money_text( wc_price( $amount ) );
 		};
-		$now = new WC_DateTime();
-		return array(
-			'context'        => 'refund',
-			'storeName'      => get_bloginfo( 'name' ),
-			'storeAddress'   => "123 Main Street\nSpringfield, IL 62704",
-			'storePhone'     => '(555) 010-1000',
-			'orderNumber'    => 'TEST-1001',
-			'refundNumber'   => 'TEST-R-2001',
-			'refundDate'     => wc_format_datetime( $now ),
-			'refundTime'     => wc_format_datetime( $now, wc_time_format() ),
-			'refundDateTime' => wc_format_datetime( $now, wc_date_format() . ' ' . wc_time_format() ),
-			'refundReason'   => __( 'Damaged in transit (test)', 'receiptkit-for-woocommerce' ),
-			'refundAmount'   => $money( 9.99 ),
-			'refundedItems'  => array(
-				array( 'name' => __( 'Sample Widget', 'receiptkit-for-woocommerce' ), 'sku' => 'SKU-001', 'qty' => '1', 'total' => $money( 9.99 ), 'totalInclTax' => $money( 10.99 ) ),
+		$now     = new WC_DateTime();
+		$ordered = new WC_DateTime( '-2 days' );
+		$payment = __( 'Test payment', 'receiptkit-for-woocommerce' );
+		// One Sample Widget (-9.99, tax -1.00) and its shipping (-5.00): -15.99.
+		return array_merge(
+			array(
+				'context'          => 'refund',
+				'storeName'        => get_bloginfo( 'name' ),
+				'storeAddress'     => "123 Main Street\nSpringfield, IL 62704",
+				'storePhone'       => '(555) 010-1000',
+				'refundNumber'     => 'TEST-R-2001',
+				'refundDate'       => wc_format_datetime( $now ),
+				'refundTime'       => wc_format_datetime( $now, wc_time_format() ),
+				'refundDateTime'   => wc_format_datetime( $now, wc_date_format() . ' ' . wc_time_format() ),
+				'refundReason'     => __( 'Damaged in transit (test)', 'receiptkit-for-woocommerce' ),
+				'refundedVia'      => $payment,
+				'orderNumber'      => 'TEST-1001',
+				'orderDate'        => wc_format_datetime( $ordered ),
+				'orderTime'        => wc_format_datetime( $ordered, wc_time_format() ),
+				'orderDateTime'    => wc_format_datetime( $ordered, wc_date_format() . ' ' . wc_time_format() ),
+				'orderStatus'      => wc_get_order_status_name( 'completed' ),
+				'orderTotal'       => $money( 31.93 ),
+				'totalRefunded'    => $money( 15.99 ),
+				'remainingTotal'   => $money( 15.94 ),
+				'shippingMethod'   => '',
+				'items'            => array(
+					array(
+						'name'         => __( 'Sample Widget', 'receiptkit-for-woocommerce' ),
+						'sku'          => 'SKU-001',
+						'qty'          => '1',
+						'price'        => $money( -9.99 ),
+						'total'        => $money( -9.99 ),
+						'priceInclTax' => $money( -10.99 ),
+						'totalInclTax' => $money( -10.99 ),
+						'meta'         => '',
+					),
+				),
+				'subtotal'         => $money( -9.99 ),
+				'subtotalInclTax'  => $money( -10.99 ),
+				'discount'         => '',
+				'coupons'          => '',
+				'couponLines'      => array(),
+				'discountInclTax'  => '',
+				'shipping'         => $money( -5.00 ),
+				'shippingInclTax'  => $money( -5.00 ),
+				'fees'             => '',
+				'feesInclTax'      => '',
+				'feeLines'         => array(),
+				'pricesIncludeTax' => wc_prices_include_tax(),
+				'tax'              => $money( -1.00 ),
+				'taxLines'         => array(
+					array( 'label' => __( 'Tax', 'receiptkit-for-woocommerce' ), 'amount' => $money( -1.00 ) ),
+				),
+				'total'            => $money( -15.99 ),
+				'paymentMethod'    => $payment,
+				'payments'         => array(
+					array( 'label' => $payment, 'amount' => $money( -15.99 ) ),
+				),
+				'customerName'     => 'Jane Sample',
+				'customerEmail'    => 'jane@example.com',
+				'customerPhone'    => '(555) 010-2222',
+				'shippingAddress'  => "Jane Sample\n456 Oak Avenue\nSpringfield, IL 62704",
+				'billingAddress'   => "Jane Sample\n456 Oak Avenue\nSpringfield, IL 62704",
 			),
-			'originalTotal'  => $money( 31.93 ),
-			'paymentMethod'  => __( 'Test payment', 'receiptkit-for-woocommerce' ),
-			'customerName'   => 'Jane Sample',
-			'customerEmail'  => 'jane@example.com',
-			'customerPhone'  => '(555) 010-2222',
+			RKWC_Order_Mapper::amounts( -9.99, 0, -5.00, 0, -1.00, -15.99 )
 		);
 	}
 

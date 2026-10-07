@@ -302,7 +302,13 @@ class RKWC_Rule_Engine {
 				$rule['template_id'],
 				$data,
 				! empty( $rule['drawer'] ) ? $rule['drawer'] : 'NONE',
-				! empty( $rule['bridge_id'] ) ? $rule['bridge_id'] : ''
+				! empty( $rule['bridge_id'] ) ? $rule['bridge_id'] : '',
+				array(
+					'kind'   => 'rule',
+					'ruleId' => $rule['id'],
+					// What set it off: "manual" from the Order actions menu, else the rule's event.
+					'event'  => ! empty( $context['event'] ) ? (string) $context['event'] : ( isset( $rule['event'] ) ? $rule['event'] : '' ),
+				)
 			);
 
 			$failed = is_wp_error( $result );

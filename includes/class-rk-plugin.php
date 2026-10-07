@@ -59,6 +59,14 @@ class RKWC_Plugin {
 		$engine = new RKWC_Rule_Engine( $options );
 		$engine->register();
 
+		// A read-only copy of the rules on the ReceiptKit account (dashboard + support).
+		$rules_sync = new RKWC_Rules_Sync();
+		$rules_sync->register();
+
+		// Support: the deactivation feedback dialog and "Send diagnostics".
+		( new RKWC_Feedback() )->register();
+		( new RKWC_Diagnostics() )->register();
+
 		// Live device status on the settings page (browser MQTT). Powers the
 		// devices overview panel and the per-rule health in the rules table.
 		// Self-contained — remove this block, includes/class-rk-bridge-status.php,

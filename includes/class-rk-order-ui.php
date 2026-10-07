@@ -472,7 +472,7 @@ class RKWC_Order_UI {
 			// defaults, as the sample page's preview does. Never for real orders.
 			$cache = new RKWC_Template_Cache( $client );
 			$data  = RKWC_Browser_Print::fill_from_defaults( $data, $cache->get( $template_id ) );
-			$result = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id );
+			$result = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id, array( 'kind' => 'test' ) );
 			if ( is_wp_error( $result ) ) {
 				wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 			}
@@ -486,7 +486,7 @@ class RKWC_Order_UI {
 
 		$meta_keys = ! empty( $this->options['meta_keys'] ) && is_array( $this->options['meta_keys'] ) ? $this->options['meta_keys'] : array();
 		$data      = $refund ? RKWC_Order_Mapper::map_refund( $order, $refund ) : RKWC_Order_Mapper::map( $order, $meta_keys );
-		$result    = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id );
+		$result    = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id, array( 'kind' => 'order_screen' ) );
 		$failed    = is_wp_error( $result );
 
 		if ( $failed ) {

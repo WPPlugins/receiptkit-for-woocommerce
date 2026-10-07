@@ -340,56 +340,173 @@ class RKWC_Order_Mapper {
 	}
 
 	/**
-	 * Build the template data payload for a refund against an order.
+	 * Build the template data payload for a refund against an order (1.8.0+).
 	 *
-	 * Reuses the order block (store/customer/original totals) and adds refund
-	 * specifics: the refunded line items (quantities as positive numbers),
-	 * refund amount, reason and date. A `context` flag lets a single template
-	 * branch between an order receipt and a refund receipt if desired.
+	 * A refund is a credit note: the same fields as an order (items, subtotal,
+	 * shipping, fees, taxLines, total, payments), filled with what this refund
+	 * gives back, negative ("-$12.99") as WooCommerce stores them. So any order
+	 * template — a Line items receipt included — prints a refund correctly,
+	 * and the rows add up to `total`, the refund amount (unless the merchant
+	 * typed a refund amount other than the lines' sum). Quantities stay
+	 * positive ("1X Ceramic Mug  -$12.99"); a line refunded by amount only,
+	 * without a quantity, has an empty `qty`. Shipping, fees and tax the
+	 * refund doesn't give back are blank.
+	 *
+	 * On top: `context` ("refund"), the refund's own number, date, reason and
+	 * where the money went (`refundedVia`: the gateway's title,
+	 * or "Manual refund" when it was recorded but paid back outside
+	 * WooCommerce), and the original sale (orderNumber, orderDate, orderTotal,
+	 * totalRefunded and remainingTotal, all positive).
 	 *
 	 * @param WC_Order        $order  The order.
 	 * @param WC_Order_Refund $refund The refund.
 	 * @return array Flat, template-ready data.
 	 */
 	public static function map_refund( WC_Order $order, WC_Order_Refund $refund ) {
-		$refunded_items = array();
+		// WooCommerce stores what a refund gives back negative (a refunded
+		// negative fee comes out positive): kept as stored, rounding noise to 0
+		// so nothing prints "-$0.00".
+		$signed = static function ( $amount ) {
+			$amount = (float) $amount;
+			return abs( $amount ) < 0.005 ? 0.0 : $amount;
+		};
+		$incl_tax = (bool) $order->get_prices_include_tax();
+
+		$items     = array();
+		$sub_total = 0.0;
+		$sub_incl  = 0.0;
 		foreach ( $refund->get_items() as $item ) {
 			/** @var WC_Order_Item_Product $item */
 			$product = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
 			$sku     = ( $product && is_callable( array( $product, 'get_sku' ) ) ) ? $product->get_sku() : '';
+			// Options live on the order's own line; a refund line only points at it.
+			$original_id = (int) $item->get_meta( '_refunded_item_id' );
+			$original    = $original_id ? $order->get_item( $original_id ) : null;
 
-			$refunded_items[] = array(
+			$qty        = abs( (int) $item->get_quantity() );
+			$total      = $signed( $item->get_total() );
+			$total_incl = $signed( $refund->get_line_total( $item, true ) );
+			$sub_total += $total;
+			$sub_incl  += $total_incl;
+
+			$items[] = array(
 				'name'         => $item->get_name(),
 				'sku'          => $sku ? $sku : '',
-				// Refund line quantities/totals are stored negative; show them positive.
-				'qty'          => (string) abs( (int) $item->get_quantity() ),
-				'total'        => self::money( $order, abs( (float) $item->get_total() ) ),
-				'totalInclTax' => self::money( $order, abs( (float) $refund->get_line_total( $item, true ) ) ),
+				'qty'          => $qty ? (string) $qty : '',
+				'price'        => $qty ? self::money( $order, $total / $qty ) : '',
+				'total'        => self::money( $order, $total ),
+				'priceInclTax' => $qty ? self::money( $order, $total_incl / $qty ) : '',
+				'totalInclTax' => self::money( $order, $total_incl ),
+				'meta'         => self::item_meta( $original ? $original : $item ),
 			);
 		}
 
-		$amount      = abs( (float) $refund->get_amount() );
+		$shipping     = 0.0;
+		$shipping_tax = 0.0;
+		foreach ( $refund->get_items( 'shipping' ) as $line ) {
+			$shipping     += $signed( $line->get_total() );
+			$shipping_tax += $signed( $line->get_total_tax() );
+		}
+
+		$fees_total = 0.0;
+		$fees_tax   = 0.0;
+		$fee_lines  = array();
+		foreach ( $refund->get_fees() as $fee ) {
+			$fee_total   = $signed( $fee->get_total() );
+			$fee_tax     = $signed( $fee->get_total_tax() );
+			$fees_total += $fee_total;
+			$fees_tax   += $fee_tax;
+			if ( 0.0 !== $fee_total ) {
+				$fee_lines[] = array(
+					'label'  => $fee->get_name(),
+					'amount' => self::money( $order, $incl_tax ? $fee_total + $fee_tax : $fee_total ),
+				);
+			}
+		}
+
+		$tax_lines = array();
+		$tax_total = 0.0;
+		foreach ( $refund->get_tax_totals() as $tax ) {
+			$amount     = $signed( $tax->amount );
+			$tax_total += $amount;
+			if ( 0.0 !== $amount ) {
+				$tax_lines[] = array(
+					'label'  => self::plain( $tax->label ),
+					'amount' => self::money( $order, $amount ),
+				);
+			}
+		}
+
+		// The refund amount is stored positive: what was given back.
+		$total       = $signed( -1 * abs( (float) $refund->get_amount() ) );
 		$refund_date = $refund->get_date_created() ? $refund->get_date_created() : new WC_DateTime();
+		$via         = $refund->get_refunded_payment() && '' !== $order->get_payment_method_title()
+			? $order->get_payment_method_title()
+			: __( 'Manual refund', 'receiptkit-for-woocommerce' );
+		// Refunded on this order up to and including this refund (a reprint of
+		// an older refund doesn't count the ones made after it).
+		$refunded = 0.0;
+		foreach ( $order->get_refunds() as $r ) {
+			if ( (int) $r->get_id() <= (int) $refund->get_id() ) {
+				$refunded += abs( (float) $r->get_amount() );
+			}
+		}
 
 		$data = array(
-			'context'         => 'refund',
-			'storeName'       => get_bloginfo( 'name' ),
-			'storeAddress'    => self::store_address(),
-			'storePhone'      => self::store_phone(),
-			'orderNumber'     => $order->get_order_number(),
-			'refundNumber'    => (string) $refund->get_id(),
-			'refundDate'      => wc_format_datetime( $refund_date ),
-			'refundTime'      => wc_format_datetime( $refund_date, wc_time_format() ),
-			'refundDateTime'  => self::date_time( $refund_date ),
-			'refundReason'    => $refund->get_reason(),
-			'refundAmount'    => self::money( $order, $amount ),
-			'refundedItems'   => $refunded_items,
-			'originalTotal'   => self::money( $order, (float) $order->get_total() ),
-			'paymentMethod'   => $order->get_payment_method_title(),
-			'customerName'    => trim( $order->get_formatted_billing_full_name() ),
-			'customerEmail'   => $order->get_billing_email(),
-			'customerPhone'   => $order->get_billing_phone(),
+			'context'          => 'refund',
+			'storeName'        => get_bloginfo( 'name' ),
+			'storeAddress'     => self::store_address(),
+			'storePhone'       => self::store_phone(),
+			// The refund itself.
+			'refundNumber'     => (string) $refund->get_id(),
+			'refundDate'       => wc_format_datetime( $refund_date ),
+			'refundTime'       => wc_format_datetime( $refund_date, wc_time_format() ),
+			'refundDateTime'   => self::date_time( $refund_date ),
+			'refundReason'     => $refund->get_reason(),
+			'refundedVia'      => $via,
+			// The sale it corrects.
+			'orderNumber'      => $order->get_order_number(),
+			'orderDate'        => wc_format_datetime( $order->get_date_created() ),
+			'orderTime'        => wc_format_datetime( $order->get_date_created(), wc_time_format() ),
+			'orderDateTime'    => self::date_time( $order->get_date_created() ),
+			'orderStatus'      => wc_get_order_status_name( $order->get_status() ),
+			'orderTotal'       => self::money( $order, (float) $order->get_total() ),
+			'totalRefunded'    => self::money( $order, $refunded ),
+			'remainingTotal'   => self::money( $order, max( 0.0, (float) $order->get_total() - $refunded ) ),
+			'shippingMethod'   => $order->get_shipping_method(),
+			// What this refund gives back, as an order's fields, negative.
+			'items'            => $items,
+			// Blank with no items (an amount-only refund): no "Subtotal $0.00".
+			'subtotal'         => $items ? self::money( $order, $sub_total ) : '',
+			'subtotalInclTax'  => $items ? self::money( $order, $sub_incl ) : '',
+			'discount'         => '',
+			'coupons'          => '',
+			'couponLines'      => array(),
+			'discountInclTax'  => '',
+			// Shipping, fees and tax: blank when this refund gives none back.
+			'shipping'         => 0.0 !== $shipping ? self::money( $order, $shipping ) : '',
+			'shippingInclTax'  => 0.0 !== $shipping ? self::money( $order, $shipping + $shipping_tax ) : '',
+			'fees'             => 0.0 !== $fees_total ? self::money( $order, $fees_total ) : '',
+			'feesInclTax'      => 0.0 !== $fees_total ? self::money( $order, $fees_total + $fees_tax ) : '',
+			'feeLines'         => $fee_lines,
+			'pricesIncludeTax' => $incl_tax,
+			'tax'              => $tax_lines ? self::money( $order, $tax_total ) : '',
+			'taxLines'         => $tax_lines,
+			'total'            => self::money( $order, $total ),
+			'paymentMethod'    => $order->get_payment_method_title(),
+			'payments'         => 0.0 !== $total ? array(
+				array(
+					'label'  => $via,
+					'amount' => self::money( $order, $total ),
+				),
+			) : array(),
+			'customerName'     => trim( $order->get_formatted_billing_full_name() ),
+			'customerEmail'    => $order->get_billing_email(),
+			'customerPhone'    => $order->get_billing_phone(),
+			'shippingAddress'  => self::plain( $order->get_formatted_shipping_address() ),
+			'billingAddress'   => self::plain( $order->get_formatted_billing_address() ),
 		);
+		$data = array_merge( $data, self::amounts( $sub_total, 0, $shipping, $fees_total, $tax_total, $total ) );
 
 		/**
 		 * Allow themes/plugins to customize the refund data sent to ReceiptKit.

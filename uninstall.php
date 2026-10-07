@@ -22,6 +22,9 @@ delete_option( 'rkwc_manual_print_defaults' );
 delete_option( 'rkwc_sample_orders' );
 delete_option( 'rkwc_store_setup_pending' );
 delete_option( 'rkwc_connect_first_rule_seeded' );
+delete_option( 'rkwc_rules_synced' );
+delete_transient( 'rkwc_rules_sync_wait' );
+wp_clear_scheduled_hook( 'rkwc_sync_rules' );
 delete_metadata( 'user', 0, 'rkwc_printer_notice_dismissed', '', true );
 delete_metadata( 'user', 0, 'rkwc_handraise_dismissed', '', true );
 // Its per-user connect opt-in transients (RKWC_Sample_Orders::CONNECT_OPTIN,

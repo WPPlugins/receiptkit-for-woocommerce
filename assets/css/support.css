@@ -1,0 +1,121 @@
+/* ReceiptKit for WooCommerce: deactivation feedback dialog (plugins.php) and
+   the Diagnostics section of the Settings tab. */
+
+/* ── Deactivation feedback ─────────────────────────────────────────────── */
+/* No padding on the <dialog> itself, so a click on it is a click outside the form. */
+.rkwc-feedback {
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	width: min( 520px, calc( 100vw - 32px ) );
+	max-height: calc( 100vh - 32px );
+	box-shadow: 0 10px 40px rgba( 0, 0, 0, 0.3 );
+	color: #1d2327;
+}
+
+.rkwc-feedback::backdrop {
+	background: rgba( 0, 0, 0, 0.5 );
+}
+
+.rkwc-feedback__form {
+	padding: 20px 24px;
+}
+
+.rkwc-feedback__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.rkwc-feedback__head h2 {
+	margin: 0;
+	font-size: 18px;
+}
+
+.rkwc-feedback__close {
+	border: 0;
+	background: none;
+	cursor: pointer;
+	font-size: 24px;
+	line-height: 1;
+	padding: 4px 8px;
+	color: #50575e;
+	border-radius: 4px;
+}
+
+.rkwc-feedback__close:hover,
+.rkwc-feedback__close:focus {
+	color: #1d2327;
+	background: #f0f0f1;
+}
+
+.rkwc-feedback__reasons {
+	margin: 12px 0;
+}
+
+.rkwc-feedback__reasons label {
+	display: block;
+	margin: 6px 0;
+}
+
+.rkwc-feedback__label {
+	display: block;
+	margin: 12px 0 4px;
+	font-weight: 600;
+}
+
+.rkwc-feedback textarea {
+	width: 100%;
+}
+
+.rkwc-feedback__contact {
+	display: block;
+	margin: 12px 0 4px;
+}
+
+.rkwc-feedback__email {
+	margin: 4px 0 0 24px;
+}
+
+.rkwc-feedback__email label {
+	display: block;
+	margin-bottom: 2px;
+}
+
+.rkwc-feedback__email input {
+	width: 100%;
+	max-width: 100%;
+}
+
+.rkwc-feedback__privacy {
+	margin: 14px 0 0;
+}
+
+.rkwc-feedback__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+/* ── Diagnostics (Settings tab) ────────────────────────────────────────── */
+.rkwc-diag__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.rkwc-diag__status:empty {
+	display: none;
+}
+
+.rkwc-diag__status--error {
+	color: #b32d2e;
+}
+
+.rkwc-diag__preview textarea {
+	font-size: 12px;
+	white-space: pre;
+}

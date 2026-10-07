@@ -131,34 +131,7 @@ class RKWC_Store_Sample {
 			$order = array_merge( $order, self::orderable_fields( $now, $count ) );
 		}
 
-		$first  = $items ? $items[0] : null;
-		$refund = array(
-			'context'        => 'refund',
-			'storeName'      => $order['storeName'],
-			'storeAddress'   => $order['storeAddress'],
-			'storePhone'     => $order['storePhone'],
-			'orderNumber'    => $order['orderNumber'],
-			'refundNumber'   => '1043',
-			'refundDate'     => $date,
-			'refundTime'     => $time,
-			'refundDateTime' => $datetime,
-			'refundReason'   => __( 'Customer changed their mind', 'receiptkit-for-woocommerce' ),
-			'refundAmount'   => $lines ? self::money( $lines[0]['unit'] ) : self::money( 0 ),
-			'refundedItems'  => $first ? array(
-				array(
-					'name'         => $first['name'],
-					'sku'          => $first['sku'],
-					'qty'          => '1',
-					'total'        => $first['price'],
-					'totalInclTax' => $first['priceInclTax'],
-				),
-			) : array(),
-			'originalTotal'  => $order['total'],
-			'paymentMethod'  => $payment,
-			'customerName'   => $customer,
-			'customerEmail'  => $order['customerEmail'],
-			'customerPhone'  => $order['customerPhone'],
-		);
+		$refund = self::refund( $order, $lines ? $lines[0] : null, $payment );
 
 		return array(
 			'version' => self::VERSION,
@@ -368,6 +341,102 @@ class RKWC_Store_Sample {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * The sample refund, in RKWC_Order_Mapper::map_refund()'s shape.
+	 *
+	 * @param array       $order   The sample order.
+	 * @param array|null  $line    Its first line, from lines(); null for none.
+	 * @param string      $payment The payment method's title.
+	 * @return array
+	 */
+	private static function refund( array $order, $line, $payment ) {
+		// One unit of the first line back, with its share of each tax:
+		// map_refund()'s shape, every amount negative.
+		$unit   = $line ? $line['unit'] : 0.0;
+		$qty    = $line ? max( 1, (int) $line['qty'] ) : 1;
+		$taxes  = array();
+		foreach ( ( $line ? $line['taxes'] : array() ) as $rate_id => $amount ) {
+			$taxes[ $rate_id ] = $amount / $qty;
+		}
+		$tax       = array_sum( $taxes );
+		$tax_lines = array();
+		foreach ( $taxes as $rate_id => $amount ) {
+			$tax_lines[] = array(
+				'label'  => WC_Tax::get_rate_label( $rate_id ),
+				'amount' => self::money( -$amount ),
+			);
+		}
+		$incl   = $line ? $line['total_incl'] / $qty : 0.0;
+		$total  = $unit + $tax;
+		$items  = $line ? array(
+			array_merge(
+				$line['item'],
+				array(
+					'qty'          => '1',
+					'price'        => self::money( -$unit ),
+					'total'        => self::money( -$unit ),
+					'priceInclTax' => self::money( -$incl ),
+					'totalInclTax' => self::money( -$incl ),
+				)
+			),
+		) : array();
+		$ordered = (float) $order['totalAmount'];
+
+		return array_merge(
+			array(
+				'context'          => 'refund',
+				'storeName'        => $order['storeName'],
+				'storeAddress'     => $order['storeAddress'],
+				'storePhone'       => $order['storePhone'],
+				'refundNumber'     => '1043',
+				'refundDate'       => $order['orderDate'],
+				'refundTime'       => $order['orderTime'],
+				'refundDateTime'   => $order['orderDateTime'],
+				'refundReason'     => __( 'Customer changed their mind', 'receiptkit-for-woocommerce' ),
+				'refundedVia'      => '' !== $payment ? $payment : __( 'Manual refund', 'receiptkit-for-woocommerce' ),
+				'orderNumber'      => $order['orderNumber'],
+				'orderDate'        => $order['orderDate'],
+				'orderTime'        => $order['orderTime'],
+				'orderDateTime'    => $order['orderDateTime'],
+				'orderStatus'      => $order['orderStatus'],
+				'orderTotal'       => $order['total'],
+				'totalRefunded'    => self::money( $total ),
+				'remainingTotal'   => self::money( max( 0.0, $ordered - $total ) ),
+				'shippingMethod'   => $order['shippingMethod'],
+				'items'            => $items,
+				'subtotal'         => self::money( -$unit ),
+				'subtotalInclTax'  => self::money( -$incl ),
+				'discount'         => '',
+				'coupons'          => '',
+				'couponLines'      => array(),
+				'discountInclTax'  => '',
+				// No shipping back; blank, as map_refund() sends what isn't given back.
+				'shipping'         => '',
+				'shippingInclTax'  => '',
+				'fees'             => '',
+				'feesInclTax'      => '',
+				'feeLines'         => array(),
+				'pricesIncludeTax' => $order['pricesIncludeTax'],
+				'tax'              => $tax_lines ? self::money( -$tax ) : '',
+				'taxLines'         => $tax_lines,
+				'total'            => self::money( -$total ),
+				'paymentMethod'    => $payment,
+				'payments'         => array(
+					array(
+						'label'  => '' !== $payment ? $payment : __( 'Manual refund', 'receiptkit-for-woocommerce' ),
+						'amount' => self::money( -$total ),
+					),
+				),
+				'customerName'     => $order['customerName'],
+				'customerEmail'    => $order['customerEmail'],
+				'customerPhone'    => $order['customerPhone'],
+				'shippingAddress'  => $order['shippingAddress'],
+				'billingAddress'   => $order['billingAddress'],
+			),
+			RKWC_Order_Mapper::amounts( -$unit, 0, 0, 0, -$tax, -$total )
+		);
 	}
 
 	/**
