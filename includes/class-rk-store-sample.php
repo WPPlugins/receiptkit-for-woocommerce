@@ -138,8 +138,23 @@ class RKWC_Store_Sample {
 			'order'   => $order,
 			'refund'  => $refund,
 			// The store's own logo file for the header, or null (RKWC_Store_Logo).
-			'logo'    => RKWC_Store_Logo::pick(),
+			'logo'    => self::logo(),
 		);
+	}
+
+	/**
+	 * The store's logo, or null. Kept apart from the rest of the sample: a
+	 * problem finding the logo never stops the products, prices and address
+	 * from being sent.
+	 *
+	 * @return array|null
+	 */
+	private static function logo() {
+		try {
+			return RKWC_Store_Logo::pick();
+		} catch ( Throwable $e ) {
+			return null;
+		}
 	}
 
 	/**

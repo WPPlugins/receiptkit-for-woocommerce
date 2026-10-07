@@ -3,8 +3,10 @@
  * The store's logo for its receipt templates: the best of the logos WordPress
  * and WooCommerce already have, in a size WordPress already generated.
  *
- * Candidates: the theme's site logo (custom_logo / site_logo), WooCommerce's
- * email header image, and the site icon. Each is scored for a receipt header:
+ * Candidates: the theme's site logo (custom_logo / site_logo, or the theme's
+ * own setting), WooCommerce's email header image, and the site icon; when none
+ * of those works, the logo image the homepage header shows (page-builder
+ * headers keep it nowhere else). Each is scored for a receipt header:
  *
  * - shape: square to about 3:1 wide; very wide banners and tall images lose;
  * - size: the smallest generated size at least PRINT_WIDTH px wide (sharp at
@@ -15,6 +17,9 @@
  *   is mostly mid-tones (a photo, a gradient) prints muddy (rejected; some
  *   grey scores down), a logo on a dark background prints as a black block
  *   (rejected: dark border, or over 75% ink), dark artwork prints crisply.
+ *   The check decodes the image, so it only runs when that surely fits in
+ *   PHP's memory (can_decode()); otherwise the logo is judged on shape and
+ *   size alone, as on a host without GD.
  *
  * The image itself is never changed (no resizing, recompressing or colour
  * conversion): ReceiptKit gets the file WordPress already has.
@@ -34,8 +39,28 @@ class RKWC_Store_Logo {
 	/** Largest file sent. A black-and-white receipt logo is typically ~50 KB. */
 	const MAX_BYTES = 512000;
 
-	/** Formats every ReceiptKit renderer (bridges included) draws. */
-	const MIMES = array( 'image/png', 'image/jpeg' );
+	/**
+	 * Formats ReceiptKit draws: the designer, browser print and bridges
+	 * (WebP from desktop 0.3.110 / Pi 0.2.114).
+	 */
+	const MIMES = array( 'image/png', 'image/jpeg', 'image/webp' );
+
+	/**
+	 * Largest image decoded for the print check, in pixels (a 2000×2000
+	 * logo). Real logos are far smaller, and WordPress already decoded the
+	 * same file on this server when it made the image's sizes.
+	 */
+	const MAX_DECODE_PIXELS = 4000000;
+
+	/** Memory GD needs per pixel while decoding, with room for the decoder's own buffer. */
+	const DECODE_BYTES_PER_PIXEL = 10;
+
+	/** Largest logo side ReceiptKit accepts (larger is refused on arrival). */
+	const MAX_SIDE = 4000;
+
+	/** The homepage fetch for the header fallback: seconds, and bytes read. */
+	const HEADER_FETCH_TIMEOUT = 5;
+	const HEADER_FETCH_MAX_BYTES = 300000;
 
 	/**
 	 * The chosen logo, or null when the store has no usable one.
@@ -43,18 +68,20 @@ class RKWC_Store_Logo {
 	 * @return array|null { mime, data (base64), width, height, source }
 	 */
 	public static function pick() {
-		$best = null;
-		foreach ( self::candidates() as list( $source, $attachment_id ) ) {
-			$file = self::rendition( $attachment_id );
-			if ( ! $file ) {
-				continue;
+		$candidates = self::candidates();
+		$best       = self::best( $candidates );
+		if ( ! $best ) {
+			$tried = array();
+			foreach ( $candidates as list( , $attachment_id ) ) {
+				$tried[ $attachment_id ] = true;
 			}
-			$score = self::score( $file, $source );
-			if ( null === $score ) {
-				continue;
-			}
-			if ( ! $best || $score > $best['score'] ) {
-				$best = array_merge( $file, array( 'score' => $score, 'source' => $source ) );
+			// In page order, the first that works: the header's logo comes
+			// before its other images, so a cart icon never wins on score.
+			foreach ( self::header_candidates( $tried ) as $candidate ) {
+				$best = self::best( array( $candidate ) );
+				if ( $best ) {
+					break;
+				}
 			}
 		}
 		if ( ! $best ) {
@@ -74,15 +101,40 @@ class RKWC_Store_Logo {
 	}
 
 	/**
+	 * The best-scoring of these candidates, or null.
+	 *
+	 * @param array $candidates [ source, attachment id ] pairs.
+	 * @return array|null { path, mime, width, height, score, source }
+	 */
+	private static function best( array $candidates ) {
+		$best = null;
+		foreach ( $candidates as list( $source, $attachment_id ) ) {
+			$file = self::rendition( $attachment_id );
+			if ( ! $file ) {
+				continue;
+			}
+			$score = self::score( $file, $source );
+			if ( null === $score ) {
+				continue;
+			}
+			if ( ! $best || $score > $best['score'] ) {
+				$best = array_merge( $file, array( 'score' => $score, 'source' => $source ) );
+			}
+		}
+		return $best;
+	}
+
+	/**
 	 * Logo attachments the store has, as [ source, attachment id ] pairs (an
 	 * attachment found twice counts once, under its first source).
 	 *
 	 * Besides WordPress's own (custom_logo, the block theme's site_logo, the
 	 * site icon) and WooCommerce's email header image, popular themes keep
 	 * their header logo in their own settings (2026-10 survey of connected
-	 * stores: 5 of 8 header logos lived outside custom_logo; Flatsome and
-	 * Enfold are read here, page-builder headers can't be). All read-only;
-	 * URLs must resolve to a media library attachment on this site.
+	 * stores: 5 of 8 header logos lived outside custom_logo; Flatsome, Enfold
+	 * and Divi are read here; page-builder headers are found by
+	 * header_candidates()). All read-only; URLs must resolve to a media
+	 * library attachment on this site.
 	 *
 	 * @return array
 	 */
@@ -91,7 +143,7 @@ class RKWC_Store_Logo {
 		$seen = array();
 		$add  = function ( $source, $id ) use ( &$out, &$seen ) {
 			if ( ! is_numeric( $id ) ) {
-				$id = is_string( $id ) && '' !== $id ? attachment_url_to_postid( $id ) : 0;
+				$id = self::attachment_id( $id );
 			}
 			$id = (int) $id;
 			if ( $id > 0 && ! isset( $seen[ $id ] ) && wp_attachment_is_image( $id ) ) {
@@ -106,11 +158,154 @@ class RKWC_Store_Logo {
 		if ( is_array( $enfold ) && isset( $enfold['avia']['logo'] ) ) {
 			$add( 'theme_logo', $enfold['avia']['logo'] );
 		}
+		$divi = get_option( 'et_divi' ); // Divi (an attachment URL).
+		if ( is_array( $divi ) && isset( $divi['divi_logo'] ) ) {
+			$add( 'theme_logo', $divi['divi_logo'] );
+		}
 		$add( 'email_header', (string) get_option( 'woocommerce_email_header_image', '' ) );
 		// Not the SEO plugins' "business logo" (Yoast, Rank Math): in the survey
 		// it was a product-photo collage, and it would have won over "no logo".
 		$add( 'site_icon', get_option( 'site_icon' ) );
 		return $out;
+	}
+
+	/**
+	 * The logo the store's homepage header shows, as [ 'header_logo', id ]
+	 * pairs: for headers built with a page builder (Elementor and the like),
+	 * which keep the logo nowhere WordPress can name. Only asked when no other
+	 * candidate works. One request to the store itself, short timeout; any
+	 * failure (a host that blocks requests to itself, an error page) means no
+	 * candidates.
+	 *
+	 * @param array $tried Attachment ids already scored (id => true).
+	 * @return array
+	 */
+	private static function header_candidates( array $tried ) {
+		$res = wp_remote_get(
+			home_url( '/' ),
+			array(
+				'timeout'             => self::HEADER_FETCH_TIMEOUT,
+				'redirection'         => 2,
+				'limit_response_size' => self::HEADER_FETCH_MAX_BYTES,
+				'sslverify'           => apply_filters( 'https_local_ssl_verify', false ), // a request to this site, as WordPress's own loopback checks.
+			)
+		);
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( self::header_logo_refs( (string) wp_remote_retrieve_body( $res ) ) as $ref ) {
+			$id = $ref['id'] > 0 ? $ref['id'] : self::attachment_id( $ref['url'] );
+			if ( $id > 0 && ! isset( $tried[ $id ] ) && wp_attachment_is_image( $id ) ) {
+				$out[]        = array( 'header_logo', $id );
+				$tried[ $id ] = true;
+			}
+			if ( count( $out ) >= 3 ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Logo images in a page's header, most likely first: <img> tags inside
+	 * <header> elements (else the top of the body) whose own class, id or alt
+	 * says "logo", then ones just inside an element whose class or id does
+	 * (Divi's logo_container, Elementor's site-logo widget). SVGs and inline
+	 * data: images are skipped (lazy loaders keep the real file in data-src).
+	 * Plain string work, no WordPress: dev/store-sample/logo-survey.php runs
+	 * it on live stores.
+	 *
+	 * @param string $html Page HTML.
+	 * @return array [ { url, id (attachment id from a wp-image-N class, or 0) } ]
+	 */
+	public static function header_logo_refs( $html ) {
+		$html  = (string) $html;
+		$scope = '';
+		if ( preg_match_all( '/<header\b.*?<\/header>/is', $html, $m ) ) {
+			$scope = implode( "\n", $m[0] );
+		}
+		if ( '' === $scope || false === stripos( $scope, '<img' ) ) {
+			$body  = stripos( $html, '<body' );
+			$scope = substr( $html, false === $body ? 0 : $body, 100000 );
+		}
+		if ( ! preg_match_all( '/<img\b[^>]*>/i', $scope, $imgs, PREG_OFFSET_CAPTURE ) ) {
+			return array();
+		}
+		$own     = array();
+		$context = array();
+		$seen    = array(); // Themes repeat the logo in their mobile header.
+		foreach ( $imgs[0] as list( $tag, $offset ) ) {
+			$url = '';
+			foreach ( array( 'data-lazy-src', 'data-src', 'data-orig-src', 'src' ) as $attr ) {
+				$value = self::attr( $tag, $attr );
+				if ( '' !== $value && 0 !== stripos( $value, 'data:' ) ) {
+					$url = $value;
+					break;
+				}
+			}
+			if ( '' === $url || preg_match( '/\.svgz?(\?|#|$)/i', $url ) || isset( $seen[ $url ] ) ) {
+				continue;
+			}
+			$seen[ $url ] = true;
+			$ref = array(
+				'url' => html_entity_decode( $url, ENT_QUOTES ),
+				'id'  => preg_match( '/\bwp-image-(\d+)\b/', self::attr( $tag, 'class' ), $id ) ? (int) $id[1] : 0,
+			);
+			if ( preg_match( '/logo/i', self::attr( $tag, 'class' ) . ' ' . self::attr( $tag, 'id' ) . ' ' . self::attr( $tag, 'alt' ) ) ) {
+				$own[] = $ref;
+			} else {
+				$before = substr( $scope, max( 0, $offset - 400 ), min( 400, $offset ) );
+				if ( preg_match( '/\b(?:class|id)\s*=\s*["\'][^"\']*logo/i', $before ) ) {
+					$context[] = $ref;
+				}
+			}
+		}
+		return array_slice( array_merge( $own, $context ), 0, 5 );
+	}
+
+	/**
+	 * One attribute's value from an HTML tag, or ''.
+	 *
+	 * @param string $tag  The tag.
+	 * @param string $name Attribute name.
+	 * @return string
+	 */
+	private static function attr( $tag, $name ) {
+		return preg_match( '/\s' . preg_quote( $name, '/' ) . '\s*=\s*(["\'])(.*?)\1/is', $tag, $m ) ? $m[2] : '';
+	}
+
+	/**
+	 * The media library attachment a URL on this site names, or 0. Also finds
+	 * the attachment from one of its generated sizes (logo-300x100.webp) and
+	 * from a site-relative URL.
+	 *
+	 * @param mixed $url URL.
+	 * @return int
+	 */
+	private static function attachment_id( $url ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return 0;
+		}
+		if ( 0 === strpos( $url, '//' ) ) {
+			$url = ( is_ssl() ? 'https:' : 'http:' ) . $url;
+		} elseif ( 0 === strpos( $url, '/' ) ) {
+			// Site-relative: the path already includes any subdirectory install.
+			$home = wp_parse_url( home_url() );
+			if ( empty( $home['host'] ) ) {
+				return 0;
+			}
+			$url = ( isset( $home['scheme'] ) ? $home['scheme'] : 'https' ) . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' ) . $url;
+		}
+		$url = preg_replace( '/[?#].*$/', '', $url );
+		$id  = attachment_url_to_postid( $url );
+		if ( ! $id ) {
+			$full = preg_replace( '/-\d+x\d+(\.[a-z0-9]+)$/i', '$1', $url );
+			if ( $full !== $url ) {
+				$id = attachment_url_to_postid( $full );
+			}
+		}
+		return (int) $id;
 	}
 
 	/**
@@ -184,7 +379,7 @@ class RKWC_Store_Logo {
 	public static function score( array $file, $source ) {
 		$w = (int) $file['width'];
 		$h = (int) $file['height'];
-		if ( $w < 64 || $h < 32 ) {
+		if ( $w < 64 || $h < 32 || $w > self::MAX_SIDE || $h > self::MAX_SIDE ) {
 			return null;
 		}
 		$aspect = $w / $h;
@@ -208,6 +403,7 @@ class RKWC_Store_Logo {
 		$priority = array(
 			'site_logo'    => 0.3,
 			'theme_logo'   => 0.3,
+			'header_logo'  => 0.25,
 			'email_header' => 0.2,
 			'site_icon'    => 0.0,
 		);
@@ -224,7 +420,7 @@ class RKWC_Store_Logo {
 	 * @return array|null { ink, midtones, edge (share of the outer ring that is dark) }
 	 */
 	public static function ink( $path ) {
-		if ( ! function_exists( 'imagecreatefromstring' ) ) {
+		if ( ! function_exists( 'imagecreatefromstring' ) || ! self::can_decode( $path ) ) {
 			return null;
 		}
 		$bytes = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local upload.
@@ -277,5 +473,63 @@ class RKWC_Store_Logo {
 			'midtones' => $mid / $n,
 			'edge'     => $edge_dark / $edge_n,
 		);
+	}
+
+	/**
+	 * Whether decoding this image surely fits in memory. PHP can't catch an
+	 * out-of-memory error (the request just ends), so a decode that might not
+	 * fit is never started: the size comes from the file header (read without
+	 * decoding), then a hard pixel cap, then the memory this request has left,
+	 * with double the estimate to spare. A small file can still be a huge
+	 * image (a 500 KB PNG of one colour can be 10,000 px square).
+	 *
+	 * @param string $path Image file.
+	 * @return bool
+	 */
+	public static function can_decode( $path ) {
+		$info = @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unreadable images just skip the check.
+		if ( ! is_array( $info ) || empty( $info[0] ) || empty( $info[1] ) ) {
+			return false;
+		}
+		if ( defined( 'IMAGETYPE_WEBP' ) && IMAGETYPE_WEBP === $info[2] && ! function_exists( 'imagecreatefromwebp' ) ) {
+			return false; // GD built without WebP.
+		}
+		$pixels = (int) $info[0] * (int) $info[1];
+		if ( $pixels > self::MAX_DECODE_PIXELS ) {
+			return false;
+		}
+		$limit = self::memory_limit();
+		if ( $limit > 0 ) {
+			$need = $pixels * self::DECODE_BYTES_PER_PIXEL + 2 * (int) @filesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- checked by getimagesize above.
+			// Real usage (what the limit counts), not the smaller in-use figure.
+			if ( $limit - memory_get_usage( true ) < 2 * $need ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * PHP's memory limit in bytes, or 0 for none.
+	 *
+	 * @return int
+	 */
+	private static function memory_limit() {
+		$value = trim( (string) ini_get( 'memory_limit' ) );
+		if ( '' === $value || '-1' === $value ) {
+			return 0;
+		}
+		$bytes = (int) $value;
+		switch ( strtolower( substr( $value, -1 ) ) ) {
+			case 'g':
+				$bytes *= 1024;
+				// Fall through.
+			case 'm':
+				$bytes *= 1024;
+				// Fall through.
+			case 'k':
+				$bytes *= 1024;
+		}
+		return $bytes;
 	}
 }

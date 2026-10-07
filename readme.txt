@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,11 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.8.1 =
+* Improved: your store's logo is found in more places when you connect, so your new receipt templates start with your own logo instead of the sample one. WebP logos now work, Divi's logo setting is read, and when no setting has a logo the plugin looks for the logo in your homepage header (for headers built with a page builder such as Elementor).
+* Improved: checking how a logo will print never uses more memory than your site has to spare; a very large image is skipped instead of risking an error.
+* Fixed: a problem while finding the logo no longer stops your products and prices from being used in the template previews.
 
 = 1.8.0 =
 * Changed: refunds are now sent as a credit note, with the same fields as an order: the refunded items, shipping, fees and tax lines, and the refund amount as `total`, every amount negative ("-$12.99") so they add up to the refund. Any order template, Line items included, now prints a refund correctly. Refunded shipping and fees, and the tax given back, now show on the receipt.
