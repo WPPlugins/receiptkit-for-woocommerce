@@ -2,10 +2,10 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReceiptKit for WooCommerce 1.7.0\n"
+"Project-Id-Version: ReceiptKit for WooCommerce 1.8.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
-"POT-Creation-Date: 2026-10-07T03:21:43+00:00\n"
-"PO-Revision-Date: 2026-10-07 03:21+0000\n"
+"POT-Creation-Date: 2026-10-09T12:08:52+00:00\n"
+"PO-Revision-Date: 2026-10-09 12:09+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Persian\n"
 "Language: fa_IR\n"
@@ -127,20 +127,20 @@ msgstr "خطای ناشناخته."
 
 #. translators: %s: ReceiptKit host URL.
 #: includes/class-rk-browser-print.php:106
-#: includes/class-rk-browser-print.php:286
+#: includes/class-rk-browser-print.php:302
 #, php-format
 msgid "Could not load the ReceiptKit renderer from %s. Check the ReceiptKit URL in Settings → Advanced and your internet connection, then reload."
 msgstr "بارگذاری رندرکننده ReceiptKit از %s ممکن نشد. نشانی ReceiptKit را در تنظیمات ← پیشرفته و اتصال اینترنت خود بررسی کنید، سپس صفحه را دوباره بارگذاری کنید."
 
 #: includes/class-rk-browser-print.php:122
-#: includes/class-rk-browser-print.php:293
-#: includes/class-rk-browser-print.php:395
-#: includes/class-rk-browser-print.php:524
+#: includes/class-rk-browser-print.php:309
+#: includes/class-rk-browser-print.php:411
+#: includes/class-rk-browser-print.php:540
 #: includes/class-rk-connect.php:118
 #: includes/class-rk-connect.php:157
 #: includes/class-rk-connect.php:221
 #: includes/class-rk-diagnostics.php:130
-#: includes/class-rk-feedback.php:139
+#: includes/class-rk-feedback.php:143
 #: includes/class-rk-order-picker.php:50
 #: includes/class-rk-order-ui.php:417
 #: includes/class-rk-order-ui.php:539
@@ -159,191 +159,193 @@ msgid "You are not allowed to do this."
 msgstr "شما اجازه انجام این کار را ندارید."
 
 #: includes/class-rk-browser-print.php:128
-#: includes/class-rk-browser-print.php:319
+#: includes/class-rk-browser-print.php:335
 #: includes/class-rk-order-ui.php:431
 msgid "Order not found."
 msgstr "سفارش پیدا نشد."
 
-#: includes/class-rk-browser-print.php:197
-#: includes/class-rk-browser-print.php:198
-#: includes/class-rk-browser-print.php:410
-msgid "Print receipt"
-msgstr "چاپ رسید"
-
-#. translators: %s: printer name.
-#: includes/class-rk-browser-print.php:269
-#, php-format
-msgid "Sends the receipt to %s through your Receipt Bridge, with no print dialog. The cash drawer stays closed. To open it automatically, set Cash drawer on a print rule."
-msgstr "رسید را بدون پنجره چاپ و از طریق Receipt Bridge شما به %s می‌فرستد. کشوی پول بسته می‌ماند. برای باز شدن خودکار آن، گزینه کشوی پول را در یک قاعده چاپ تنظیم کنید."
-
-#: includes/class-rk-browser-print.php:270
-msgid "Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works."
-msgstr "پنجره چاپ این مرورگر را باز می‌کند. چاپگر را همان‌جا انتخاب کنید؛ هر چاپگری که روی این رایانه نصب باشد کار می‌کند."
-
-#: includes/class-rk-browser-print.php:271
-#: includes/class-rk-browser-print.php:468
-msgid "Rendering receipt…"
-msgstr "در حال رندر رسید…"
-
-#: includes/class-rk-browser-print.php:272
-msgid "Ready to print."
-msgstr "آماده چاپ."
-
-#: includes/class-rk-browser-print.php:273
-msgid "Opening the print dialog…"
-msgstr "در حال باز کردن پنجره چاپ…"
-
-#: includes/class-rk-browser-print.php:274
-msgid "Sent to the print dialog."
-msgstr "به پنجره چاپ فرستاده شد."
-
-#: includes/class-rk-browser-print.php:275
-msgid "Sending to the printer…"
-msgstr "در حال ارسال به چاپگر…"
-
-#: includes/class-rk-browser-print.php:276
-#: includes/class-rk-order-ui.php:622
-msgid "Print failed:"
-msgstr "چاپ ناموفق بود:"
-
-#: includes/class-rk-browser-print.php:277
-#: includes/class-rk-diagnostics.php:88
-#: includes/class-rk-order-ui.php:623
-msgid "Could not reach the site. Try again."
-msgstr "دسترسی به سایت ممکن نشد. دوباره تلاش کنید."
-
-#: includes/class-rk-browser-print.php:278
-msgid "Could not render the receipt:"
-msgstr "رندر رسید ممکن نشد:"
-
-#: includes/class-rk-browser-print.php:279
-msgid "Preparing fonts…"
-msgstr "در حال آماده‌سازی فونت‌ها…"
-
-#. translators: %s: percentage downloaded, a number from 0 to 99.
-#: includes/class-rk-browser-print.php:281
-#, php-format
-msgid "Preparing fonts… %s%%"
-msgstr "در حال آماده‌سازی فونت‌ها… %s%%"
-
-#: includes/class-rk-browser-print.php:282
-msgid "Couldn’t download a font this receipt needs. Check your connection and try again."
-msgstr "فونتی که این رسید لازم دارد دانلود نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید."
-
-#: includes/class-rk-browser-print.php:283
-msgid "Retry"
-msgstr "تلاش دوباره"
-
-#: includes/class-rk-browser-print.php:297
-msgid "This link has expired. Go back to the order and open the receipt again."
-msgstr "این پیوند منقضی شده است. به سفارش برگردید و رسید را دوباره باز کنید."
-
-#: includes/class-rk-browser-print.php:301
-msgid "Connect your ReceiptKit account (WooCommerce → ReceiptKit) before printing."
-msgstr "پیش از چاپ، حساب ReceiptKit خود را متصل کنید (WooCommerce ← ReceiptKit)."
-
-#: includes/class-rk-browser-print.php:315
-msgid "Sample receipt"
-msgstr "رسید نمونه"
-
-#: includes/class-rk-browser-print.php:325
+#: includes/class-rk-browser-print.php:135
+#: includes/class-rk-browser-print.php:341
 #: includes/class-rk-order-ui.php:462
 msgid "Refund not found on this order."
 msgstr "بازپرداخت در این سفارش پیدا نشد."
 
+#: includes/class-rk-browser-print.php:213
+#: includes/class-rk-browser-print.php:214
+#: includes/class-rk-browser-print.php:426
+msgid "Print receipt"
+msgstr "چاپ رسید"
+
+#. translators: %s: printer name.
+#: includes/class-rk-browser-print.php:285
+#, php-format
+msgid "Sends the receipt to %s through your Receipt Bridge, with no print dialog. The cash drawer stays closed. To open it automatically, set Cash drawer on a print rule."
+msgstr "رسید را بدون پنجره چاپ و از طریق Receipt Bridge شما به %s می‌فرستد. کشوی پول بسته می‌ماند. برای باز شدن خودکار آن، گزینه کشوی پول را در یک قاعده چاپ تنظیم کنید."
+
+#: includes/class-rk-browser-print.php:286
+msgid "Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works."
+msgstr "پنجره چاپ این مرورگر را باز می‌کند. چاپگر را همان‌جا انتخاب کنید؛ هر چاپگری که روی این رایانه نصب باشد کار می‌کند."
+
+#: includes/class-rk-browser-print.php:287
+#: includes/class-rk-browser-print.php:484
+msgid "Rendering receipt…"
+msgstr "در حال رندر رسید…"
+
+#: includes/class-rk-browser-print.php:288
+msgid "Ready to print."
+msgstr "آماده چاپ."
+
+#: includes/class-rk-browser-print.php:289
+msgid "Opening the print dialog…"
+msgstr "در حال باز کردن پنجره چاپ…"
+
+#: includes/class-rk-browser-print.php:290
+msgid "Sent to the print dialog."
+msgstr "به پنجره چاپ فرستاده شد."
+
+#: includes/class-rk-browser-print.php:291
+msgid "Sending to the printer…"
+msgstr "در حال ارسال به چاپگر…"
+
+#: includes/class-rk-browser-print.php:292
+#: includes/class-rk-order-ui.php:634
+msgid "Print failed:"
+msgstr "چاپ ناموفق بود:"
+
+#: includes/class-rk-browser-print.php:293
+#: includes/class-rk-diagnostics.php:88
+#: includes/class-rk-order-ui.php:635
+msgid "Could not reach the site. Try again."
+msgstr "دسترسی به سایت ممکن نشد. دوباره تلاش کنید."
+
+#: includes/class-rk-browser-print.php:294
+msgid "Could not render the receipt:"
+msgstr "رندر رسید ممکن نشد:"
+
+#: includes/class-rk-browser-print.php:295
+msgid "Preparing fonts…"
+msgstr "در حال آماده‌سازی فونت‌ها…"
+
+#. translators: %s: percentage downloaded, a number from 0 to 99.
+#: includes/class-rk-browser-print.php:297
+#, php-format
+msgid "Preparing fonts… %s%%"
+msgstr "در حال آماده‌سازی فونت‌ها… %s%%"
+
+#: includes/class-rk-browser-print.php:298
+msgid "Couldn’t download a font this receipt needs. Check your connection and try again."
+msgstr "فونتی که این رسید لازم دارد دانلود نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید."
+
+#: includes/class-rk-browser-print.php:299
+msgid "Retry"
+msgstr "تلاش دوباره"
+
+#: includes/class-rk-browser-print.php:313
+msgid "This link has expired. Go back to the order and open the receipt again."
+msgstr "این پیوند منقضی شده است. به سفارش برگردید و رسید را دوباره باز کنید."
+
+#: includes/class-rk-browser-print.php:317
+msgid "Connect your ReceiptKit account (WooCommerce → ReceiptKit) before printing."
+msgstr "پیش از چاپ، حساب ReceiptKit خود را متصل کنید (WooCommerce ← ReceiptKit)."
+
+#: includes/class-rk-browser-print.php:331
+msgid "Sample receipt"
+msgstr "رسید نمونه"
+
 #. translators: 1: order number, 2: refund id.
-#: includes/class-rk-browser-print.php:330
+#: includes/class-rk-browser-print.php:346
+#: includes/class-rk-order-ui.php:608
 #, php-format
 msgid "Refund #%2$s for order #%1$s"
 msgstr "بازپرداخت #%2$s برای سفارش #%1$s"
 
 #. translators: %s: order number.
-#: includes/class-rk-browser-print.php:335
+#: includes/class-rk-browser-print.php:351
 #: includes/class-rk-settings.php:139
 #, php-format
 msgid "Order #%s"
 msgstr "سفارش #%s"
 
-#: includes/class-rk-browser-print.php:344
+#: includes/class-rk-browser-print.php:360
 msgid "No templates found on your ReceiptKit account yet. Create one in the ReceiptKit dashboard, then click Refresh on the settings screen."
 msgstr "هنوز هیچ قالبی در حساب ReceiptKit شما پیدا نشد. یکی در داشبورد ReceiptKit بسازید، سپس در صفحه تنظیمات روی «تازه‌سازی» کلیک کنید."
 
 #. translators: %s: error message.
-#: includes/class-rk-browser-print.php:353
+#: includes/class-rk-browser-print.php:369
 #, php-format
 msgid "Could not load the template from ReceiptKit: %s"
 msgstr "بارگذاری قالب از ReceiptKit ممکن نشد: %s"
 
-#: includes/class-rk-browser-print.php:414
+#: includes/class-rk-browser-print.php:430
 msgid "← Back to order"
 msgstr "→ بازگشت به سفارش"
 
-#: includes/class-rk-browser-print.php:414
+#: includes/class-rk-browser-print.php:430
 msgid "← Back to ReceiptKit settings"
 msgstr "→ بازگشت به تنظیمات ReceiptKit"
 
-#: includes/class-rk-browser-print.php:432
+#: includes/class-rk-browser-print.php:448
 #: includes/class-rk-order-ui.php:178
 #: includes/class-rk-order-ui.php:328
 #: includes/class-rk-order-ui.php:333
 msgid "Receipt"
 msgstr "رسید"
 
-#: includes/class-rk-browser-print.php:439
+#: includes/class-rk-browser-print.php:455
 msgid "Change"
 msgstr "تغییر"
 
-#: includes/class-rk-browser-print.php:454
+#: includes/class-rk-browser-print.php:470
 #: includes/class-rk-order-ui.php:216
 msgid "Print"
 msgstr "چاپ"
 
-#: includes/class-rk-browser-print.php:456
+#: includes/class-rk-browser-print.php:472
 msgid "Send to"
 msgstr "ارسال به"
 
-#: includes/class-rk-browser-print.php:458
+#: includes/class-rk-browser-print.php:474
 #: includes/class-rk-order-ui.php:208
 msgid "This computer (print dialog)"
 msgstr "این رایانه (پنجره چاپ)"
 
-#: includes/class-rk-browser-print.php:464
+#: includes/class-rk-browser-print.php:480
 msgid "Add a bridge printer for dialog-free printing"
 msgstr "یک چاپگر Bridge برای چاپ بدون پنجره اضافه کنید"
 
-#: includes/class-rk-browser-print.php:467
+#: includes/class-rk-browser-print.php:483
 msgid "Download SVG"
 msgstr "دانلود SVG"
 
-#: includes/class-rk-browser-print.php:472
+#: includes/class-rk-browser-print.php:488
 msgid "Receipt preview"
 msgstr "پیش‌نمایش رسید"
 
-#: includes/class-rk-browser-print.php:474
+#: includes/class-rk-browser-print.php:490
 msgid "Printing tips"
 msgstr "نکات چاپ"
 
-#: includes/class-rk-browser-print.php:476
+#: includes/class-rk-browser-print.php:492
 msgid "Choose your receipt printer as the destination. It must be installed with its manufacturer driver."
 msgstr "چاپگر رسید خود را به‌عنوان مقصد انتخاب کنید. این چاپگر باید با درایور سازنده‌اش نصب شده باشد."
 
-#: includes/class-rk-browser-print.php:477
+#: includes/class-rk-browser-print.php:493
 msgid "Set paper size to your roll width (80 mm or 58 mm, \"receipt\" or \"continuous\"), margins to none, and turn off headers and footers."
 msgstr "اندازه کاغذ را روی عرض رول خود (80 mm یا 58 mm، «receipt» یا «continuous») و حاشیه‌ها را روی هیچ تنظیم کنید و سرصفحه و پاصفحه را خاموش کنید."
 
-#: includes/class-rk-browser-print.php:478
+#: includes/class-rk-browser-print.php:494
 msgid "Cutting and the cash drawer are controlled by the printer driver’s settings, not by this page."
 msgstr "برش و کشوی پول با تنظیمات درایور چاپگر کنترل می‌شوند، نه با این صفحه."
 
-#: includes/class-rk-browser-print.php:479
+#: includes/class-rk-browser-print.php:495
 msgid "Want receipts to print by themselves, with no dialog? Install the free Receipt Bridge and add a print rule."
 msgstr "می‌خواهید رسیدها خودشان و بدون پنجره چاپ شوند؟ Receipt Bridge رایگان را نصب کنید و یک قاعده چاپ اضافه کنید."
 
-#: includes/class-rk-browser-print.php:661
+#: includes/class-rk-browser-print.php:677
 msgid "Unnamed printer"
 msgstr "چاپگر بی‌نام"
 
-#: includes/class-rk-browser-print.php:686
+#: includes/class-rk-browser-print.php:702
 #: includes/class-rk-order-ui.php:278
 msgid "This computer"
 msgstr "این رایانه"
@@ -410,8 +412,8 @@ msgid "Could not connect to ReceiptKit: %s"
 msgstr "اتصال به ReceiptKit ممکن نشد: %s"
 
 #: includes/class-rk-connect.php:437
-msgid "Your templates get your logo, currency and a few example items from your catalog. No customer or order data is shared."
-msgstr "قالب‌های شما لوگو، ارز و چند کالای نمونه از کاتالوگتان را می‌گیرند. هیچ داده‌ای از مشتری یا سفارش به اشتراک گذاشته نمی‌شود."
+msgid "Your templates get your logo, currency and a few example items from your catalog. On the next page you choose whether ReceiptKit keeps your recent orders so you can design and reprint with them."
+msgstr "قالب‌های شما لوگو، واحد پول و چند کالای نمونه از کاتالوگ شما را می‌گیرند. در صفحه بعد انتخاب می‌کنید که آیا ReceiptKit سفارش‌های اخیر شما را نگه دارد تا بتوانید با آن‌ها طراحی و دوباره چاپ کنید."
 
 #: includes/class-rk-connect.php:444
 msgid "Disconnect this store from ReceiptKit? Printing stops until you connect again. Your print rules are kept."
@@ -436,8 +438,8 @@ msgid "Loading…"
 msgstr "در حال بارگذاری…"
 
 #: includes/class-rk-diagnostics.php:81
-#: includes/class-rk-feedback.php:82
-#: includes/class-rk-order-ui.php:620
+#: includes/class-rk-feedback.php:85
+#: includes/class-rk-order-ui.php:632
 #: includes/class-rk-settings.php:220
 msgid "Sending…"
 msgstr "در حال ارسال…"
@@ -492,80 +494,80 @@ msgstr "دانلود"
 msgid "ReceiptKit didn’t return a code. Try again."
 msgstr "ReceiptKit کدی برنگرداند. دوباره تلاش کنید."
 
-#: includes/class-rk-feedback.php:44
+#: includes/class-rk-feedback.php:47
 msgid "It’s temporary / I’m testing"
 msgstr "موقتی است / در حال آزمایش هستم"
 
-#: includes/class-rk-feedback.php:45
+#: includes/class-rk-feedback.php:48
 msgid "I couldn’t get my printer to work"
 msgstr "نتوانستم چاپگرم را راه بیندازم"
 
-#: includes/class-rk-feedback.php:46
+#: includes/class-rk-feedback.php:49
 msgid "Setup was too complicated"
 msgstr "راه‌اندازی خیلی پیچیده بود"
 
-#: includes/class-rk-feedback.php:47
+#: includes/class-rk-feedback.php:50
 msgid "It’s missing a feature I need"
 msgstr "قابلیتی که نیاز دارم را ندارد"
 
-#: includes/class-rk-feedback.php:48
+#: includes/class-rk-feedback.php:51
 msgid "It’s too expensive"
 msgstr "خیلی گران است"
 
-#: includes/class-rk-feedback.php:49
+#: includes/class-rk-feedback.php:52
 msgid "I switched to another plugin"
 msgstr "به افزونه دیگری رفتم"
 
-#: includes/class-rk-feedback.php:50
+#: includes/class-rk-feedback.php:53
 msgid "I don’t need it anymore"
 msgstr "دیگر به آن نیازی ندارم"
 
-#: includes/class-rk-feedback.php:51
+#: includes/class-rk-feedback.php:54
 msgid "Other"
 msgstr "دیگر"
 
-#: includes/class-rk-feedback.php:109
+#: includes/class-rk-feedback.php:113
 msgid "Quick feedback"
 msgstr "بازخورد کوتاه"
 
-#: includes/class-rk-feedback.php:110
-#: includes/class-rk-order-ui.php:599
+#: includes/class-rk-feedback.php:114
+#: includes/class-rk-order-ui.php:611
 #: includes/class-rk-settings.php:302
 #: includes/class-rk-store-setup.php:103
 #: includes/class-rk-store-setup.php:107
 msgid "Close"
 msgstr "بستن"
 
-#: includes/class-rk-feedback.php:112
+#: includes/class-rk-feedback.php:116
 msgid "If you have a moment, tell us why you’re deactivating ReceiptKit. It’s optional."
 msgstr "اگر فرصت دارید، بگویید چرا ReceiptKit را غیرفعال می‌کنید. اختیاری است."
 
-#: includes/class-rk-feedback.php:114
+#: includes/class-rk-feedback.php:118
 msgid "Why are you deactivating?"
 msgstr "چرا غیرفعال می‌کنید؟"
 
-#: includes/class-rk-feedback.php:119
+#: includes/class-rk-feedback.php:123
 msgid "Anything else you’d like to tell us? (optional)"
 msgstr "چیز دیگری هست که بخواهید به ما بگویید؟ (اختیاری)"
 
-#: includes/class-rk-feedback.php:121
+#: includes/class-rk-feedback.php:125
 msgid "You can email me about this"
 msgstr "می‌توانید در این باره به من ایمیل بزنید"
 
-#: includes/class-rk-feedback.php:123
+#: includes/class-rk-feedback.php:127
 #: includes/class-rk-settings.php:1808
 msgid "Your email"
 msgstr "ایمیل شما"
 
-#: includes/class-rk-feedback.php:126
+#: includes/class-rk-feedback.php:130
 msgid "Sends your answer, your store URL, the plugin and WooCommerce versions and, if your store is connected, its ReceiptKit key to ReceiptKit. Nothing else."
 msgstr "پاسخ شما، نشانی فروشگاه، نسخه‌های افزونه و WooCommerce و، اگر فروشگاه متصل باشد، کلید ReceiptKit آن را به ReceiptKit می‌فرستد. چیز دیگری نه."
 
-#: includes/class-rk-feedback.php:128
+#: includes/class-rk-feedback.php:132
 msgid "Send & deactivate"
 msgstr "ارسال و غیرفعال‌سازی"
 
-#: includes/class-rk-feedback.php:129
+#: includes/class-rk-feedback.php:133
 msgid "Skip & deactivate"
 msgstr "رد کردن و غیرفعال‌سازی"
 
@@ -577,7 +579,7 @@ msgstr "ارسال"
 
 #: includes/class-rk-integration-orderable.php:169
 #: includes/class-rk-integration-orderable.php:242
-#: includes/class-rk-store-sample.php:561
+#: includes/class-rk-store-sample.php:576
 msgid "Pickup"
 msgstr "دریافت حضوری"
 
@@ -697,8 +699,8 @@ msgid "Main Street"
 msgstr "خیابان اصلی"
 
 #: includes/class-rk-order-mapper.php:445
-#: includes/class-rk-store-sample.php:398
-#: includes/class-rk-store-sample.php:428
+#: includes/class-rk-store-sample.php:413
+#: includes/class-rk-store-sample.php:443
 msgid "Manual refund"
 msgstr "بازپرداخت دستی"
 
@@ -817,45 +819,45 @@ msgid "Sent to %s."
 msgstr "به %s فرستاده شد."
 
 #. translators: %s: order number.
-#: includes/class-rk-order-ui.php:596
+#: includes/class-rk-order-ui.php:606
 #, php-format
 msgid "Receipt preview: order #%s"
 msgstr "پیش‌نمایش رسید: سفارش #%s"
 
-#: includes/class-rk-order-ui.php:597
+#: includes/class-rk-order-ui.php:609
 #: includes/class-rk-settings.php:255
 #: includes/class-rk-settings.php:871
 msgid "Template"
 msgstr "قالب"
 
-#: includes/class-rk-order-ui.php:598
+#: includes/class-rk-order-ui.php:610
 #: includes/class-rk-settings.php:911
 msgid "Print…"
 msgstr "چاپ…"
 
-#: includes/class-rk-order-ui.php:600
+#: includes/class-rk-order-ui.php:612
 #: includes/class-rk-settings.php:130
 msgid "Rendering…"
 msgstr "در حال رندر…"
 
-#: includes/class-rk-order-ui.php:601
+#: includes/class-rk-order-ui.php:613
 #: includes/class-rk-settings.php:133
 msgid "The preview could not be drawn. You can still open the print page."
 msgstr "پیش‌نمایش رسم نشد. همچنان می‌توانید صفحهٔ چاپ را باز کنید."
 
-#: includes/class-rk-order-ui.php:602
+#: includes/class-rk-order-ui.php:614
 #: includes/class-rk-settings.php:908
 msgid "Previews are drawn in your browser; the order isn’t sent to ReceiptKit."
 msgstr "پیش‌نمایش‌ها در مرورگر شما رسم می‌شوند؛ سفارش به ReceiptKit ارسال نمی‌شود."
 
 #. translators: 1: template name, 2: order number.
-#: includes/class-rk-order-ui.php:604
+#: includes/class-rk-order-ui.php:616
 #: includes/class-rk-settings.php:141
 #, php-format
 msgid "%1$s with order #%2$s"
 msgstr "%1$s با سفارش #%2$s"
 
-#: includes/class-rk-order-ui.php:621
+#: includes/class-rk-order-ui.php:633
 msgid "Opened in a new tab."
 msgstr "در زبانه جدید باز شد."
 
@@ -2234,7 +2236,7 @@ msgid "Processing"
 msgstr "در حال انجام"
 
 #: includes/class-rk-settings.php:1904
-#: includes/class-rk-store-sample.php:596
+#: includes/class-rk-store-sample.php:611
 msgid "Local pickup"
 msgstr "تحویل حضوری"
 
@@ -2311,20 +2313,20 @@ msgstr "ارسال درخواست ممکن نشد: %s"
 msgid "Please ring the bell when you arrive."
 msgstr "لطفاً هنگام رسیدن زنگ را بزنید."
 
-#: includes/class-rk-store-sample.php:157
-#: includes/class-rk-store-sample.php:180
+#: includes/class-rk-store-sample.php:172
+#: includes/class-rk-store-sample.php:195
 msgid "Connect ReceiptKit first."
 msgstr "ابتدا ReceiptKit را متصل کنید."
 
-#: includes/class-rk-store-sample.php:333
+#: includes/class-rk-store-sample.php:348
 msgid "Example item"
 msgstr "کالای نمونه"
 
-#: includes/class-rk-store-sample.php:333
+#: includes/class-rk-store-sample.php:348
 msgid "Another example item"
 msgstr "کالای نمونهٔ دیگر"
 
-#: includes/class-rk-store-sample.php:397
+#: includes/class-rk-store-sample.php:412
 msgid "Customer changed their mind"
 msgstr "مشتری نظرش عوض شد"
 

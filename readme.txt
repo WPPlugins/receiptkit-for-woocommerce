@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,7 +109,7 @@ No. Each rule prints an order (or refund) once, when its event happens after the
 
 This plugin is a connector for **ReceiptKit** (https://www.receiptkit.io), the cloud receipt-printing service, and requires a ReceiptKit account. It communicates with ReceiptKit in these ways:
 
-**1. Automatic printing (bridge).** When a print rule runs (or you click Test print), the plugin sends the mapped order data — line items, totals, order and customer details, your store's name, address and phone number (from WooCommerce settings) for the receipt header, and any extra order fields you configure — to ReceiptKit's print API at `www.receiptkit.io`, authenticated with your public API key, so the receipt can be rendered and delivered to your printer.
+**1. Automatic printing (bridge).** When a print rule runs (or you click Test print), the plugin sends the mapped order data — line items, totals, order and customer details, your store's name, address and phone number (from WooCommerce settings) for the receipt header, and any extra order fields you configure — to ReceiptKit's print API at `www.receiptkit.io`, authenticated with your public API key, so the receipt can be rendered and delivered to your printer. *Retention:* by default ReceiptKit does not keep this order data after the receipt is sent to your printer. If you turn on "Design and reprint with your real orders" (offered when you connect, and in your ReceiptKit Organization settings), ReceiptKit keeps the order data of your latest 100 printed orders, none older than 30 days, so you can preview your templates with real orders, view and reprint recent receipts in your dashboard, and ReceiptKit support can see what printed; older orders are deleted automatically, and turning the setting off deletes them all right away.
 
 **2. Browser printing.** Browser printing renders the receipt in your own browser; the order data never leaves it. To do that, the "Print receipt" page loads three things from your configured ReceiptKit host (`www.receiptkit.io` by default) over HTTPS, authenticated with your public API key where noted: (a) the **template definition** (your receipt design — layout, text and fields; authenticated), fetched by your server and cached locally for an hour; (b) ReceiptKit's **renderer script** (`/renderer/v1.0.0/receiptkit-browser-print.js`), the service's client-side component that turns a template plus order data into a printable receipt — loading it sends no order data, only the ordinary HTTP request; and (c) the **font files** your template uses, fetched by hash from ReceiptKit's public font endpoint, which may redirect to ReceiptKit's font CDN at `d1uf62nizas2ue.cloudfront.net` (Amazon CloudFront, operated for ReceiptKit; it serves only font files, and the request carries no order data or API key). After a receipt is printed, the plugin sends a small **usage event** to ReceiptKit's API (event type, the template id, the order id, and "woocommerce" as the source) so your dashboard can show printing activity; no order contents are included.
 
@@ -142,6 +142,10 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.8.2 =
+* Changed: the note under Connect says the next page lets you choose whether ReceiptKit keeps your recent orders so you can design and reprint with them, and "External services" says when order data is kept (only if you turn that on: your latest 100 printed orders, none older than 30 days).
+* Fixed: on the order screen, Preview now shows what the ReceiptKit box's "For:" is set to. With a refund picked it draws that refund's receipt (and Print… opens the refund), instead of always the order. Orders without refunds are unchanged.
 
 = 1.8.1 =
 * Improved: your store's logo is found in more places when you connect, so your new receipt templates start with your own logo instead of the sample one. WebP logos now work, Divi's logo setting is read, and when no setting has a logo the plugin looks for the logo in your homepage header (for headers built with a page builder such as Elementor).

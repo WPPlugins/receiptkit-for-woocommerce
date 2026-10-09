@@ -228,7 +228,8 @@
 			var chooser = btn.closest( '[data-rkwc-chooser]' );
 			btn.disabled = true;
 			loadQuickPreview().then( function () {
-				window.RKWCOrderPreview.open( chooser.getAttribute( 'data-order' ), btn );
+				// The box's "For:" choice: the order, or one of its refunds.
+				window.RKWCOrderPreview.open( chooser.getAttribute( 'data-order' ), btn, chooserSelection( chooser ).refund );
 			} ).catch( function () {
 				setStatus( chooser.querySelector( '.rkwc-chooser__status' ), i18n.network || 'Could not reach the site. Try again.', 'error' );
 			} ).then( function () {

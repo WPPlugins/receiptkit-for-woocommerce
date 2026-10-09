@@ -2,10 +2,10 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReceiptKit for WooCommerce 1.7.0\n"
+"Project-Id-Version: ReceiptKit for WooCommerce 1.8.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
-"POT-Creation-Date: 2026-10-07T03:21:43+00:00\n"
-"PO-Revision-Date: 2026-10-07 03:21+0000\n"
+"POT-Creation-Date: 2026-10-09T12:08:52+00:00\n"
+"PO-Revision-Date: 2026-10-09 12:09+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Vietnamese\n"
 "Language: vi\n"
@@ -127,20 +127,20 @@ msgstr "Lỗi không xác định."
 
 #. translators: %s: ReceiptKit host URL.
 #: includes/class-rk-browser-print.php:106
-#: includes/class-rk-browser-print.php:286
+#: includes/class-rk-browser-print.php:302
 #, php-format
 msgid "Could not load the ReceiptKit renderer from %s. Check the ReceiptKit URL in Settings → Advanced and your internet connection, then reload."
 msgstr "Không thể tải trình kết xuất ReceiptKit từ %s. Hãy kiểm tra URL ReceiptKit trong Cài đặt → Nâng cao và kết nối internet, rồi tải lại trang."
 
 #: includes/class-rk-browser-print.php:122
-#: includes/class-rk-browser-print.php:293
-#: includes/class-rk-browser-print.php:395
-#: includes/class-rk-browser-print.php:524
+#: includes/class-rk-browser-print.php:309
+#: includes/class-rk-browser-print.php:411
+#: includes/class-rk-browser-print.php:540
 #: includes/class-rk-connect.php:118
 #: includes/class-rk-connect.php:157
 #: includes/class-rk-connect.php:221
 #: includes/class-rk-diagnostics.php:130
-#: includes/class-rk-feedback.php:139
+#: includes/class-rk-feedback.php:143
 #: includes/class-rk-order-picker.php:50
 #: includes/class-rk-order-ui.php:417
 #: includes/class-rk-order-ui.php:539
@@ -159,191 +159,193 @@ msgid "You are not allowed to do this."
 msgstr "Bạn không có quyền thực hiện thao tác này."
 
 #: includes/class-rk-browser-print.php:128
-#: includes/class-rk-browser-print.php:319
+#: includes/class-rk-browser-print.php:335
 #: includes/class-rk-order-ui.php:431
 msgid "Order not found."
 msgstr "Không tìm thấy đơn hàng."
 
-#: includes/class-rk-browser-print.php:197
-#: includes/class-rk-browser-print.php:198
-#: includes/class-rk-browser-print.php:410
-msgid "Print receipt"
-msgstr "In hóa đơn"
-
-#. translators: %s: printer name.
-#: includes/class-rk-browser-print.php:269
-#, php-format
-msgid "Sends the receipt to %s through your Receipt Bridge, with no print dialog. The cash drawer stays closed. To open it automatically, set Cash drawer on a print rule."
-msgstr "Gửi hóa đơn đến %s qua Receipt Bridge, không cần hộp thoại in. Ngăn kéo tiền vẫn đóng. Để tự động mở, hãy đặt Ngăn kéo tiền trong một quy tắc in."
-
-#: includes/class-rk-browser-print.php:270
-msgid "Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works."
-msgstr "Mở hộp thoại in của trình duyệt. Chọn máy in tại đó; mọi máy in đã cài đặt trên máy tính này đều dùng được."
-
-#: includes/class-rk-browser-print.php:271
-#: includes/class-rk-browser-print.php:468
-msgid "Rendering receipt…"
-msgstr "Đang kết xuất hóa đơn…"
-
-#: includes/class-rk-browser-print.php:272
-msgid "Ready to print."
-msgstr "Sẵn sàng để in."
-
-#: includes/class-rk-browser-print.php:273
-msgid "Opening the print dialog…"
-msgstr "Đang mở hộp thoại in…"
-
-#: includes/class-rk-browser-print.php:274
-msgid "Sent to the print dialog."
-msgstr "Đã gửi đến hộp thoại in."
-
-#: includes/class-rk-browser-print.php:275
-msgid "Sending to the printer…"
-msgstr "Đang gửi đến máy in…"
-
-#: includes/class-rk-browser-print.php:276
-#: includes/class-rk-order-ui.php:622
-msgid "Print failed:"
-msgstr "In thất bại:"
-
-#: includes/class-rk-browser-print.php:277
-#: includes/class-rk-diagnostics.php:88
-#: includes/class-rk-order-ui.php:623
-msgid "Could not reach the site. Try again."
-msgstr "Không kết nối được với trang web. Vui lòng thử lại."
-
-#: includes/class-rk-browser-print.php:278
-msgid "Could not render the receipt:"
-msgstr "Không thể kết xuất hóa đơn:"
-
-#: includes/class-rk-browser-print.php:279
-msgid "Preparing fonts…"
-msgstr "Đang chuẩn bị phông chữ…"
-
-#. translators: %s: percentage downloaded, a number from 0 to 99.
-#: includes/class-rk-browser-print.php:281
-#, php-format
-msgid "Preparing fonts… %s%%"
-msgstr "Đang chuẩn bị phông chữ… %s%%"
-
-#: includes/class-rk-browser-print.php:282
-msgid "Couldn’t download a font this receipt needs. Check your connection and try again."
-msgstr "Không tải được phông chữ mà biên nhận này cần. Hãy kiểm tra kết nối rồi thử lại."
-
-#: includes/class-rk-browser-print.php:283
-msgid "Retry"
-msgstr "Thử lại"
-
-#: includes/class-rk-browser-print.php:297
-msgid "This link has expired. Go back to the order and open the receipt again."
-msgstr "Liên kết này đã hết hạn. Hãy quay lại đơn hàng và mở lại hóa đơn."
-
-#: includes/class-rk-browser-print.php:301
-msgid "Connect your ReceiptKit account (WooCommerce → ReceiptKit) before printing."
-msgstr "Hãy kết nối tài khoản ReceiptKit (WooCommerce → ReceiptKit) trước khi in."
-
-#: includes/class-rk-browser-print.php:315
-msgid "Sample receipt"
-msgstr "Hóa đơn mẫu"
-
-#: includes/class-rk-browser-print.php:325
+#: includes/class-rk-browser-print.php:135
+#: includes/class-rk-browser-print.php:341
 #: includes/class-rk-order-ui.php:462
 msgid "Refund not found on this order."
 msgstr "Không tìm thấy khoản hoàn tiền trong đơn hàng này."
 
+#: includes/class-rk-browser-print.php:213
+#: includes/class-rk-browser-print.php:214
+#: includes/class-rk-browser-print.php:426
+msgid "Print receipt"
+msgstr "In hóa đơn"
+
+#. translators: %s: printer name.
+#: includes/class-rk-browser-print.php:285
+#, php-format
+msgid "Sends the receipt to %s through your Receipt Bridge, with no print dialog. The cash drawer stays closed. To open it automatically, set Cash drawer on a print rule."
+msgstr "Gửi hóa đơn đến %s qua Receipt Bridge, không cần hộp thoại in. Ngăn kéo tiền vẫn đóng. Để tự động mở, hãy đặt Ngăn kéo tiền trong một quy tắc in."
+
+#: includes/class-rk-browser-print.php:286
+msgid "Opens this browser’s print dialog. Pick the printer there; any printer installed on this computer works."
+msgstr "Mở hộp thoại in của trình duyệt. Chọn máy in tại đó; mọi máy in đã cài đặt trên máy tính này đều dùng được."
+
+#: includes/class-rk-browser-print.php:287
+#: includes/class-rk-browser-print.php:484
+msgid "Rendering receipt…"
+msgstr "Đang kết xuất hóa đơn…"
+
+#: includes/class-rk-browser-print.php:288
+msgid "Ready to print."
+msgstr "Sẵn sàng để in."
+
+#: includes/class-rk-browser-print.php:289
+msgid "Opening the print dialog…"
+msgstr "Đang mở hộp thoại in…"
+
+#: includes/class-rk-browser-print.php:290
+msgid "Sent to the print dialog."
+msgstr "Đã gửi đến hộp thoại in."
+
+#: includes/class-rk-browser-print.php:291
+msgid "Sending to the printer…"
+msgstr "Đang gửi đến máy in…"
+
+#: includes/class-rk-browser-print.php:292
+#: includes/class-rk-order-ui.php:634
+msgid "Print failed:"
+msgstr "In thất bại:"
+
+#: includes/class-rk-browser-print.php:293
+#: includes/class-rk-diagnostics.php:88
+#: includes/class-rk-order-ui.php:635
+msgid "Could not reach the site. Try again."
+msgstr "Không kết nối được với trang web. Vui lòng thử lại."
+
+#: includes/class-rk-browser-print.php:294
+msgid "Could not render the receipt:"
+msgstr "Không thể kết xuất hóa đơn:"
+
+#: includes/class-rk-browser-print.php:295
+msgid "Preparing fonts…"
+msgstr "Đang chuẩn bị phông chữ…"
+
+#. translators: %s: percentage downloaded, a number from 0 to 99.
+#: includes/class-rk-browser-print.php:297
+#, php-format
+msgid "Preparing fonts… %s%%"
+msgstr "Đang chuẩn bị phông chữ… %s%%"
+
+#: includes/class-rk-browser-print.php:298
+msgid "Couldn’t download a font this receipt needs. Check your connection and try again."
+msgstr "Không tải được phông chữ mà biên nhận này cần. Hãy kiểm tra kết nối rồi thử lại."
+
+#: includes/class-rk-browser-print.php:299
+msgid "Retry"
+msgstr "Thử lại"
+
+#: includes/class-rk-browser-print.php:313
+msgid "This link has expired. Go back to the order and open the receipt again."
+msgstr "Liên kết này đã hết hạn. Hãy quay lại đơn hàng và mở lại hóa đơn."
+
+#: includes/class-rk-browser-print.php:317
+msgid "Connect your ReceiptKit account (WooCommerce → ReceiptKit) before printing."
+msgstr "Hãy kết nối tài khoản ReceiptKit (WooCommerce → ReceiptKit) trước khi in."
+
+#: includes/class-rk-browser-print.php:331
+msgid "Sample receipt"
+msgstr "Hóa đơn mẫu"
+
 #. translators: 1: order number, 2: refund id.
-#: includes/class-rk-browser-print.php:330
+#: includes/class-rk-browser-print.php:346
+#: includes/class-rk-order-ui.php:608
 #, php-format
 msgid "Refund #%2$s for order #%1$s"
 msgstr "Hoàn tiền #%2$s cho đơn hàng #%1$s"
 
 #. translators: %s: order number.
-#: includes/class-rk-browser-print.php:335
+#: includes/class-rk-browser-print.php:351
 #: includes/class-rk-settings.php:139
 #, php-format
 msgid "Order #%s"
 msgstr "Đơn hàng #%s"
 
-#: includes/class-rk-browser-print.php:344
+#: includes/class-rk-browser-print.php:360
 msgid "No templates found on your ReceiptKit account yet. Create one in the ReceiptKit dashboard, then click Refresh on the settings screen."
 msgstr "Tài khoản ReceiptKit của bạn chưa có mẫu nào. Hãy tạo một mẫu trong bảng điều khiển ReceiptKit, rồi nhấp Làm mới trên màn hình cài đặt."
 
 #. translators: %s: error message.
-#: includes/class-rk-browser-print.php:353
+#: includes/class-rk-browser-print.php:369
 #, php-format
 msgid "Could not load the template from ReceiptKit: %s"
 msgstr "Không thể tải mẫu từ ReceiptKit: %s"
 
-#: includes/class-rk-browser-print.php:414
+#: includes/class-rk-browser-print.php:430
 msgid "← Back to order"
 msgstr "← Quay lại đơn hàng"
 
-#: includes/class-rk-browser-print.php:414
+#: includes/class-rk-browser-print.php:430
 msgid "← Back to ReceiptKit settings"
 msgstr "← Quay lại cài đặt ReceiptKit"
 
-#: includes/class-rk-browser-print.php:432
+#: includes/class-rk-browser-print.php:448
 #: includes/class-rk-order-ui.php:178
 #: includes/class-rk-order-ui.php:328
 #: includes/class-rk-order-ui.php:333
 msgid "Receipt"
 msgstr "Hóa đơn"
 
-#: includes/class-rk-browser-print.php:439
+#: includes/class-rk-browser-print.php:455
 msgid "Change"
 msgstr "Đổi"
 
-#: includes/class-rk-browser-print.php:454
+#: includes/class-rk-browser-print.php:470
 #: includes/class-rk-order-ui.php:216
 msgid "Print"
 msgstr "In"
 
-#: includes/class-rk-browser-print.php:456
+#: includes/class-rk-browser-print.php:472
 msgid "Send to"
 msgstr "Gửi đến"
 
-#: includes/class-rk-browser-print.php:458
+#: includes/class-rk-browser-print.php:474
 #: includes/class-rk-order-ui.php:208
 msgid "This computer (print dialog)"
 msgstr "Máy tính này (hộp thoại in)"
 
-#: includes/class-rk-browser-print.php:464
+#: includes/class-rk-browser-print.php:480
 msgid "Add a bridge printer for dialog-free printing"
 msgstr "Thêm máy in qua bridge để in không cần hộp thoại"
 
-#: includes/class-rk-browser-print.php:467
+#: includes/class-rk-browser-print.php:483
 msgid "Download SVG"
 msgstr "Tải xuống SVG"
 
-#: includes/class-rk-browser-print.php:472
+#: includes/class-rk-browser-print.php:488
 msgid "Receipt preview"
 msgstr "Xem trước hóa đơn"
 
-#: includes/class-rk-browser-print.php:474
+#: includes/class-rk-browser-print.php:490
 msgid "Printing tips"
 msgstr "Mẹo in"
 
-#: includes/class-rk-browser-print.php:476
+#: includes/class-rk-browser-print.php:492
 msgid "Choose your receipt printer as the destination. It must be installed with its manufacturer driver."
 msgstr "Chọn máy in hóa đơn làm đích in. Máy in phải được cài đặt bằng driver của nhà sản xuất."
 
-#: includes/class-rk-browser-print.php:477
+#: includes/class-rk-browser-print.php:493
 msgid "Set paper size to your roll width (80 mm or 58 mm, \"receipt\" or \"continuous\"), margins to none, and turn off headers and footers."
 msgstr "Đặt khổ giấy theo chiều rộng cuộn giấy (80 mm hoặc 58 mm, “receipt” hoặc “continuous”), lề là không có, và tắt đầu trang, chân trang."
 
-#: includes/class-rk-browser-print.php:478
+#: includes/class-rk-browser-print.php:494
 msgid "Cutting and the cash drawer are controlled by the printer driver’s settings, not by this page."
 msgstr "Việc cắt giấy và ngăn kéo tiền do cài đặt của driver máy in điều khiển, không phải trang này."
 
-#: includes/class-rk-browser-print.php:479
+#: includes/class-rk-browser-print.php:495
 msgid "Want receipts to print by themselves, with no dialog? Install the free Receipt Bridge and add a print rule."
 msgstr "Muốn hóa đơn tự in, không cần hộp thoại? Hãy cài đặt Receipt Bridge miễn phí và thêm một quy tắc in."
 
-#: includes/class-rk-browser-print.php:661
+#: includes/class-rk-browser-print.php:677
 msgid "Unnamed printer"
 msgstr "Máy in chưa đặt tên"
 
-#: includes/class-rk-browser-print.php:686
+#: includes/class-rk-browser-print.php:702
 #: includes/class-rk-order-ui.php:278
 msgid "This computer"
 msgstr "Máy tính này"
@@ -410,8 +412,8 @@ msgid "Could not connect to ReceiptKit: %s"
 msgstr "Không thể kết nối với ReceiptKit: %s"
 
 #: includes/class-rk-connect.php:437
-msgid "Your templates get your logo, currency and a few example items from your catalog. No customer or order data is shared."
-msgstr "Các mẫu của bạn nhận logo, tiền tệ và một vài mặt hàng mẫu từ danh mục của bạn. Không chia sẻ dữ liệu khách hàng hay đơn hàng."
+msgid "Your templates get your logo, currency and a few example items from your catalog. On the next page you choose whether ReceiptKit keeps your recent orders so you can design and reprint with them."
+msgstr "Mẫu của bạn nhận logo, đơn vị tiền tệ và một vài mặt hàng mẫu từ danh mục của bạn. Ở trang tiếp theo, bạn chọn có để ReceiptKit giữ các đơn hàng gần đây hay không, để bạn thiết kế và in lại với chúng."
 
 #: includes/class-rk-connect.php:444
 msgid "Disconnect this store from ReceiptKit? Printing stops until you connect again. Your print rules are kept."
@@ -436,8 +438,8 @@ msgid "Loading…"
 msgstr "Đang tải…"
 
 #: includes/class-rk-diagnostics.php:81
-#: includes/class-rk-feedback.php:82
-#: includes/class-rk-order-ui.php:620
+#: includes/class-rk-feedback.php:85
+#: includes/class-rk-order-ui.php:632
 #: includes/class-rk-settings.php:220
 msgid "Sending…"
 msgstr "Đang gửi…"
@@ -492,80 +494,80 @@ msgstr "Tải xuống"
 msgid "ReceiptKit didn’t return a code. Try again."
 msgstr "ReceiptKit không trả về mã. Vui lòng thử lại."
 
-#: includes/class-rk-feedback.php:44
+#: includes/class-rk-feedback.php:47
 msgid "It’s temporary / I’m testing"
 msgstr "Chỉ tạm thời / tôi đang thử nghiệm"
 
-#: includes/class-rk-feedback.php:45
+#: includes/class-rk-feedback.php:48
 msgid "I couldn’t get my printer to work"
 msgstr "Tôi không làm máy in hoạt động được"
 
-#: includes/class-rk-feedback.php:46
+#: includes/class-rk-feedback.php:49
 msgid "Setup was too complicated"
 msgstr "Thiết lập quá phức tạp"
 
-#: includes/class-rk-feedback.php:47
+#: includes/class-rk-feedback.php:50
 msgid "It’s missing a feature I need"
 msgstr "Thiếu một tính năng tôi cần"
 
-#: includes/class-rk-feedback.php:48
+#: includes/class-rk-feedback.php:51
 msgid "It’s too expensive"
 msgstr "Giá quá đắt"
 
-#: includes/class-rk-feedback.php:49
+#: includes/class-rk-feedback.php:52
 msgid "I switched to another plugin"
 msgstr "Tôi đã chuyển sang plugin khác"
 
-#: includes/class-rk-feedback.php:50
+#: includes/class-rk-feedback.php:53
 msgid "I don’t need it anymore"
 msgstr "Tôi không cần nữa"
 
-#: includes/class-rk-feedback.php:51
+#: includes/class-rk-feedback.php:54
 msgid "Other"
 msgstr "Lý do khác"
 
-#: includes/class-rk-feedback.php:109
+#: includes/class-rk-feedback.php:113
 msgid "Quick feedback"
 msgstr "Góp ý nhanh"
 
-#: includes/class-rk-feedback.php:110
-#: includes/class-rk-order-ui.php:599
+#: includes/class-rk-feedback.php:114
+#: includes/class-rk-order-ui.php:611
 #: includes/class-rk-settings.php:302
 #: includes/class-rk-store-setup.php:103
 #: includes/class-rk-store-setup.php:107
 msgid "Close"
 msgstr "Đóng"
 
-#: includes/class-rk-feedback.php:112
+#: includes/class-rk-feedback.php:116
 msgid "If you have a moment, tell us why you’re deactivating ReceiptKit. It’s optional."
 msgstr "Nếu có chút thời gian, hãy cho chúng tôi biết vì sao bạn tắt ReceiptKit. Không bắt buộc."
 
-#: includes/class-rk-feedback.php:114
+#: includes/class-rk-feedback.php:118
 msgid "Why are you deactivating?"
 msgstr "Vì sao bạn tắt plugin?"
 
-#: includes/class-rk-feedback.php:119
+#: includes/class-rk-feedback.php:123
 msgid "Anything else you’d like to tell us? (optional)"
 msgstr "Bạn còn muốn nói gì thêm không? (không bắt buộc)"
 
-#: includes/class-rk-feedback.php:121
+#: includes/class-rk-feedback.php:125
 msgid "You can email me about this"
 msgstr "Có thể gửi email cho tôi về việc này"
 
-#: includes/class-rk-feedback.php:123
+#: includes/class-rk-feedback.php:127
 #: includes/class-rk-settings.php:1808
 msgid "Your email"
 msgstr "Email của bạn"
 
-#: includes/class-rk-feedback.php:126
+#: includes/class-rk-feedback.php:130
 msgid "Sends your answer, your store URL, the plugin and WooCommerce versions and, if your store is connected, its ReceiptKit key to ReceiptKit. Nothing else."
 msgstr "Gửi câu trả lời của bạn, URL cửa hàng, phiên bản plugin và WooCommerce và, nếu cửa hàng đã kết nối, khóa ReceiptKit của cửa hàng đến ReceiptKit. Không gửi gì khác."
 
-#: includes/class-rk-feedback.php:128
+#: includes/class-rk-feedback.php:132
 msgid "Send & deactivate"
 msgstr "Gửi và tắt"
 
-#: includes/class-rk-feedback.php:129
+#: includes/class-rk-feedback.php:133
 msgid "Skip & deactivate"
 msgstr "Bỏ qua và tắt"
 
@@ -577,7 +579,7 @@ msgstr "Giao hàng"
 
 #: includes/class-rk-integration-orderable.php:169
 #: includes/class-rk-integration-orderable.php:242
-#: includes/class-rk-store-sample.php:561
+#: includes/class-rk-store-sample.php:576
 msgid "Pickup"
 msgstr "Nhận tại quầy"
 
@@ -697,8 +699,8 @@ msgid "Main Street"
 msgstr "Đường Chính"
 
 #: includes/class-rk-order-mapper.php:445
-#: includes/class-rk-store-sample.php:398
-#: includes/class-rk-store-sample.php:428
+#: includes/class-rk-store-sample.php:413
+#: includes/class-rk-store-sample.php:443
 msgid "Manual refund"
 msgstr "Hoàn tiền thủ công"
 
@@ -817,45 +819,45 @@ msgid "Sent to %s."
 msgstr "Đã gửi đến %s."
 
 #. translators: %s: order number.
-#: includes/class-rk-order-ui.php:596
+#: includes/class-rk-order-ui.php:606
 #, php-format
 msgid "Receipt preview: order #%s"
 msgstr "Xem trước hóa đơn: đơn hàng #%s"
 
-#: includes/class-rk-order-ui.php:597
+#: includes/class-rk-order-ui.php:609
 #: includes/class-rk-settings.php:255
 #: includes/class-rk-settings.php:871
 msgid "Template"
 msgstr "Mẫu"
 
-#: includes/class-rk-order-ui.php:598
+#: includes/class-rk-order-ui.php:610
 #: includes/class-rk-settings.php:911
 msgid "Print…"
 msgstr "In…"
 
-#: includes/class-rk-order-ui.php:600
+#: includes/class-rk-order-ui.php:612
 #: includes/class-rk-settings.php:130
 msgid "Rendering…"
 msgstr "Đang kết xuất…"
 
-#: includes/class-rk-order-ui.php:601
+#: includes/class-rk-order-ui.php:613
 #: includes/class-rk-settings.php:133
 msgid "The preview could not be drawn. You can still open the print page."
 msgstr "Không vẽ được bản xem trước. Bạn vẫn có thể mở trang in."
 
-#: includes/class-rk-order-ui.php:602
+#: includes/class-rk-order-ui.php:614
 #: includes/class-rk-settings.php:908
 msgid "Previews are drawn in your browser; the order isn’t sent to ReceiptKit."
 msgstr "Bản xem trước được vẽ trong trình duyệt của bạn; đơn hàng không được gửi đến ReceiptKit."
 
 #. translators: 1: template name, 2: order number.
-#: includes/class-rk-order-ui.php:604
+#: includes/class-rk-order-ui.php:616
 #: includes/class-rk-settings.php:141
 #, php-format
 msgid "%1$s with order #%2$s"
 msgstr "%1$s với đơn hàng #%2$s"
 
-#: includes/class-rk-order-ui.php:621
+#: includes/class-rk-order-ui.php:633
 msgid "Opened in a new tab."
 msgstr "Đã mở trong thẻ mới."
 
@@ -2228,7 +2230,7 @@ msgid "Processing"
 msgstr "Đang xử lý"
 
 #: includes/class-rk-settings.php:1904
-#: includes/class-rk-store-sample.php:596
+#: includes/class-rk-store-sample.php:611
 msgid "Local pickup"
 msgstr "Nhận tại chỗ"
 
@@ -2303,20 +2305,20 @@ msgstr "Không thể gửi yêu cầu: %s"
 msgid "Please ring the bell when you arrive."
 msgstr "Vui lòng bấm chuông khi bạn đến."
 
-#: includes/class-rk-store-sample.php:157
-#: includes/class-rk-store-sample.php:180
+#: includes/class-rk-store-sample.php:172
+#: includes/class-rk-store-sample.php:195
 msgid "Connect ReceiptKit first."
 msgstr "Hãy kết nối ReceiptKit trước."
 
-#: includes/class-rk-store-sample.php:333
+#: includes/class-rk-store-sample.php:348
 msgid "Example item"
 msgstr "Sản phẩm mẫu"
 
-#: includes/class-rk-store-sample.php:333
+#: includes/class-rk-store-sample.php:348
 msgid "Another example item"
 msgstr "Một sản phẩm mẫu khác"
 
-#: includes/class-rk-store-sample.php:397
+#: includes/class-rk-store-sample.php:412
 msgid "Customer changed their mind"
 msgstr "Khách hàng đổi ý"
 

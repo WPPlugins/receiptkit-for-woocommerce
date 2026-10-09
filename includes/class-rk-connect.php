@@ -434,7 +434,7 @@ class RKWC_Connect {
 	 * What connecting sends (next to every Connect button).
 	 */
 	public static function render_connect_note() {
-		echo '<p class="description rkwc-connect-note">' . esc_html__( 'Your templates get your logo, currency and a few example items from your catalog. No customer or order data is shared.', 'receiptkit-for-woocommerce' ) . '</p>';
+		echo '<p class="description rkwc-connect-note">' . esc_html__( 'Your templates get your logo, currency and a few example items from your catalog. On the next page you choose whether ReceiptKit keeps your recent orders so you can design and reprint with them.', 'receiptkit-for-woocommerce' ) . '</p>';
 	}
 
 	/**

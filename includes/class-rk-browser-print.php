@@ -127,6 +127,22 @@ class RKWC_Browser_Print {
 		if ( ! $order instanceof WC_Order || $order instanceof WC_Order_Refund ) {
 			wp_send_json_error( array( 'message' => __( 'Order not found.', 'receiptkit-for-woocommerce' ) ), 404 );
 		}
+		// A refund on this order (the box's "For:" choice): its own receipt data.
+		$refund_id = isset( $_POST['refund_id'] ) ? absint( $_POST['refund_id'] ) : 0;
+		if ( $refund_id ) {
+			$refund = self::find_refund( $order, $refund_id );
+			if ( ! $refund ) {
+				wp_send_json_error( array( 'message' => __( 'Refund not found on this order.', 'receiptkit-for-woocommerce' ) ), 404 );
+			}
+			wp_send_json_success(
+				array(
+					'id'     => $order->get_id(),
+					'number' => (string) $order->get_order_number(),
+					'refund' => $refund_id,
+					'data'   => RKWC_Order_Mapper::map_refund( $order, $refund ),
+				)
+			);
+		}
 		$meta_keys = ! empty( $this->options['meta_keys'] ) && is_array( $this->options['meta_keys'] ) ? $this->options['meta_keys'] : array();
 		wp_send_json_success(
 			array(

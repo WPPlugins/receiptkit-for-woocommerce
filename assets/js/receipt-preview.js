@@ -94,14 +94,23 @@
 		return tplCache[ id ];
 	}
 
-	/** An order's receipt data: { id, number, data } (cached per page). */
-	function orderData( id ) {
+	/**
+	 * An order's receipt data: { id, number, data } (cached per page). With a
+	 * refund id, that refund's receipt data instead (+ `refund`).
+	 */
+	function orderData( id, refundId ) {
 		id = String( id );
-		if ( ! orderCache[ id ] ) {
-			orderCache[ id ] = post( { action: cfg.orderAction || 'rkwc_preview_order', _wpnonce: cfg.orderNonce || '', order_id: id } );
-			orderCache[ id ].catch( function () { delete orderCache[ id ]; } );
+		var refund = parseInt( refundId, 10 ) || 0;
+		var key    = refund ? id + ':' + refund : id;
+		if ( ! orderCache[ key ] ) {
+			var fields = { action: cfg.orderAction || 'rkwc_preview_order', _wpnonce: cfg.orderNonce || '', order_id: id };
+			if ( refund ) {
+				fields.refund_id = String( refund );
+			}
+			orderCache[ key ] = post( fields );
+			orderCache[ key ].catch( function () { delete orderCache[ key ]; } );
 		}
-		return orderCache[ id ];
+		return orderCache[ key ];
 	}
 
 	/**
@@ -144,11 +153,14 @@
 		return /refund/i.test( templateName || '' ) ? ( cfg.sampleRefund || cfg.sample || {} ) : ( cfg.sample || {} );
 	}
 
-	/** The print page for a template, with an order or the sample. */
-	function printUrl( templateId, orderId ) {
+	/** The print page for a template, with an order (or one of its refunds) or the sample. */
+	function printUrl( templateId, orderId, refundId ) {
 		var url = String( cfg.printBase || '' );
 		url += ( url.indexOf( '?' ) === -1 ? '?' : '&' ) + 'template=' + encodeURIComponent( templateId );
 		url += orderId ? '&order=' + encodeURIComponent( orderId ) : '&sample=1';
+		if ( orderId && ( parseInt( refundId, 10 ) || 0 ) ) {
+			url += '&refund=' + encodeURIComponent( parseInt( refundId, 10 ) );
+		}
 		return url;
 	}
 

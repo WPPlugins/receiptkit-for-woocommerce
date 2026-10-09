@@ -581,6 +581,15 @@ class RKWC_Order_UI {
 		$is_edit   = 'shop_order' === $screen->id || ( 'edit-shop_order' !== $screen->id && $hpos_edit );
 		if ( $is_edit && $this->has_key() ) {
 			$templates = $this->browser_print->templates();
+			// A refund preview starts on the enabled refund rule's template, if any.
+			$known           = wp_list_pluck( $templates, 'id' );
+			$refund_template = '';
+			foreach ( ( isset( $this->options['rules'] ) && is_array( $this->options['rules'] ) ? $this->options['rules'] : array() ) as $rule ) {
+				if ( ! empty( $rule['enabled'] ) && isset( $rule['event'] ) && 'refunded' === $rule['event'] && ! empty( $rule['template_id'] ) && in_array( (string) $rule['template_id'], $known, true ) ) {
+					$refund_template = (string) $rule['template_id'];
+					break;
+				}
+			}
 			$op_path   = RKWC_PLUGIN_DIR . 'assets/js/order-preview.js';
 			$op_ver    = file_exists( $op_path ) ? (string) filemtime( $op_path ) : RKWC_VERSION;
 			$quick_preview = array(
@@ -591,9 +600,12 @@ class RKWC_Order_UI {
 				'config'          => $this->browser_print->preview_config( array( 'injectRenderer' => true ) ),
 				'templates'       => $templates,
 				'defaultTemplate' => RKWC_Settings::default_template_id( $this->options, $templates ),
+				'defaultRefundTemplate' => $refund_template,
 				'i18n'            => array(
 					/* translators: %s: order number. */
 					'title'       => __( 'Receipt preview: order #%s', 'receiptkit-for-woocommerce' ),
+					/* translators: 1: order number, 2: refund id. */
+					'titleRefund' => __( 'Refund #%2$s for order #%1$s', 'receiptkit-for-woocommerce' ),
 					'template'    => __( 'Template', 'receiptkit-for-woocommerce' ),
 					'print'       => __( 'Print…', 'receiptkit-for-woocommerce' ),
 					'close'       => __( 'Close', 'receiptkit-for-woocommerce' ),
