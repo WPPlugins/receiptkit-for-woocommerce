@@ -205,16 +205,18 @@ class RKWC_Api_Client {
 	 * Send the store's print rules (RKWC_Rules_Sync::payload()) so the
 	 * ReceiptKit dashboard can show them. Read-only copy on ReceiptKit's side.
 	 *
-	 * @param array $rules Rules as RKWC_Rules_Sync::payload() builds them.
+	 * @param array $rules        Rules as RKWC_Rules_Sync::payload() builds them.
+	 * @param array $extra_fields The Extra order fields as { key, label } (names only).
 	 * @return array|WP_Error { ok, rules, changed } or error.
 	 */
-	public function sync_rules( array $rules ) {
+	public function sync_rules( array $rules, array $extra_fields = array() ) {
 		return $this->request(
 			'PUT',
 			'/api/integrations/woocommerce/rules',
 			array(
-				'version' => 1,
-				'rules'   => $rules,
+				'version'     => 1,
+				'rules'       => $rules,
+				'extraFields' => $extra_fields,
 			),
 			10
 		);

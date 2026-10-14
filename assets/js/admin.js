@@ -294,7 +294,7 @@
 		} else if ( 'refunded' === rule.event ) {
 			when = i18n.whenRefunded || 'Order refunded';
 		} else {
-			when = i18n.whenCreated || 'Order created';
+			when = i18n.whenCreated || 'New order placed';
 		}
 		if ( rule.conditions && rule.conditions.length ) {
 			when += ' · ' + ( i18n.conditionCount || 'Conditions: %d' ).replace( '%d', String( rule.conditions.length ) );
@@ -721,6 +721,9 @@
 			}, null, 'rkwc-select' ) );
 		}
 		modalBody.appendChild( whenControls );
+		if ( 'created' === rule.event ) {
+			modalBody.appendChild( el( 'p', { 'class': 'description rkwc-when__hint', text: i18n.createdHint || 'Prints when the order is placed, before payment is confirmed. Use it when orders stay “Pending payment”, such as pay on delivery or at pickup. For card payments, choose “Order status changes” to Processing so only paid orders print.' } ) );
+		}
 
 		/* ── IF ── */
 		modalBody.appendChild( el( 'h3', { 'class': 'rkwc-modal__section', text: i18n.ifLead || 'If' } ) );
@@ -935,7 +938,7 @@
 		} else if ( 'refunded' === rule.event ) {
 			lead = i18n.noCondRefunded || 'This rule prints every time an order is refunded.';
 		} else if ( 'created' === rule.event ) {
-			lead = i18n.noCondCreated || 'This rule prints every time an order is created.';
+			lead = i18n.noCondCreated || 'This rule prints every new order once, as soon as it is placed.';
 		} else {
 			var statusLabel = labelFor( catalog.statuses || [], rule.status ) || rule.status;
 			lead = ( i18n.noCondStatus || 'This rule prints every time an order changes to %s.' ).replace( '%s', statusLabel );

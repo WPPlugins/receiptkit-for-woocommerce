@@ -24,11 +24,20 @@ class RKWC_Rule_Engine {
 	/** Order meta: map of dedupe-key => ISO timestamp of rules already run. */
 	const PRINTED_META = '_rkwc_printed';
 
+	/** Order meta: set when "new order" rules found the order empty; the next status change retries them. */
+	const CREATED_WAIT_META = '_rkwc_created_wait';
+
+	/** Statuses a "new order" rule never prints: still a draft, or the order died before it was placed. */
+	const CREATED_SKIP_STATUSES = array( 'auto-draft', 'draft', 'checkout-draft', 'new', 'failed', 'cancelled', 'trash' );
+
 	/** @var array Plugin options. */
 	private $options;
 
 	/** @var array Sanitized rules. */
 	private $rules;
+
+	/** @var array Order ids created during this request, keyed by id, waiting for the request to finish. */
+	private $created_queue = array();
 
 	/**
 	 * @param array $options Plugin options (incl. 'rules').
@@ -53,7 +62,8 @@ class RKWC_Rule_Engine {
 			}
 		}
 
-		if ( $needs['status_changed'] ) {
+		// "New order" rules also listen for status changes: an order they found empty retries there.
+		if ( $needs['status_changed'] || $needs['created'] ) {
 			add_action( 'woocommerce_order_status_changed', array( $this, 'on_status_changed' ), 10, 4 );
 		}
 		if ( $needs['refunded'] ) {
@@ -87,6 +97,11 @@ class RKWC_Rule_Engine {
 			}
 			if ( ! $order instanceof WC_Order ) {
 				return;
+			}
+
+			// A "new order" rule that found this order empty when it was placed gets its turn now.
+			if ( $order->get_meta( self::CREATED_WAIT_META ) ) {
+				$this->run_created( $order );
 			}
 
 			$context = RKWC_Rule_Context::build( $order, 'status_changed', array( 'previous_status' => $from ) );
@@ -133,24 +148,73 @@ class RKWC_Rule_Engine {
 	}
 
 	/**
-	 * Order created.
+	 * Order created. WooCommerce fires woocommerce_new_order from the data
+	 * store's create(), before the order's line items, fees and shipping are
+	 * saved (classic checkout, REST and most plugins). So the order is only
+	 * queued here; the rules run once this request has finished saving it.
 	 *
 	 * @param int $order_id Order id.
 	 */
 	public function on_created( $order_id ) {
-		try {
-			$order = wc_get_order( $order_id );
-			if ( ! $order instanceof WC_Order ) {
-				return;
+		$order_id = absint( $order_id );
+		if ( ! $order_id ) {
+			return;
+		}
+		if ( empty( $this->created_queue ) ) {
+			add_action( 'shutdown', array( $this, 'flush_created' ), 1 );
+		}
+		$this->created_queue[ $order_id ] = true;
+	}
+
+	/**
+	 * End of the request that created the orders: run their "new order" rules
+	 * against the saved order.
+	 */
+	public function flush_created() {
+		$queue               = array_keys( $this->created_queue );
+		$this->created_queue = array();
+
+		foreach ( $queue as $order_id ) {
+			try {
+				$order = wc_get_order( $order_id );
+				if ( $order instanceof WC_Order ) {
+					$this->run_created( $order );
+				}
+			} catch ( \Throwable $e ) {
+				$this->log( $e );
+			} catch ( \Exception $e ) {
+				$this->log( $e );
 			}
-			$context = RKWC_Rule_Context::build( $order, 'created' );
-			foreach ( $this->rules_for( 'created' ) as $rule ) {
-				$this->maybe_run( $order, $rule, $context, $rule['id'], array() );
+		}
+	}
+
+	/**
+	 * Run the "new order" rules for a saved order. An order with no line items
+	 * isn't printed: it's flagged, and its next status change tries again.
+	 *
+	 * @param WC_Order $order Order.
+	 */
+	private function run_created( WC_Order $order ) {
+		if ( in_array( $order->get_status(), self::CREATED_SKIP_STATUSES, true ) ) {
+			return;
+		}
+
+		if ( ! count( $order->get_items() ) ) {
+			if ( ! $order->get_meta( self::CREATED_WAIT_META ) ) {
+				$order->update_meta_data( self::CREATED_WAIT_META, '1' );
+				$order->save();
 			}
-		} catch ( \Throwable $e ) {
-			$this->log( $e );
-		} catch ( \Exception $e ) {
-			$this->log( $e );
+			return;
+		}
+
+		if ( $order->get_meta( self::CREATED_WAIT_META ) ) {
+			$order->delete_meta_data( self::CREATED_WAIT_META );
+			$order->save();
+		}
+
+		$context = RKWC_Rule_Context::build( $order, 'created' );
+		foreach ( $this->rules_for( 'created' ) as $rule ) {
+			$this->maybe_run( $order, $rule, $context, $rule['id'], array() );
 		}
 	}
 

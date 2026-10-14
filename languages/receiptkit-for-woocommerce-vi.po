@@ -2,10 +2,10 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReceiptKit for WooCommerce 1.8.1\n"
+"Project-Id-Version: ReceiptKit for WooCommerce 1.8.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
-"POT-Creation-Date: 2026-10-09T12:08:52+00:00\n"
-"PO-Revision-Date: 2026-10-09 12:09+0000\n"
+"POT-Creation-Date: 2026-10-14T16:26:01+00:00\n"
+"PO-Revision-Date: 2026-10-14 16:26+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Vietnamese\n"
 "Language: vi\n"
@@ -18,7 +18,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: receiptkit-for-woocommerce.php
-#: includes/class-rk-settings.php:624
+#: includes/class-rk-settings.php:625
 msgid "ReceiptKit for WooCommerce"
 msgstr "ReceiptKit for WooCommerce"
 
@@ -50,33 +50,33 @@ msgid "No ReceiptKit API key is configured."
 msgstr "Chưa cấu hình khóa API ReceiptKit."
 
 #. translators: %d: HTTP status code.
-#: includes/class-rk-api-client.php:266
-#: includes/class-rk-api-client.php:449
+#: includes/class-rk-api-client.php:268
+#: includes/class-rk-api-client.php:451
 #, php-format
 msgid "ReceiptKit API returned HTTP %d."
 msgstr "API ReceiptKit trả về HTTP %d."
 
-#: includes/class-rk-api-client.php:281
+#: includes/class-rk-api-client.php:283
 msgid "Invalid template id."
 msgstr "ID mẫu không hợp lệ."
 
 #. translators: %d: HTTP status code.
-#: includes/class-rk-api-client.php:394
+#: includes/class-rk-api-client.php:396
 #, php-format
 msgid "Request failed (HTTP %d)."
 msgstr "Yêu cầu thất bại (HTTP %d)."
 
-#: includes/class-rk-api-client.php:416
+#: includes/class-rk-api-client.php:418
 msgid "No ReceiptKit API key is configured. Add your public key (rk_pub_…) in the settings."
 msgstr "Chưa cấu hình khóa API ReceiptKit. Thêm khóa công khai của bạn (rk_pub_…) trong phần cài đặt."
 
 #: includes/class-rk-bridge-status.php:155
-#: includes/class-rk-settings.php:954
+#: includes/class-rk-settings.php:955
 msgid "Connecting to your devices…"
 msgstr "Đang kết nối với thiết bị của bạn…"
 
 #: includes/class-rk-bridge-status.php:156
-#: includes/class-rk-settings.php:269
+#: includes/class-rk-settings.php:270
 msgid "Checking…"
 msgstr "Đang kiểm tra…"
 
@@ -144,16 +144,16 @@ msgstr "Không thể tải trình kết xuất ReceiptKit từ %s. Hãy kiểm t
 #: includes/class-rk-order-picker.php:50
 #: includes/class-rk-order-ui.php:417
 #: includes/class-rk-order-ui.php:539
-#: includes/class-rk-settings.php:992
-#: includes/class-rk-settings.php:1393
-#: includes/class-rk-settings.php:1420
-#: includes/class-rk-settings.php:1479
-#: includes/class-rk-settings.php:1524
-#: includes/class-rk-settings.php:1662
-#: includes/class-rk-settings.php:1699
-#: includes/class-rk-settings.php:1725
-#: includes/class-rk-settings.php:1752
-#: includes/class-rk-settings.php:1825
+#: includes/class-rk-settings.php:993
+#: includes/class-rk-settings.php:1394
+#: includes/class-rk-settings.php:1421
+#: includes/class-rk-settings.php:1480
+#: includes/class-rk-settings.php:1525
+#: includes/class-rk-settings.php:1663
+#: includes/class-rk-settings.php:1700
+#: includes/class-rk-settings.php:1726
+#: includes/class-rk-settings.php:1753
+#: includes/class-rk-settings.php:1826
 #: includes/class-rk-store-setup.php:129
 msgid "You are not allowed to do this."
 msgstr "Bạn không có quyền thực hiện thao tác này."
@@ -406,7 +406,7 @@ msgstr "Đã ngắt kết nối khỏi ReceiptKit. Các quy tắc in vẫn đư�
 
 #. translators: %s: error message.
 #: includes/class-rk-connect.php:406
-#: includes/class-rk-settings.php:1363
+#: includes/class-rk-settings.php:1364
 #, php-format
 msgid "Could not connect to ReceiptKit: %s"
 msgstr "Không thể kết nối với ReceiptKit: %s"
@@ -532,7 +532,7 @@ msgstr "Góp ý nhanh"
 
 #: includes/class-rk-feedback.php:114
 #: includes/class-rk-order-ui.php:611
-#: includes/class-rk-settings.php:302
+#: includes/class-rk-settings.php:303
 #: includes/class-rk-store-setup.php:103
 #: includes/class-rk-store-setup.php:107
 msgid "Close"
@@ -555,7 +555,7 @@ msgid "You can email me about this"
 msgstr "Có thể gửi email cho tôi về việc này"
 
 #: includes/class-rk-feedback.php:127
-#: includes/class-rk-settings.php:1808
+#: includes/class-rk-settings.php:1809
 msgid "Your email"
 msgstr "Email của bạn"
 
@@ -698,7 +698,7 @@ msgstr "Hôm nay 18:30 – 19:00"
 msgid "Main Street"
 msgstr "Đường Chính"
 
-#: includes/class-rk-order-mapper.php:445
+#: includes/class-rk-order-mapper.php:470
 #: includes/class-rk-store-sample.php:413
 #: includes/class-rk-store-sample.php:443
 msgid "Manual refund"
@@ -729,7 +729,7 @@ msgid "Refund #%1$s (%2$s)"
 msgstr "Hoàn tiền #%1$s (%2$s)"
 
 #: includes/class-rk-order-ui.php:206
-#: includes/class-rk-settings.php:254
+#: includes/class-rk-settings.php:255
 msgid "Printer"
 msgstr "Máy in"
 
@@ -751,7 +751,7 @@ msgid "No prints yet."
 msgstr "Chưa có lần in nào."
 
 #: includes/class-rk-order-ui.php:280
-#: includes/class-rk-settings.php:253
+#: includes/class-rk-settings.php:254
 msgid "Bridge"
 msgstr "Bridge"
 
@@ -825,13 +825,13 @@ msgid "Receipt preview: order #%s"
 msgstr "Xem trước hóa đơn: đơn hàng #%s"
 
 #: includes/class-rk-order-ui.php:609
-#: includes/class-rk-settings.php:255
-#: includes/class-rk-settings.php:871
+#: includes/class-rk-settings.php:256
+#: includes/class-rk-settings.php:872
 msgid "Template"
 msgstr "Mẫu"
 
 #: includes/class-rk-order-ui.php:610
-#: includes/class-rk-settings.php:911
+#: includes/class-rk-settings.php:912
 msgid "Print…"
 msgstr "In…"
 
@@ -846,7 +846,7 @@ msgid "The preview could not be drawn. You can still open the print page."
 msgstr "Không vẽ được bản xem trước. Bạn vẫn có thể mở trang in."
 
 #: includes/class-rk-order-ui.php:614
-#: includes/class-rk-settings.php:908
+#: includes/class-rk-settings.php:909
 msgid "Previews are drawn in your browser; the order isn’t sent to ReceiptKit."
 msgstr "Bản xem trước được vẽ trong trình duyệt của bạn; đơn hàng không được gửi đến ReceiptKit."
 
@@ -862,7 +862,7 @@ msgid "Opened in a new tab."
 msgstr "Đã mở trong thẻ mới."
 
 #: includes/class-rk-plugin.php:123
-#: includes/class-rk-settings.php:723
+#: includes/class-rk-settings.php:724
 msgid "Settings"
 msgstr "Cài đặt"
 
@@ -960,8 +960,8 @@ msgid "Line-item total before tax/shipping."
 msgstr "Tổng các mặt hàng trước thuế/phí vận chuyển."
 
 #: includes/class-rk-rule-catalog.php:71
-#: includes/class-rk-settings.php:1926
-#: includes/class-rk-settings.php:2024
+#: includes/class-rk-settings.php:1927
+#: includes/class-rk-settings.php:2025
 msgid "Tax"
 msgstr "Thuế"
 
@@ -1214,8 +1214,8 @@ msgid "Order is refunded"
 msgstr "Đơn hàng được hoàn tiền"
 
 #: includes/class-rk-rule-catalog.php:261
-msgid "Order is created"
-msgstr "Đơn hàng được tạo"
+msgid "New order is placed"
+msgstr "Có đơn hàng mới"
 
 #: includes/class-rk-rule-catalog.php:262
 msgid "Manually (order action)"
@@ -1238,19 +1238,19 @@ msgid "Open before and after"
 msgstr "Mở trước và sau khi in"
 
 #. translators: %s: rule name.
-#: includes/class-rk-rule-engine.php:201
+#: includes/class-rk-rule-engine.php:265
 #, php-format
 msgid "Print: %s (ReceiptKit)"
 msgstr "In: %s (ReceiptKit)"
 
 #. translators: 1: rule name, 2: error message.
-#: includes/class-rk-rule-engine.php:319
+#: includes/class-rk-rule-engine.php:383
 #, php-format
 msgid "ReceiptKit: “%1$s” print failed — %2$s"
 msgstr "ReceiptKit: in “%1$s” thất bại — %2$s"
 
 #. translators: 1: rule name, 2: printer endpoint.
-#: includes/class-rk-rule-engine.php:326
+#: includes/class-rk-rule-engine.php:390
 #, php-format
 msgid "ReceiptKit: “%1$s” sent to printer (%2$s)."
 msgstr "ReceiptKit: đã gửi “%1$s” đến máy in (%2$s)."
@@ -1435,7 +1435,7 @@ msgid "Only once per order"
 msgstr "Chỉ một lần cho mỗi đơn hàng"
 
 #: includes/class-rk-settings.php:230
-#: includes/class-rk-settings.php:264
+#: includes/class-rk-settings.php:265
 msgid "When"
 msgstr "Khi"
 
@@ -1474,829 +1474,833 @@ msgid "This rule prints every time an order is refunded."
 msgstr "Quy tắc này in mỗi khi đơn hàng được hoàn tiền."
 
 #: includes/class-rk-settings.php:240
-msgid "This rule prints every time an order is created."
-msgstr "Quy tắc này in mỗi khi đơn hàng được tạo."
+msgid "This rule prints every new order once, as soon as it is placed."
+msgstr "Quy tắc này in mỗi đơn hàng mới một lần, ngay khi đơn được đặt."
 
 #: includes/class-rk-settings.php:241
+msgid "Prints when the order is placed, before payment is confirmed. Use it when orders stay “Pending payment”, such as pay on delivery or at pickup. For card payments, choose “Order status changes” to Processing so only paid orders print."
+msgstr "In khi đơn hàng được đặt, trước khi thanh toán được xác nhận. Dùng khi đơn hàng vẫn ở trạng thái “Chờ thanh toán”, như thanh toán khi giao hàng hoặc khi nhận hàng. Với thanh toán bằng thẻ, hãy chọn “Trạng thái đơn hàng thay đổi” sang “Đang xử lý” để chỉ in đơn đã thanh toán."
+
+#: includes/class-rk-settings.php:242
 msgid "This rule prints only when you run it from the order’s “Actions” menu."
 msgstr "Quy tắc này chỉ in khi bạn chạy nó từ menu “Thao tác” của đơn hàng."
 
-#: includes/class-rk-settings.php:242
+#: includes/class-rk-settings.php:243
 msgid "Add a condition to limit it to only some orders."
 msgstr "Thêm điều kiện để chỉ áp dụng cho một số đơn hàng."
 
-#: includes/class-rk-settings.php:243
-#: includes/class-rk-settings.php:1121
+#: includes/class-rk-settings.php:244
+#: includes/class-rk-settings.php:1122
 msgid "Field"
 msgstr "Trường"
 
-#: includes/class-rk-settings.php:244
+#: includes/class-rk-settings.php:245
 msgid "Condition"
 msgstr "Điều kiện"
 
-#: includes/class-rk-settings.php:245
+#: includes/class-rk-settings.php:246
 msgid "Value"
 msgstr "Giá trị"
 
-#: includes/class-rk-settings.php:246
+#: includes/class-rk-settings.php:247
 msgid "— Choose a field —"
 msgstr "— Chọn một trường —"
 
-#: includes/class-rk-settings.php:247
+#: includes/class-rk-settings.php:248
 msgid "— Select a template —"
 msgstr "— Chọn một mẫu —"
 
-#: includes/class-rk-settings.php:248
+#: includes/class-rk-settings.php:249
 msgid "— Select a printer —"
 msgstr "— Chọn một máy in —"
 
-#: includes/class-rk-settings.php:249
+#: includes/class-rk-settings.php:250
 msgid "— Select a bridge —"
 msgstr "— Chọn một bridge —"
 
-#: includes/class-rk-settings.php:250
+#: includes/class-rk-settings.php:251
 msgid "to"
 msgstr "thành"
 
-#: includes/class-rk-settings.php:251
+#: includes/class-rk-settings.php:252
 msgid "Copies"
 msgstr "Số bản"
 
-#: includes/class-rk-settings.php:252
+#: includes/class-rk-settings.php:253
 msgid "Cash drawer"
 msgstr "Ngăn kéo tiền"
 
-#: includes/class-rk-settings.php:256
+#: includes/class-rk-settings.php:257
 msgid "Print destination"
 msgstr "Nơi in"
 
-#: includes/class-rk-settings.php:257
+#: includes/class-rk-settings.php:258
 msgid "Start from a recipe"
 msgstr "Bắt đầu từ công thức có sẵn"
 
-#: includes/class-rk-settings.php:258
+#: includes/class-rk-settings.php:259
 msgid "Rule name"
 msgstr "Tên quy tắc"
 
-#: includes/class-rk-settings.php:259
+#: includes/class-rk-settings.php:260
 msgid "New print rule"
 msgstr "Quy tắc in mới"
 
-#: includes/class-rk-settings.php:260
+#: includes/class-rk-settings.php:261
 msgid "Edit print rule"
 msgstr "Sửa quy tắc in"
 
-#: includes/class-rk-settings.php:261
+#: includes/class-rk-settings.php:262
 msgid "No print rules yet"
 msgstr "Chưa có quy tắc in nào"
 
-#: includes/class-rk-settings.php:262
+#: includes/class-rk-settings.php:263
 msgid "A print rule decides what prints, where, and when. Add your first one, or start from a ready-made recipe."
 msgstr "Quy tắc in quyết định in gì, in ở đâu và khi nào. Hãy thêm quy tắc đầu tiên, hoặc bắt đầu từ một công thức có sẵn."
 
-#: includes/class-rk-settings.php:263
+#: includes/class-rk-settings.php:264
 msgid "Rule"
 msgstr "Quy tắc"
 
-#: includes/class-rk-settings.php:265
+#: includes/class-rk-settings.php:266
 msgid "Prints to"
 msgstr "In đến"
 
-#: includes/class-rk-settings.php:266
+#: includes/class-rk-settings.php:267
 msgid "Status"
 msgstr "Trạng thái"
 
-#: includes/class-rk-settings.php:267
+#: includes/class-rk-settings.php:268
 msgid "Actions"
 msgstr "Thao tác"
 
-#: includes/class-rk-settings.php:268
+#: includes/class-rk-settings.php:269
 msgid "No printer set"
 msgstr "Chưa đặt máy in"
 
-#: includes/class-rk-settings.php:270
+#: includes/class-rk-settings.php:271
 msgid "Disabled"
 msgstr "Đã tắt"
 
-#: includes/class-rk-settings.php:271
+#: includes/class-rk-settings.php:272
 msgid "Not ready"
 msgstr "Chưa sẵn sàng"
 
 #. translators: %s: a natural-language list of what's missing, e.g. "bridge, printer and template".
-#: includes/class-rk-settings.php:273
+#: includes/class-rk-settings.php:274
 #, php-format
 msgid "Select a %s"
 msgstr "Hãy chọn %s"
 
-#: includes/class-rk-settings.php:274
+#: includes/class-rk-settings.php:275
 msgid "and"
 msgstr "và"
 
-#: includes/class-rk-settings.php:275
+#: includes/class-rk-settings.php:276
 msgid "bridge"
 msgstr "bridge"
 
-#: includes/class-rk-settings.php:276
+#: includes/class-rk-settings.php:277
 msgid "printer"
 msgstr "máy in"
 
-#: includes/class-rk-settings.php:277
+#: includes/class-rk-settings.php:278
 msgid "template"
 msgstr "mẫu"
 
-#: includes/class-rk-settings.php:278
+#: includes/class-rk-settings.php:279
 msgid "⚠ Unavailable template"
 msgstr "⚠ Mẫu không khả dụng"
 
-#: includes/class-rk-settings.php:279
+#: includes/class-rk-settings.php:280
 msgid "Template unavailable"
 msgstr "Mẫu không khả dụng"
 
-#: includes/class-rk-settings.php:280
+#: includes/class-rk-settings.php:281
 msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
 msgstr "Mẫu này không còn trong ReceiptKit (đã lưu trữ hoặc đã xóa). Các lệnh in hiện có có thể vẫn chạy, nhưng để an toàn hãy chọn một mẫu hiện hành."
 
-#: includes/class-rk-settings.php:281
+#: includes/class-rk-settings.php:282
 msgid "Choose a template and printer"
 msgstr "Chọn mẫu và máy in"
 
-#: includes/class-rk-settings.php:282
+#: includes/class-rk-settings.php:283
 msgid "Bridge online"
 msgstr "Bridge trực tuyến"
 
-#: includes/class-rk-settings.php:283
+#: includes/class-rk-settings.php:284
 msgid "Bridge offline — start the Receipt Bridge app"
 msgstr "Bridge ngoại tuyến — hãy mở ứng dụng Receipt Bridge"
 
-#: includes/class-rk-settings.php:284
+#: includes/class-rk-settings.php:285
 msgid "One bridge on your account"
 msgstr "Tài khoản của bạn có một bridge"
 
-#: includes/class-rk-settings.php:285
+#: includes/class-rk-settings.php:286
 msgid "No printers on this bridge."
 msgstr "Bridge này không có máy in nào."
 
-#: includes/class-rk-settings.php:286
+#: includes/class-rk-settings.php:287
 msgid "Connect your account above to load your bridges, printers and templates."
 msgstr "Hãy kết nối tài khoản ở trên để tải bridge, máy in và mẫu của bạn."
 
-#: includes/class-rk-settings.php:287
+#: includes/class-rk-settings.php:288
 msgid "This rule WOULD print for the tested order."
 msgstr "Quy tắc này SẼ in cho đơn hàng đã kiểm tra."
 
-#: includes/class-rk-settings.php:288
+#: includes/class-rk-settings.php:289
 msgid "This rule would NOT print for the tested order."
 msgstr "Quy tắc này sẽ KHÔNG in cho đơn hàng đã kiểm tra."
 
-#: includes/class-rk-settings.php:289
+#: includes/class-rk-settings.php:290
 msgid "No recent order found to test against."
 msgstr "Không tìm thấy đơn hàng gần đây nào để kiểm tra."
 
-#: includes/class-rk-settings.php:290
+#: includes/class-rk-settings.php:291
 msgid "Remove"
 msgstr "Gỡ bỏ"
 
-#: includes/class-rk-settings.php:291
+#: includes/class-rk-settings.php:292
 msgid "Manual (order action)"
 msgstr "Thủ công (thao tác đơn hàng)"
 
 #. translators: %s: order status label, e.g. "Processing".
-#: includes/class-rk-settings.php:293
+#: includes/class-rk-settings.php:294
 #, php-format
 msgid "Order → %s"
 msgstr "Đơn hàng → %s"
 
-#: includes/class-rk-settings.php:294
+#: includes/class-rk-settings.php:295
 msgid "Order refunded"
 msgstr "Đơn hàng đã hoàn tiền"
 
-#: includes/class-rk-settings.php:295
-msgid "Order created"
-msgstr "Đơn hàng đã tạo"
+#: includes/class-rk-settings.php:296
+msgid "New order placed"
+msgstr "Đã có đơn hàng mới"
 
 #. translators: %d: number of conditions on a print rule.
-#: includes/class-rk-settings.php:297
+#: includes/class-rk-settings.php:298
 #, php-format
 msgid "Conditions: %d"
 msgstr "Điều kiện: %d"
 
-#: includes/class-rk-settings.php:298
-#: includes/class-rk-settings.php:1213
+#: includes/class-rk-settings.php:299
+#: includes/class-rk-settings.php:1214
 msgid "Refresh lists"
 msgstr "Làm mới danh sách"
 
-#: includes/class-rk-settings.php:299
+#: includes/class-rk-settings.php:300
 msgid "(untitled rule)"
 msgstr "(quy tắc chưa đặt tên)"
 
 #. translators: %s: name of the print rule being duplicated.
-#: includes/class-rk-settings.php:301
+#: includes/class-rk-settings.php:302
 #, php-format
 msgid "%s (copy)"
 msgstr "%s (bản sao)"
 
-#: includes/class-rk-settings.php:303
+#: includes/class-rk-settings.php:304
 msgid "e.g. Order receipt"
 msgstr "ví dụ: Hóa đơn đơn hàng"
 
-#: includes/class-rk-settings.php:304
+#: includes/class-rk-settings.php:305
 msgid "Test against a recent order"
 msgstr "Kiểm tra với một đơn hàng gần đây"
 
 #. translators: %s: order number.
-#: includes/class-rk-settings.php:306
+#: includes/class-rk-settings.php:307
 #, php-format
 msgid "(order %s)"
 msgstr "(đơn hàng %s)"
 
-#: includes/class-rk-settings.php:307
+#: includes/class-rk-settings.php:308
 msgid "Error"
 msgstr "Lỗi"
 
-#: includes/class-rk-settings.php:520
+#: includes/class-rk-settings.php:521
 msgid "(a list of values)"
 msgstr "(danh sách giá trị)"
 
-#: includes/class-rk-settings.php:625
+#: includes/class-rk-settings.php:626
 msgid "Automatically print WooCommerce orders and refunds to a Star Micronics, Epson, Rongta, Munbyn, or ESC/POS-compatible thermal printer — designed templates, sub-second printing, driven by rules you control."
 msgstr "Tự động in đơn hàng và hoàn tiền WooCommerce ra máy in nhiệt Star Micronics, Epson, Rongta, Munbyn hoặc tương thích ESC/POS — mẫu được thiết kế sẵn, in dưới một giây, theo quy tắc do bạn kiểm soát."
 
-#: includes/class-rk-settings.php:629
+#: includes/class-rk-settings.php:630
 msgid "Connected to ReceiptKit"
 msgstr "Đã kết nối với ReceiptKit"
 
 #. translators: %s: organization name.
-#: includes/class-rk-settings.php:634
+#: includes/class-rk-settings.php:635
 #, php-format
 msgid "Connected · %s"
 msgstr "Đã kết nối · %s"
 
-#: includes/class-rk-settings.php:636
+#: includes/class-rk-settings.php:637
 #: includes/class-rk-store-setup.php:83
 msgid "Connected"
 msgstr "Đã kết nối"
 
-#: includes/class-rk-settings.php:677
+#: includes/class-rk-settings.php:678
 msgid "Connect your ReceiptKit account to start printing"
 msgstr "Kết nối tài khoản ReceiptKit để bắt đầu in"
 
-#: includes/class-rk-settings.php:679
+#: includes/class-rk-settings.php:680
 msgid "Sign in or create a free account. We’ll set up your receipt templates; then add rules to print your orders."
 msgstr "Đăng nhập hoặc tạo tài khoản miễn phí. Chúng tôi sẽ thiết lập các mẫu hóa đơn của bạn; sau đó hãy thêm quy tắc để in đơn hàng."
 
-#: includes/class-rk-settings.php:681
-#: includes/class-rk-settings.php:1063
+#: includes/class-rk-settings.php:682
+#: includes/class-rk-settings.php:1064
 msgid "Connect with ReceiptKit"
 msgstr "Kết nối với ReceiptKit"
 
-#: includes/class-rk-settings.php:684
+#: includes/class-rk-settings.php:685
 msgid "Already have a public key?"
 msgstr "Đã có khóa công khai?"
 
-#: includes/class-rk-settings.php:685
+#: includes/class-rk-settings.php:686
 msgid "Paste it instead"
 msgstr "Dán khóa đó"
 
-#: includes/class-rk-settings.php:688
+#: includes/class-rk-settings.php:689
 msgid "Paste your public key to link this store, then build print rules that send WooCommerce orders to your receipt printer. (One-click connect needs an https:// store.)"
 msgstr "Dán khóa công khai để liên kết cửa hàng này, sau đó tạo quy tắc in để gửi đơn hàng WooCommerce đến máy in hóa đơn. (Kết nối bằng một cú nhấp cần cửa hàng dùng https://.)"
 
-#: includes/class-rk-settings.php:689
+#: includes/class-rk-settings.php:690
 msgid "Connect ReceiptKit"
 msgstr "Kết nối ReceiptKit"
 
-#: includes/class-rk-settings.php:714
-#: includes/class-rk-settings.php:1182
+#: includes/class-rk-settings.php:715
+#: includes/class-rk-settings.php:1183
 msgid "Print rules"
 msgstr "Quy tắc in"
 
-#: includes/class-rk-settings.php:715
-#: includes/class-rk-settings.php:806
-#: includes/class-rk-settings.php:877
+#: includes/class-rk-settings.php:716
+#: includes/class-rk-settings.php:807
+#: includes/class-rk-settings.php:878
 msgid "Templates"
 msgstr "Mẫu"
 
-#: includes/class-rk-settings.php:716
-#: includes/class-rk-settings.php:934
+#: includes/class-rk-settings.php:717
+#: includes/class-rk-settings.php:935
 msgid "Printers & bridges"
 msgstr "Máy in và bridge"
 
-#: includes/class-rk-settings.php:720
+#: includes/class-rk-settings.php:721
 msgid "Connect"
 msgstr "Kết nối"
 
-#: includes/class-rk-settings.php:725
+#: includes/class-rk-settings.php:726
 msgid "ReceiptKit sections"
 msgstr "Các mục ReceiptKit"
 
-#: includes/class-rk-settings.php:807
+#: includes/class-rk-settings.php:808
 msgid "The receipts, tickets and slips on your ReceiptKit account. Pick one to preview it with sample data or one of your orders. Design and edit them in the ReceiptKit editor; print rules and the order screen pick from this list."
 msgstr "Các hóa đơn, phiếu và biên nhận trong tài khoản ReceiptKit của bạn. Chọn một mẫu để xem trước với dữ liệu mẫu hoặc một đơn hàng của bạn. Thiết kế và chỉnh sửa trong trình chỉnh sửa ReceiptKit; quy tắc in và màn hình đơn hàng chọn từ danh sách này."
 
-#: includes/class-rk-settings.php:809
+#: includes/class-rk-settings.php:810
 msgid "+ New from the gallery"
 msgstr "+ Tạo mới từ thư viện"
 
-#: includes/class-rk-settings.php:810
+#: includes/class-rk-settings.php:811
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: includes/class-rk-settings.php:822
+#: includes/class-rk-settings.php:823
 msgid "Update previews from my store"
 msgstr "Cập nhật bản xem trước từ cửa hàng của tôi"
 
-#: includes/class-rk-settings.php:823
+#: includes/class-rk-settings.php:824
 msgid "Refreshes your WooCommerce templates’ preview data with your store’s currency, date format, tax names and a few example items from your catalog. Your designs aren’t changed, and no customer or order data is included."
 msgstr "Làm mới dữ liệu xem trước của các mẫu WooCommerce bằng tiền tệ, định dạng ngày và tên thuế của cửa hàng cùng một vài mặt hàng mẫu từ danh mục của bạn. Thiết kế của bạn không thay đổi và không bao gồm dữ liệu khách hàng hay đơn hàng."
 
-#: includes/class-rk-settings.php:834
+#: includes/class-rk-settings.php:835
 msgid "Add the latest starter templates"
 msgstr "Thêm các mẫu khởi đầu mới nhất"
 
-#: includes/class-rk-settings.php:835
+#: includes/class-rk-settings.php:836
 msgid "Adds new copies of the latest Customer Receipt and Kitchen Ticket designs, with your store’s logo, currency and a few example items from your catalog. Your existing templates and print rules aren’t changed, and no customer or order data is included."
 msgstr "Thêm bản sao mới của các thiết kế hóa đơn khách hàng và phiếu bếp mới nhất, với logo, tiền tệ và vài sản phẩm mẫu từ danh mục của bạn. Các mẫu và quy tắc in hiện có không thay đổi, và không bao gồm dữ liệu khách hàng hay đơn hàng."
 
-#: includes/class-rk-settings.php:840
+#: includes/class-rk-settings.php:841
 msgid "No templates yet"
 msgstr "Chưa có mẫu nào"
 
-#: includes/class-rk-settings.php:841
+#: includes/class-rk-settings.php:842
 msgid "A template is the design of a receipt — logo, line items, totals, QR codes, whatever you want on the paper. Start from a WooCommerce starter in the gallery: it is already mapped to the order fields this plugin sends, so it prints correctly without editing."
 msgstr "Mẫu là thiết kế của một hóa đơn — logo, các mặt hàng, tổng tiền, mã QR, bất cứ thứ gì bạn muốn có trên giấy. Hãy bắt đầu từ một mẫu dựng sẵn cho WooCommerce trong thư viện: mẫu đã được gắn với các trường đơn hàng mà plugin này gửi, nên in đúng mà không cần chỉnh sửa."
 
-#: includes/class-rk-settings.php:842
+#: includes/class-rk-settings.php:843
 msgid "Open the WooCommerce gallery"
 msgstr "Mở thư viện WooCommerce"
 
 #. translators: %d: number of rules.
-#: includes/class-rk-settings.php:883
+#: includes/class-rk-settings.php:884
 #, php-format
 msgid "Used by %d rule"
 msgid_plural "Used by %d rules"
 msgstr[0] "Được %d quy tắc sử dụng"
 
-#: includes/class-rk-settings.php:891
+#: includes/class-rk-settings.php:892
 msgid "Show with:"
 msgstr "Hiển thị với:"
 
-#: includes/class-rk-settings.php:892
+#: includes/class-rk-settings.php:893
 msgid "Sample data"
 msgstr "Dữ liệu mẫu"
 
-#: includes/class-rk-settings.php:893
+#: includes/class-rk-settings.php:894
 msgid "An order"
 msgstr "Một đơn hàng"
 
-#: includes/class-rk-settings.php:898
+#: includes/class-rk-settings.php:899
 msgid "Find an order by number"
 msgstr "Tìm đơn hàng theo số"
 
-#: includes/class-rk-settings.php:899
+#: includes/class-rk-settings.php:900
 msgid "Find order #…"
 msgstr "Tìm đơn hàng #…"
 
-#: includes/class-rk-settings.php:900
+#: includes/class-rk-settings.php:901
 msgid "Show"
 msgstr "Hiển thị"
 
-#: includes/class-rk-settings.php:902
+#: includes/class-rk-settings.php:903
 msgid "or a recent order"
 msgstr "hoặc một đơn hàng gần đây"
 
-#: includes/class-rk-settings.php:903
+#: includes/class-rk-settings.php:904
 msgid "— Choose an order —"
 msgstr "— Chọn một đơn hàng —"
 
-#: includes/class-rk-settings.php:912
+#: includes/class-rk-settings.php:913
 msgid "Edit in ReceiptKit"
 msgstr "Sửa trong ReceiptKit"
 
-#: includes/class-rk-settings.php:935
+#: includes/class-rk-settings.php:936
 msgid "Two ways to print. With the browser’s print dialog: click Print and choose any printer on the computer you’re using. With the free Receipt Bridge: receipts go straight to your receipt printer with no dialog, automatically when a print rule matches and whenever you click Print."
 msgstr "Có hai cách in. Với hộp thoại in của trình duyệt: bấm In và chọn bất kỳ máy in nào trên máy tính bạn đang dùng. Với Receipt Bridge miễn phí: hóa đơn được gửi thẳng tới máy in hóa đơn mà không cần hộp thoại, tự động khi một quy tắc in khớp và mỗi khi bạn bấm In."
 
-#: includes/class-rk-settings.php:939
+#: includes/class-rk-settings.php:940
 msgid "Browser print dialog"
 msgstr "Hộp thoại in của trình duyệt"
 
-#: includes/class-rk-settings.php:940
+#: includes/class-rk-settings.php:941
 msgid "Always available"
 msgstr "Luôn sẵn có"
 
-#: includes/class-rk-settings.php:941
+#: includes/class-rk-settings.php:942
 msgid "Click Print on an order and choose any printer installed on the computer you’re using. The print dialog opens each time. No bridge needed."
 msgstr "Bấm In trên một đơn hàng và chọn bất kỳ máy in nào được cài trên máy tính bạn đang dùng. Hộp thoại in sẽ mở mỗi lần. Không cần bridge."
 
-#: includes/class-rk-settings.php:946
+#: includes/class-rk-settings.php:947
 msgid "Print straight to your receipt printer with a Receipt Bridge"
 msgstr "In thẳng ra máy in hóa đơn với Receipt Bridge"
 
-#: includes/class-rk-settings.php:947
+#: includes/class-rk-settings.php:948
 msgid "Install the free Receipt Bridge on this computer, or on any Windows PC, Mac or Raspberry Pi connected to your receipt printer. Orders then print in under a second with no dialog: automatically when a print rule matches, or when you click Print on an order, even from another computer or your phone. Browser printing stays free and unlimited either way."
 msgstr "Cài Receipt Bridge miễn phí trên máy tính này, hoặc trên bất kỳ PC Windows, Mac hay Raspberry Pi nào được kết nối với máy in hóa đơn. Khi đó đơn hàng được in trong chưa đầy một giây mà không cần hộp thoại: tự động khi một quy tắc in khớp, hoặc khi bạn bấm In trên một đơn hàng, kể cả từ máy tính khác hay điện thoại của bạn. In qua trình duyệt vẫn luôn miễn phí và không giới hạn."
 
-#: includes/class-rk-settings.php:949
+#: includes/class-rk-settings.php:950
 msgid "Get the bridge"
 msgstr "Tải bridge"
 
-#: includes/class-rk-settings.php:950
-#: includes/class-rk-settings.php:1310
+#: includes/class-rk-settings.php:951
+#: includes/class-rk-settings.php:1311
 msgid "Read the 5-minute setup guide"
 msgstr "Đọc hướng dẫn thiết lập 5 phút"
 
-#: includes/class-rk-settings.php:953
+#: includes/class-rk-settings.php:954
 msgid "Receipt Bridges"
 msgstr "Receipt Bridge"
 
 #. translators: %s: downloads page URL.
-#: includes/class-rk-settings.php:958
+#: includes/class-rk-settings.php:959
 #, php-format
 msgid "Status is live from your bridges. Add another printer or bridge from the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard</a>."
 msgstr "Trạng thái được cập nhật trực tiếp từ các bridge của bạn. Thêm máy in hoặc bridge khác từ <a href=\"%s\" target=\"_blank\" rel=\"noopener\">bảng điều khiển ReceiptKit</a>."
 
-#: includes/class-rk-settings.php:997
+#: includes/class-rk-settings.php:998
 #: includes/class-rk-template-cache.php:49
 msgid "No template selected."
 msgstr "Chưa chọn mẫu."
 
-#: includes/class-rk-settings.php:1048
+#: includes/class-rk-settings.php:1049
 msgid "Connection"
 msgstr "Kết nối"
 
-#: includes/class-rk-settings.php:1052
+#: includes/class-rk-settings.php:1053
 msgid "Switch to a different account"
 msgstr "Chuyển sang tài khoản khác"
 
-#: includes/class-rk-settings.php:1059
+#: includes/class-rk-settings.php:1060
 msgid "Switching signs you in to ReceiptKit and lets you pick another organization; the current key is replaced. Disconnecting keeps your print rules."
 msgstr "Khi chuyển, bạn sẽ đăng nhập vào ReceiptKit và chọn một tổ chức khác; khóa hiện tại sẽ được thay thế. Ngắt kết nối vẫn giữ các quy tắc in."
 
-#: includes/class-rk-settings.php:1061
+#: includes/class-rk-settings.php:1062
 msgid "Sign in or create a free account; we create the key for you."
 msgstr "Đăng nhập hoặc tạo tài khoản miễn phí; chúng tôi sẽ tạo khóa cho bạn."
 
-#: includes/class-rk-settings.php:1077
+#: includes/class-rk-settings.php:1078
 msgid "Change the key manually"
 msgstr "Đổi khóa thủ công"
 
-#: includes/class-rk-settings.php:1077
+#: includes/class-rk-settings.php:1078
 msgid "Paste a public key instead"
 msgstr "Hoặc dán khóa công khai"
 
-#: includes/class-rk-settings.php:1079
+#: includes/class-rk-settings.php:1080
 msgid "ReceiptKit public key"
 msgstr "Khóa công khai ReceiptKit"
 
 #. translators: %s: URL to the API keys settings page.
-#: includes/class-rk-settings.php:1085
+#: includes/class-rk-settings.php:1086
 #, php-format
 msgid "Your <strong>public</strong> key (starts with <code>rk_pub_</code>), from your <a href=\"%s\" target=\"_blank\" rel=\"noopener\">ReceiptKit dashboard → API Keys</a>. Safe to store here: it can print and read printer status, and it can’t see or change anything else in your ReceiptKit account."
 msgstr "Khóa <strong>công khai</strong> của bạn (bắt đầu bằng <code>rk_pub_</code>), lấy từ <a href=\"%s\" target=\"_blank\" rel=\"noopener\">bảng điều khiển ReceiptKit → Khóa API</a>. Lưu ở đây an toàn: khóa có thể in và đọc trạng thái máy in, và không thể xem hay thay đổi bất cứ thứ gì khác trong tài khoản ReceiptKit của bạn."
 
-#: includes/class-rk-settings.php:1093
+#: includes/class-rk-settings.php:1094
 msgid "Extra order fields"
 msgstr "Trường đơn hàng bổ sung"
 
-#: includes/class-rk-settings.php:1095
+#: includes/class-rk-settings.php:1096
 msgid "Order meta keys to print"
 msgstr "Khóa meta đơn hàng để in"
 
-#: includes/class-rk-settings.php:1098
+#: includes/class-rk-settings.php:1099
 msgid "One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}."
 msgstr "Mỗi dòng một khóa meta, có thể thêm nhãn sau dấu “|”. Rất hữu ích cho dữ liệu mà plugin khác gắn vào đơn hàng — giờ giao hoặc nhận hàng, tiền tip, đánh dấu quà tặng. Chỉ các khóa bạn liệt kê mới được gửi, không bao giờ gửi toàn bộ trường ẩn. Trong mẫu, chúng xuất hiện dưới dạng danh sách lặp “metaFields” (nhãn + giá trị), và mỗi khóa cũng có trường riêng — ví dụ “_delivery_time” thành {{deliveryTime}}."
 
 #. translators: %d: number of order fields found.
-#: includes/class-rk-settings.php:1106
+#: includes/class-rk-settings.php:1107
 #, php-format
 msgid "Fields found on your recent orders (%d)"
 msgid_plural "Fields found on your recent orders (%d)"
 msgstr[0] "Các trường tìm thấy trong đơn hàng gần đây (%d)"
 
 #. translators: %d: number of recent orders scanned.
-#: includes/class-rk-settings.php:1112
+#: includes/class-rk-settings.php:1113
 #, php-format
 msgid "Read from your last %d order and shown only here. Nothing is sent until you add a field and save."
 msgid_plural "Read from your last %d orders and shown only here. Nothing is sent until you add a field and save."
 msgstr[0] "Đọc từ %d đơn hàng gần nhất và chỉ hiển thị ở đây. Không có gì được gửi cho đến khi bạn thêm trường và lưu."
 
-#: includes/class-rk-settings.php:1116
+#: includes/class-rk-settings.php:1117
 msgid "No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them."
 msgstr "Các đơn hàng gần đây không có trường bổ sung nào. Plugin khác sẽ thêm chúng (ngày giao, lời nhắn quà tặng, giờ nhận hàng); chúng sẽ hiện ở đây khi đơn hàng có dữ liệu này."
 
-#: includes/class-rk-settings.php:1122
+#: includes/class-rk-settings.php:1123
 msgid "Example"
 msgstr "Ví dụ"
 
-#: includes/class-rk-settings.php:1123
+#: includes/class-rk-settings.php:1124
 msgid "On orders"
 msgstr "Trên đơn hàng"
 
-#: includes/class-rk-settings.php:1124
-#: includes/class-rk-settings.php:1133
+#: includes/class-rk-settings.php:1125
+#: includes/class-rk-settings.php:1134
 msgid "Add"
 msgstr "Thêm"
 
-#: includes/class-rk-settings.php:1133
+#: includes/class-rk-settings.php:1134
 msgid "Added: save to keep"
 msgstr "Đã thêm: hãy lưu để giữ lại"
 
-#: includes/class-rk-settings.php:1141
+#: includes/class-rk-settings.php:1142
 msgid "Line items"
 msgstr "Mặt hàng"
 
-#: includes/class-rk-settings.php:1146
+#: includes/class-rk-settings.php:1147
 msgid "Don’t repeat options that are already in the product name"
 msgstr "Không lặp lại tùy chọn đã có trong tên sản phẩm"
 
-#: includes/class-rk-settings.php:1148
+#: includes/class-rk-settings.php:1149
 msgid "Example: for “Ramen - Small”, the “Size: Small” line is left out because the name already says it. Other options and add-ons still print. WooCommerce’s order emails do the same."
 msgstr "Ví dụ: với “Ramen - Nhỏ”, dòng “Kích cỡ: Nhỏ” được bỏ qua vì tên đã nói rõ. Các tùy chọn và món thêm khác vẫn được in. Email đơn hàng của WooCommerce cũng làm vậy."
 
-#: includes/class-rk-settings.php:1151
+#: includes/class-rk-settings.php:1152
 msgid "Advanced"
 msgstr "Nâng cao"
 
-#: includes/class-rk-settings.php:1153
+#: includes/class-rk-settings.php:1154
 msgid "ReceiptKit URL"
 msgstr "URL ReceiptKit"
 
-#: includes/class-rk-settings.php:1155
+#: includes/class-rk-settings.php:1156
 msgid "Leave as the default unless directed otherwise."
 msgstr "Giữ nguyên mặc định trừ khi được hướng dẫn khác."
 
-#: includes/class-rk-settings.php:1159
+#: includes/class-rk-settings.php:1160
 msgid "Save"
 msgstr "Lưu"
 
-#: includes/class-rk-settings.php:1159
+#: includes/class-rk-settings.php:1160
 msgid "Save & connect"
 msgstr "Lưu và kết nối"
 
-#: includes/class-rk-settings.php:1166
+#: includes/class-rk-settings.php:1167
 msgid "Setup guide"
 msgstr "Hướng dẫn thiết lập"
 
-#: includes/class-rk-settings.php:1183
+#: includes/class-rk-settings.php:1184
 msgid "Decide what prints, where, and when. Each rule runs when an order event happens, checks any conditions you set against the order’s data, then prints one or more receipts. Changes save automatically."
 msgstr "Quyết định in gì, in ở đâu và khi nào. Mỗi quy tắc chạy khi có sự kiện đơn hàng, kiểm tra các điều kiện bạn đặt với dữ liệu đơn hàng, rồi in một hoặc nhiều hóa đơn. Thay đổi được lưu tự động."
 
-#: includes/class-rk-settings.php:1192
+#: includes/class-rk-settings.php:1193
 msgid "No print rules configured yet. Enable JavaScript to add rules."
 msgstr "Chưa cấu hình quy tắc in nào. Hãy bật JavaScript để thêm quy tắc."
 
-#: includes/class-rk-settings.php:1196
+#: includes/class-rk-settings.php:1197
 msgid "enabled"
 msgstr "đang bật"
 
-#: includes/class-rk-settings.php:1196
+#: includes/class-rk-settings.php:1197
 msgid "disabled"
 msgstr "đã tắt"
 
-#: includes/class-rk-settings.php:1199
+#: includes/class-rk-settings.php:1200
 msgid "Enable JavaScript to edit these rules."
 msgstr "Hãy bật JavaScript để sửa các quy tắc này."
 
-#: includes/class-rk-settings.php:1263
+#: includes/class-rk-settings.php:1264
 msgid "Print your first receipt in about two minutes — no printer software needed. Add the Receipt Bridge later for automatic printing."
 msgstr "In hóa đơn đầu tiên trong khoảng hai phút — không cần phần mềm máy in. Có thể thêm Receipt Bridge sau để in tự động."
 
-#: includes/class-rk-settings.php:1267
+#: includes/class-rk-settings.php:1268
 msgid "Create your ReceiptKit account"
 msgstr "Tạo tài khoản ReceiptKit"
 
 #. translators: %s: receiptkit.io URL.
-#: includes/class-rk-settings.php:1270
+#: includes/class-rk-settings.php:1271
 #, php-format
 msgid "Sign up free at <a href=\"%s\" target=\"_blank\" rel=\"noopener\">receiptkit.io</a>."
 msgstr "Đăng ký miễn phí tại <a href=\"%s\" target=\"_blank\" rel=\"noopener\">receiptkit.io</a>."
 
-#: includes/class-rk-settings.php:1274
+#: includes/class-rk-settings.php:1275
 msgid "Create a receipt template"
 msgstr "Tạo mẫu hóa đơn"
 
 #. translators: %s: templates page URL.
-#: includes/class-rk-settings.php:1277
+#: includes/class-rk-settings.php:1278
 #, php-format
 msgid "Design your receipt in the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">template editor</a>, or start from a ready-made \"WooCommerce Order\" or \"WooCommerce Refund\" template in the gallery."
 msgstr "Thiết kế hóa đơn trong <a href=\"%s\" target=\"_blank\" rel=\"noopener\">trình thiết kế mẫu</a>, hoặc bắt đầu từ mẫu dựng sẵn “WooCommerce Order” hoặc “WooCommerce Refund” trong thư viện."
 
-#: includes/class-rk-settings.php:1281
+#: includes/class-rk-settings.php:1282
 msgid "Paste your public key above"
 msgstr "Dán khóa công khai ở trên"
 
 #. translators: %s: API keys page URL.
-#: includes/class-rk-settings.php:1284
+#: includes/class-rk-settings.php:1285
 #, php-format
 msgid "Copy your public key from <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Settings → API Keys</a>, paste it into the Connection field above, and save."
 msgstr "Sao chép khóa công khai từ <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Cài đặt → Khóa API</a>, dán vào ô Kết nối ở trên, rồi lưu."
 
-#: includes/class-rk-settings.php:1288
+#: includes/class-rk-settings.php:1289
 msgid "Print your first receipt from your browser"
 msgstr "In hóa đơn đầu tiên từ trình duyệt"
 
 #. translators: %s: sample print page URL.
-#: includes/class-rk-settings.php:1292
+#: includes/class-rk-settings.php:1293
 #, php-format
 msgid "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">Print a sample receipt</a> to any printer installed on this computer, or open any order and click Print in its ReceiptKit box."
 msgstr "<a href=\"%s\" target=\"_blank\" rel=\"noopener\">In hóa đơn mẫu</a> ra bất kỳ máy in nào đã cài đặt trên máy tính này, hoặc mở một đơn hàng bất kỳ và nhấp In trong ô ReceiptKit của đơn đó."
 
-#: includes/class-rk-settings.php:1296
+#: includes/class-rk-settings.php:1297
 msgid "Once connected, print a sample receipt to any printer installed on this computer, or open any order and click Print in its ReceiptKit box."
 msgstr "Sau khi kết nối, hãy in hóa đơn mẫu ra bất kỳ máy in nào đã cài đặt trên máy tính này, hoặc mở một đơn hàng bất kỳ và nhấp In trong ô ReceiptKit của đơn đó."
 
-#: includes/class-rk-settings.php:1299
+#: includes/class-rk-settings.php:1300
 msgid "Optional: install a Receipt Bridge for automatic printing"
 msgstr "Tùy chọn: cài đặt Receipt Bridge để in tự động"
 
 #. translators: %s: downloads page URL.
-#: includes/class-rk-settings.php:1302
+#: includes/class-rk-settings.php:1303
 #, php-format
 msgid "Download the free <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Receipt Bridge</a> onto the computer or Raspberry Pi next to your receipt printer, then add a print rule. Orders then print by themselves — no dialog, no clicks."
 msgstr "Tải <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Receipt Bridge</a> miễn phí về máy tính hoặc Raspberry Pi đặt cạnh máy in hóa đơn, rồi thêm một quy tắc in. Khi đó đơn hàng sẽ tự in — không hộp thoại, không cần nhấp chuột."
 
-#: includes/class-rk-settings.php:1309
+#: includes/class-rk-settings.php:1310
 msgid "Create your free account →"
 msgstr "Tạo tài khoản miễn phí →"
 
-#: includes/class-rk-settings.php:1357
+#: includes/class-rk-settings.php:1358
 msgid "Not connected yet. Connect with ReceiptKit below, or paste a public key and save."
 msgstr "Chưa kết nối. Hãy kết nối với ReceiptKit bên dưới, hoặc dán khóa công khai và lưu."
 
 #. translators: %d: number of bridges.
-#: includes/class-rk-settings.php:1372
+#: includes/class-rk-settings.php:1373
 #, php-format
 msgid "%d bridge"
 msgid_plural "%d bridges"
 msgstr[0] "%d bridge"
 
 #. translators: %d: number of printers.
-#: includes/class-rk-settings.php:1377
+#: includes/class-rk-settings.php:1378
 #, php-format
 msgid "%d printer"
 msgid_plural "%d printers"
 msgstr[0] "%d máy in"
 
 #. translators: 1: bridge count, e.g. "2 bridges", 2: printer count, e.g. "3 printers".
-#: includes/class-rk-settings.php:1382
+#: includes/class-rk-settings.php:1383
 #, php-format
 msgid "Connected to ReceiptKit — %1$s and %2$s available."
 msgstr "Đã kết nối với ReceiptKit — có sẵn %1$s và %2$s."
 
-#: includes/class-rk-settings.php:1400
+#: includes/class-rk-settings.php:1401
 msgid "Invalid rules payload."
 msgstr "Dữ liệu quy tắc không hợp lệ."
 
-#: includes/class-rk-settings.php:1427
-#: includes/class-rk-settings.php:1486
+#: includes/class-rk-settings.php:1428
+#: includes/class-rk-settings.php:1487
 msgid "Invalid rule payload."
 msgstr "Dữ liệu quy tắc không hợp lệ."
 
-#: includes/class-rk-settings.php:1491
+#: includes/class-rk-settings.php:1492
 msgid "This rule needs a printer and a template before it can be tested."
 msgstr "Quy tắc này cần có máy in và mẫu trước khi kiểm tra."
 
-#: includes/class-rk-settings.php:1535
+#: includes/class-rk-settings.php:1536
 msgid "Enter a valid key (it starts with rk_pub_ or rk_live_)."
 msgstr "Hãy nhập khóa hợp lệ (bắt đầu bằng rk_pub_ hoặc rk_live_)."
 
 #. translators: 1: recommended printer model pre-wrapped in <strong>, 2: supported-printers docs URL.
-#: includes/class-rk-settings.php:1573
+#: includes/class-rk-settings.php:1574
 #, php-format
 msgid "Recommended printer: %1$s — the model we run in production. We have also tested the Star TSP100/TSP143 series, Epson TM-T88 series, Rongta RP326, and Munbyn 80mm printers end-to-end, and most other ESC/POS-compatible printers are supported. Look up your model in the <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">printer compatibility matrix</a>. Printer not working? Tell us with the “Using a different printer?” form below; we prioritize support by demand and will contact you once it’s added."
 msgstr "Máy in khuyên dùng: %1$s — dòng máy chúng tôi dùng trong vận hành thực tế. Chúng tôi cũng đã kiểm tra toàn diện dòng Star TSP100/TSP143, dòng Epson TM-T88, Rongta RP326 và máy in Munbyn 80 mm, và hầu hết các máy in tương thích ESC/POS khác đều được hỗ trợ. Tra cứu dòng máy của bạn trong <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">bảng tương thích máy in</a>. Máy in không hoạt động? Hãy cho chúng tôi biết qua biểu mẫu “Dùng máy in khác?” bên dưới; chúng tôi ưu tiên hỗ trợ theo nhu cầu và sẽ liên hệ khi đã bổ sung."
 
 #. translators: %d: number of browser prints in the last 7 days.
-#: includes/class-rk-settings.php:1640
+#: includes/class-rk-settings.php:1641
 #, php-format
 msgid "You printed %d receipt by hand this week."
 msgid_plural "You printed %d receipts by hand this week."
 msgstr[0] "Tuần này bạn đã in thủ công %d hóa đơn."
 
 #. translators: 1: bridge download URL, 2: dismiss URL.
-#: includes/class-rk-settings.php:1647
+#: includes/class-rk-settings.php:1648
 #, php-format
 msgid "Install the free Receipt Bridge and they print themselves the moment an order comes in — no dialog, nobody at the computer. The first 500 automatic prints every month are free, and browser printing stays free and unlimited. <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">Get the bridge</a> · <a href=\"%2$s\">Remind me later</a>"
 msgstr "Cài đặt Receipt Bridge miễn phí để hóa đơn tự in ngay khi có đơn hàng — không hộp thoại, không cần ai ngồi ở máy tính. 500 lần in tự động đầu tiên mỗi tháng được miễn phí, còn in qua trình duyệt vẫn miễn phí và không giới hạn. <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">Tải bridge</a> · <a href=\"%2$s\">Nhắc tôi sau</a>"
 
 #. translators: 1: template gallery URL, 2: Orderable docs URL.
-#: includes/class-rk-settings.php:1775
+#: includes/class-rk-settings.php:1776
 #, php-format
 msgid "<strong>Orderable detected.</strong> Service type, delivery/pickup date and time slot, location, table number and tip are available in your templates as {{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}} and {{tip}} — nothing to configure. Start from the <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">“Orderable” templates in the gallery</a> and the “Orderable” recipes below. <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">Orderable setup guide</a>."
 msgstr "<strong>Đã phát hiện Orderable.</strong> Loại dịch vụ, ngày và khung giờ giao/nhận hàng, địa điểm, số bàn và tiền tip có sẵn trong mẫu dưới dạng {{serviceType}}, {{serviceDateTime}}, {{locationName}}, {{tableNumber}} và {{tip}} — không cần cấu hình gì. Hãy bắt đầu từ <a href=\"%1$s\" target=\"_blank\" rel=\"noopener\">các mẫu “Orderable” trong thư viện</a> và các công thức “Orderable” bên dưới. <a href=\"%2$s\" target=\"_blank\" rel=\"noopener\">Hướng dẫn thiết lập Orderable</a>."
 
-#: includes/class-rk-settings.php:1793
+#: includes/class-rk-settings.php:1794
 msgid "Dismiss"
 msgstr "Bỏ qua"
 
-#: includes/class-rk-settings.php:1794
+#: includes/class-rk-settings.php:1795
 msgid "Using a different printer?"
 msgstr "Dùng máy in khác?"
 
-#: includes/class-rk-settings.php:1795
+#: includes/class-rk-settings.php:1796
 msgid "ReceiptKit prints to Star Micronics, Epson, Rongta, Munbyn, and most ESC/POS-compatible thermal printers. If yours isn’t working or isn’t covered, tell us what you have — we add printer support based on demand, and we will email you when yours is supported."
 msgstr "ReceiptKit in được trên máy in nhiệt Star Micronics, Epson, Rongta, Munbyn và hầu hết máy in tương thích ESC/POS. Nếu máy in của bạn không hoạt động hoặc chưa được hỗ trợ, hãy cho chúng tôi biết bạn đang dùng máy nào — chúng tôi bổ sung hỗ trợ máy in theo nhu cầu và sẽ gửi email cho bạn khi máy in của bạn được hỗ trợ."
 
-#: includes/class-rk-settings.php:1802
+#: includes/class-rk-settings.php:1803
 msgid "Printer make & model"
 msgstr "Hãng và dòng máy in"
 
-#: includes/class-rk-settings.php:1803
+#: includes/class-rk-settings.php:1804
 msgid "e.g. Epson TM-T20III"
 msgstr "ví dụ: Epson TM-T20III"
 
-#: includes/class-rk-settings.php:1805
+#: includes/class-rk-settings.php:1806
 msgid "Orders per month"
 msgstr "Số đơn hàng mỗi tháng"
 
-#: includes/class-rk-settings.php:1806
+#: includes/class-rk-settings.php:1807
 msgid "e.g. 300"
 msgstr "ví dụ: 300"
 
-#: includes/class-rk-settings.php:1811
+#: includes/class-rk-settings.php:1812
 msgid "Anything else?"
 msgstr "Còn gì khác không?"
 
-#: includes/class-rk-settings.php:1815
+#: includes/class-rk-settings.php:1816
 msgid "Request printer support"
 msgstr "Yêu cầu hỗ trợ máy in"
 
-#: includes/class-rk-settings.php:1835
+#: includes/class-rk-settings.php:1836
 msgid "Please provide a printer model and a valid email."
 msgstr "Vui lòng nhập dòng máy in và email hợp lệ."
 
-#: includes/class-rk-settings.php:1903
+#: includes/class-rk-settings.php:1904
 msgid "Processing"
 msgstr "Đang xử lý"
 
-#: includes/class-rk-settings.php:1904
+#: includes/class-rk-settings.php:1905
 #: includes/class-rk-store-sample.php:611
 msgid "Local pickup"
 msgstr "Nhận tại chỗ"
 
-#: includes/class-rk-settings.php:1906
-#: includes/class-rk-settings.php:2000
+#: includes/class-rk-settings.php:1907
+#: includes/class-rk-settings.php:2001
 msgid "Sample Widget"
 msgstr "Sản phẩm mẫu A"
 
-#: includes/class-rk-settings.php:1907
+#: includes/class-rk-settings.php:1908
 msgid "Sample Gadget"
 msgstr "Sản phẩm mẫu B"
 
-#: includes/class-rk-settings.php:1936
-#: includes/class-rk-settings.php:1938
-#: includes/class-rk-settings.php:1975
+#: includes/class-rk-settings.php:1937
+#: includes/class-rk-settings.php:1939
+#: includes/class-rk-settings.php:1976
 msgid "Test payment"
 msgstr "Thanh toán thử"
 
-#: includes/class-rk-settings.php:1947
+#: includes/class-rk-settings.php:1948
 msgid "This is a ReceiptKit test print."
 msgstr "Đây là bản in thử của ReceiptKit."
 
-#: includes/class-rk-settings.php:1949
+#: includes/class-rk-settings.php:1950
 msgid "Pickup time"
 msgstr "Giờ nhận hàng"
 
-#: includes/class-rk-settings.php:1952
+#: includes/class-rk-settings.php:1953
 msgid "Today 6:30 PM"
 msgstr "Hôm nay 18:30"
 
-#: includes/class-rk-settings.php:1987
+#: includes/class-rk-settings.php:1988
 msgid "Damaged in transit (test)"
 msgstr "Hư hỏng khi vận chuyển (thử)"
 
 #. translators: %d: number of templates updated.
-#: includes/class-rk-settings.php:2057
+#: includes/class-rk-settings.php:2058
 #, php-format
 msgid "Updated the preview data of %d template with your store’s products and formats."
 msgid_plural "Updated the preview data of %d templates with your store’s products and formats."
 msgstr[0] "Đã cập nhật dữ liệu xem trước của %d mẫu bằng sản phẩm và định dạng của cửa hàng bạn."
 
 #. translators: %s: error message.
-#: includes/class-rk-settings.php:2064
+#: includes/class-rk-settings.php:2065
 #, php-format
 msgid "Could not update the previews: %s"
 msgstr "Không thể cập nhật bản xem trước: %s"
 
 #. translators: %d: number of templates added.
-#: includes/class-rk-settings.php:2075
+#: includes/class-rk-settings.php:2076
 #, php-format
 msgid "Added %d starter template with your store’s logo, currency and products. Find it in the list below."
 msgid_plural "Added %d starter templates with your store’s logo, currency and products. Find them in the list below."
 msgstr[0] "Đã thêm %d mẫu khởi đầu với logo, tiền tệ và sản phẩm của cửa hàng. Bạn sẽ thấy chúng trong danh sách bên dưới."
 
 #. translators: %s: error message.
-#: includes/class-rk-settings.php:2082
+#: includes/class-rk-settings.php:2083
 #, php-format
 msgid "Could not add the starter templates: %s"
 msgstr "Không thể thêm các mẫu khởi đầu: %s"
 
-#: includes/class-rk-settings.php:2091
+#: includes/class-rk-settings.php:2092
 msgid "Thanks — your printer request was sent. We will email you when it is supported."
 msgstr "Cảm ơn bạn — yêu cầu về máy in đã được gửi. Chúng tôi sẽ gửi email khi máy in được hỗ trợ."
 
 #. translators: %s: error message.
-#: includes/class-rk-settings.php:2096
+#: includes/class-rk-settings.php:2097
 #, php-format
 msgid "Could not send request: %s"
 msgstr "Không thể gửi yêu cầu: %s"

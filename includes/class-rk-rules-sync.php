@@ -119,7 +119,7 @@ class RKWC_Rules_Sync {
 		}
 		$rules  = self::payload( $options['rules'] );
 		$client = new RKWC_Api_Client( $options['api_base'], $options['api_key'] );
-		$result = $client->sync_rules( $rules );
+		$result = $client->sync_rules( $rules, self::extra_fields( $options ) );
 		if ( is_wp_error( $result ) ) {
 			// Try again from an admin page in an hour.
 			set_transient( self::WAIT_TRANSIENT, 1, HOUR_IN_SECONDS );
@@ -155,8 +155,22 @@ class RKWC_Rules_Sync {
 		return md5(
 			( isset( $options['api_base'] ) ? (string) $options['api_base'] : '' ) . '|' .
 			( isset( $options['api_key'] ) ? (string) $options['api_key'] : '' ) . '|' .
-			wp_json_encode( self::payload( $rules ) )
+			wp_json_encode( self::payload( $rules ) ) . '|' .
+			wp_json_encode( self::extra_fields( $options ) )
 		);
+	}
+
+	/**
+	 * The Extra order fields as template field names and labels (never
+	 * values), so ReceiptKit's designer knows this store sends them and
+	 * doesn't warn that it doesn't.
+	 *
+	 * @param array $options Plugin options.
+	 * @return array List of { key, label }.
+	 */
+	public static function extra_fields( array $options ) {
+		$keys = isset( $options['meta_keys'] ) && is_array( $options['meta_keys'] ) ? $options['meta_keys'] : array();
+		return RKWC_Order_Mapper::extra_fields( $keys );
 	}
 
 	/**

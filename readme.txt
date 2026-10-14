@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Unlike PDF/invoice plugins, ReceiptKit renders a **receipt you design** — line
 = What you can do =
 
 * **Print any order from your browser** — open an order, pick a template, click Print. The receipt is rendered in your browser and sent to whichever printer you choose in the print dialog, so it works with any printer that has a driver installed, thermal or not. Free and unlimited on every ReceiptKit plan. Each order also shows its **print history**.
-* Build **print rules**: *when* an order event happens (status change, refund, order created, or a manual button), *if* conditions on the order data are met, *then* print to the bridge, printer and template you choose.
+* Build **print rules**: *when* an order event happens (status change, refund, new order placed, or a manual button), *if* conditions on the order data are met, *then* print to the bridge, printer and template you choose.
 * Manage all your rules from one **overview table** — each with an enable/disable toggle and a **live health indicator** — and edit them in a focused pop-up.
 * See **live status** for every bridge and printer on your account, right on the settings screen, so you know a rule can actually reach its printer.
 * Print **refund receipts** automatically when an order is refunded (full or partial).
@@ -79,7 +79,7 @@ In your ReceiptKit dashboard under **Settings → API Keys**. Use your public ke
 
 = How do print rules work? =
 
-Each rule is a **When / If / Then** automation. *When* an order event happens (a status change, a refund, an order being created, or a manual click), the rule checks *if* your conditions match the order's data, and if so runs the *then* — one or more print actions (template + printer + optional cash drawer + copies). Add as many rules as you like; for example one for order receipts on *Processing* and another for a refund receipt when an order is refunded. Use the **Test** button on a rule to check it against your most recent order before enabling it.
+Each rule is a **When / If / Then** automation. *When* an order event happens (a status change, a refund, a new order being placed, or a manual click), the rule checks *if* your conditions match the order's data, and if so runs the *then* — one or more print actions (template + printer + optional cash drawer + copies). Add as many rules as you like; for example one for order receipts on *Processing* and another for a refund receipt when an order is refunded. Use the **Test** button on a rule to check it against your most recent order before enabling it.
 
 = Can I print refund receipts? =
 
@@ -119,7 +119,7 @@ This plugin is a connector for **ReceiptKit** (https://www.receiptkit.io), the c
 
 **5. Template preview data.** To set up your receipt templates so they preview the way your receipts print, the plugin sends ReceiptKit: your store name, address, phone number and logo (the site logo, WooCommerce email header image or site icon that prints best, as the image file WordPress already has); your currency, number, date and time formats; your tax rate names (for example "VAT 20%"); your first enabled shipping and payment method names; and example items (name, SKU, variation and price) from a few of your top-selling products, priced and formatted by WooCommerce. The customer on the example receipt is made up (name, email, phone and address are placeholders). *What is not sent:* no order, customer or personal data. *When:* once right after you connect, and whenever you click "Update previews from my store" on the Templates tab; never in the background. *Why:* ReceiptKit writes these values into your WooCommerce templates' sample data, which previews and test prints use; real receipts always print the real order. *Retention:* ReceiptKit keeps the latest one with your account until it is replaced or you delete your ReceiptKit account.
 
-**6. Print rules.** So your ReceiptKit dashboard can show how printing is set up, and ReceiptKit support can help when a receipt doesn't print, the plugin sends ReceiptKit a copy of your print rules: each rule's name, whether it is on, its event and order status, its conditions, and its printer, template, copies and cash-drawer settings. *What is not sent:* no order, customer or personal data. A condition on a customer field (billing email, customer note, refund reason or a custom order field) is sent without its value, marked as hidden. *When:* shortly after you change your rules (and once after updating the plugin); unchanged rules are not sent again. *Retention:* ReceiptKit keeps the current rules and earlier versions with your account until you delete your ReceiptKit account. The rules in your store stay the ones that print; ReceiptKit never changes them. Each print in (1) also says what sent it (a print rule and its event, the order screen, or a test print) so your print history can show it.
+**6. Print rules.** So your ReceiptKit dashboard can show how printing is set up, and ReceiptKit support can help when a receipt doesn't print, the plugin sends ReceiptKit a copy of your print rules: each rule's name, whether it is on, its event and order status, its conditions, and its printer, template, copies and cash-drawer settings. With them go the names of your Extra order fields (the template field each one becomes and its label, for example deliveryTime "Delivery time"), so the ReceiptKit designer knows your store sends them and doesn't warn that it doesn't. *What is not sent:* no order, customer or personal data, and never the values of your extra order fields. A condition on a customer field (billing email, customer note, refund reason or a custom order field) is sent without its value, marked as hidden. *When:* shortly after you change your rules or Extra order fields (and once after updating the plugin); unchanged rules are not sent again. *Retention:* ReceiptKit keeps the current rules and earlier versions with your account until you delete your ReceiptKit account. The rules in your store stay the ones that print; ReceiptKit never changes them. Each print in (1) also says what sent it (a print rule and its event, the order screen, or a test print) so your print history can show it.
 
 **7. Deactivation feedback.** When you deactivate the plugin, a short optional dialog asks why. Only if you pick a reason and click "Send & deactivate", the plugin sends ReceiptKit: the reason you picked, the note you typed (if any), your email address (only if you tick "You can email me about this"), your store URL (in WordPress's standard User-Agent) and the plugin and WooCommerce versions. Your API key is included only if the store is connected; otherwise it is sent without one. "Skip & deactivate" sends nothing. *Why:* to learn what to fix, and to reply when you ask us to. *Retention:* ReceiptKit keeps it with your account (or, without one, with your store URL) until you delete your ReceiptKit account or ask us to remove it.
 
@@ -142,6 +142,12 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.8.3 =
+* Fixed: a print rule set to print when an order comes in now prints the complete order. Orders placed through the classic checkout page, and orders created by other plugins or the REST API, could print with no items, fees or shipping and a subtotal of 0.
+* Changed: that trigger is now called "New order is placed", and the rule editor explains that it prints before payment is confirmed. It suits stores whose orders stay "Pending payment", such as pay on delivery or at pickup. For card payments, print when the order status changes to Processing so only paid orders print.
+* Changed: an order whose payment fails, or that is cancelled during checkout, is no longer printed by a "New order is placed" rule.
+* Improved: an order saved before it has any items is printed once its items are added and its status changes, instead of printing an empty ticket.
 
 = 1.8.2 =
 * Changed: the note under Connect says the next page lets you choose whether ReceiptKit keeps your recent orders so you can design and reprint with them, and "External services" says when order data is kept (only if you turn that on: your latest 100 printed orders, none older than 30 days).

@@ -460,6 +460,11 @@
 	flex-wrap: wrap;
 }
 
+.rkwc-modal .rkwc-when__hint {
+	margin: 8px 0 0;
+	max-width: 60ch;
+}
+
 .rkwc-inlabel {
 	color: #78716c;
 	font-size: 13px;

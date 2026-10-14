@@ -258,7 +258,7 @@ class RKWC_Rule_Catalog {
 		return array(
 			array( 'value' => 'status_changed', 'label' => __( 'Order status changes', 'receiptkit-for-woocommerce' ) ),
 			array( 'value' => 'refunded', 'label' => __( 'Order is refunded', 'receiptkit-for-woocommerce' ) ),
-			array( 'value' => 'created', 'label' => __( 'Order is created', 'receiptkit-for-woocommerce' ) ),
+			array( 'value' => 'created', 'label' => __( 'New order is placed', 'receiptkit-for-woocommerce' ) ),
 			array( 'value' => 'manual', 'label' => __( 'Manually (order action)', 'receiptkit-for-woocommerce' ) ),
 		);
 	}

@@ -313,6 +313,31 @@ class RKWC_Order_Mapper {
 	}
 
 	/**
+	 * The Extra order fields as the template fields they become, for
+	 * ReceiptKit's designer (sent with the rules sync): field names and
+	 * labels only, never values. "_delivery_time | Delivery" →
+	 * { key: "deliveryTime", label: "Delivery" }.
+	 *
+	 * @param array $extra_meta_keys Lines of "meta_key" or "meta_key | Label".
+	 * @return array List of { key, label }.
+	 */
+	public static function extra_fields( array $extra_meta_keys ) {
+		$fields = array();
+		foreach ( $extra_meta_keys as $line ) {
+			$parts = array_map( 'trim', explode( '|', (string) $line, 2 ) );
+			$key   = self::camelize_meta_key( $parts[0] );
+			if ( '' === $key || isset( $fields[ $key ] ) ) {
+				continue;
+			}
+			$fields[ $key ] = array(
+				'key'   => $key,
+				'label' => isset( $parts[1] ) && '' !== $parts[1] ? $parts[1] : self::humanize_meta_key( $parts[0] ),
+			);
+		}
+		return array_values( $fields );
+	}
+
+	/**
 	 * "_delivery_time" → "Delivery Time".
 	 *
 	 * @param string $key Meta key.

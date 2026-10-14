@@ -237,7 +237,8 @@ class RKWC_Settings {
 			/* translators: %s: order status label, e.g. "Processing". */
 			'noCondStatus'    => __( 'This rule prints every time an order changes to %s.', 'receiptkit-for-woocommerce' ),
 			'noCondRefunded'  => __( 'This rule prints every time an order is refunded.', 'receiptkit-for-woocommerce' ),
-			'noCondCreated'   => __( 'This rule prints every time an order is created.', 'receiptkit-for-woocommerce' ),
+			'noCondCreated'   => __( 'This rule prints every new order once, as soon as it is placed.', 'receiptkit-for-woocommerce' ),
+			'createdHint'     => __( 'Prints when the order is placed, before payment is confirmed. Use it when orders stay “Pending payment”, such as pay on delivery or at pickup. For card payments, choose “Order status changes” to Processing so only paid orders print.', 'receiptkit-for-woocommerce' ),
 			'noCondManual'    => __( 'This rule prints only when you run it from the order’s “Actions” menu.', 'receiptkit-for-woocommerce' ),
 			'noCondAdd'       => __( 'Add a condition to limit it to only some orders.', 'receiptkit-for-woocommerce' ),
 			'colField'        => __( 'Field', 'receiptkit-for-woocommerce' ),
@@ -292,7 +293,7 @@ class RKWC_Settings {
 			/* translators: %s: order status label, e.g. "Processing". */
 			'whenStatus'      => __( 'Order → %s', 'receiptkit-for-woocommerce' ),
 			'whenRefunded'    => __( 'Order refunded', 'receiptkit-for-woocommerce' ),
-			'whenCreated'     => __( 'Order created', 'receiptkit-for-woocommerce' ),
+			'whenCreated'     => __( 'New order placed', 'receiptkit-for-woocommerce' ),
 			/* translators: %d: number of conditions on a print rule. */
 			'conditionCount'  => __( 'Conditions: %d', 'receiptkit-for-woocommerce' ),
 			'refreshLists'    => __( 'Refresh lists', 'receiptkit-for-woocommerce' ),
