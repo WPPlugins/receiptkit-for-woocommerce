@@ -119,7 +119,7 @@ class RKWC_Rules_Sync {
 		}
 		$rules  = self::payload( $options['rules'] );
 		$client = new RKWC_Api_Client( $options['api_base'], $options['api_key'] );
-		$result = $client->sync_rules( $rules, self::extra_fields( $options ) );
+		$result = $client->sync_rules( $rules, self::extra_fields( $options ), self::item_fields( $options ) );
 		if ( is_wp_error( $result ) ) {
 			// Try again from an admin page in an hour.
 			set_transient( self::WAIT_TRANSIENT, 1, HOUR_IN_SECONDS );
@@ -156,7 +156,25 @@ class RKWC_Rules_Sync {
 			( isset( $options['api_base'] ) ? (string) $options['api_base'] : '' ) . '|' .
 			( isset( $options['api_key'] ) ? (string) $options['api_key'] : '' ) . '|' .
 			wp_json_encode( self::payload( $rules ) ) . '|' .
-			wp_json_encode( self::extra_fields( $options ) )
+			wp_json_encode( self::extra_fields( $options ) ) . '|' .
+			wp_json_encode( self::item_fields( $options ) )
+		);
+	}
+
+	/**
+	 * The fields every item gets from the Line items settings (the Variant
+	 * field, the Custom item fields) as names and labels, never values, so
+	 * ReceiptKit's designer offers them under the item.
+	 *
+	 * @param array $options Plugin options.
+	 * @return array List of { key, label }.
+	 */
+	public static function item_fields( array $options ) {
+		return RKWC_Order_Mapper::item_fields(
+			array(
+				'fields'  => RKWC_Order_Mapper::item_field_specs( isset( $options['item_meta_keys'] ) && is_array( $options['item_meta_keys'] ) ? $options['item_meta_keys'] : array() ),
+				'variant' => ! empty( $options['variant_field'] ),
+			)
 		);
 	}
 

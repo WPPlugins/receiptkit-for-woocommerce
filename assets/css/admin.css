@@ -562,6 +562,7 @@
 
 /* No-conditions empty state */
 .rkwc-nocond-card {
+	box-sizing: border-box;
 	width: 100%;
 	background: #fafaf9;
 	border: 1px dashed #dcdad8;
@@ -1204,6 +1205,12 @@ body.rkwc-modal-open {
 	font-size: 12px;
 }
 
+/* A setting that doesn't apply while another is on (still saved as set). */
+.rkwc-frow--muted > label,
+.rkwc-frow--muted > .rkwc-frow__hint:not(.rkwc-variant-note) {
+	opacity: 0.55;
+}
+
 .rkwc-dest .rkwc-select,
 .rkwc-frow > input.regular-text {
 	min-width: 280px;
@@ -1520,6 +1527,261 @@ body.rkwc-modal-open {
 
 .rkwc-settings-card .rkwc-frow > textarea {
 	max-width: 720px;
+}
+
+/* ── Settings: field pickers (Extra order fields, Custom item fields) ──── */
+.rkwc-fieldpick {
+	max-width: 720px;
+}
+
+.rkwc-fieldpick__ui {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.rkwc-fieldpick__chips,
+.rkwc-fieldpick__suggest {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rkwc-fieldpick__chips:empty {
+	display: none;
+}
+
+.rkwc-fieldpick__none,
+.rkwc-fieldpick__nosuggest,
+.rkwc-fieldpick__from {
+	margin: 0 !important;
+	font-size: 12px;
+}
+
+.rkwc-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	margin: 0;
+	padding: 3px 4px 3px 10px;
+	background: #fafaf9;
+	border: 1px solid #d6d3d1;
+	border-radius: 999px;
+	color: #1c1917;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.rkwc-chip--warn {
+	background: #fffbeb;
+	border-color: #fcd34d;
+}
+
+.rkwc-chip__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	min-width: 0;
+	padding: 1px 2px;
+	background: none;
+	border: 0;
+	border-radius: 4px;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: text;
+}
+
+.rkwc-chip__text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rkwc-chip__pencil.dashicons {
+	width: 14px;
+	height: 14px;
+	font-size: 14px;
+	color: #a8a29e;
+}
+
+.rkwc-chip__label:hover .rkwc-chip__pencil,
+.rkwc-chip__label:focus-visible .rkwc-chip__pencil {
+	color: #57534e;
+}
+
+.rkwc-chip__field {
+	padding: 1px 5px;
+	background: #f0efee;
+	border-radius: 4px;
+	color: #44403c;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.rkwc-chip__warn {
+	color: #a16207;
+	font-size: 11px;
+}
+
+.rkwc-chip__input {
+	min-height: 24px !important;
+	padding: 0 6px !important;
+	font-size: 13px;
+	border-radius: 4px;
+}
+
+.rkwc-chip__remove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	background: none;
+	border: 0;
+	border-radius: 999px;
+	color: #78716c;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.rkwc-chip__remove:hover {
+	background: #fee2e2;
+	color: #b91c1c;
+}
+
+.rkwc-chip__label:focus-visible,
+.rkwc-chip__remove:focus-visible,
+.rkwc-chip--add:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.rkwc-chip--add {
+	padding: 3px 10px 3px 8px;
+	background: #fff;
+	border-style: dashed;
+	color: #44403c;
+	cursor: pointer;
+}
+
+.rkwc-chip--add:hover {
+	background: #f5f5f4;
+	border-color: #78716c;
+	border-style: solid;
+}
+
+.rkwc-chip__plus {
+	color: #16a34a;
+	font-weight: 700;
+}
+
+.rkwc-chip__key {
+	color: #78716c;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 11px;
+}
+
+.rkwc-fieldpick__add {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	background: #fcfcfb;
+	border: 1px solid #e7e5e4;
+	border-radius: 8px;
+}
+
+.rkwc-fieldpick__addhead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.rkwc-fieldpick__addlabel {
+	font-size: 12px;
+	font-weight: 600;
+	color: #57534e;
+}
+
+.rkwc-fieldpick__filter {
+	width: 200px;
+	max-width: 100%;
+	border-radius: 6px;
+}
+
+.rkwc-fieldpick__manual > summary {
+	cursor: pointer;
+	color: #57534e;
+	font-size: 12px;
+}
+
+.rkwc-fieldpick__manual > summary:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+.rkwc-fieldpick__manualrow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 6px 0 4px;
+}
+
+.rkwc-fieldpick__manualrow .regular-text {
+	width: 260px;
+	max-width: 100%;
+	border-radius: 6px;
+}
+
+.rkwc-fieldpick__manual .description {
+	font-size: 12px;
+}
+
+/* The Variant field: an item field option, first in the list. */
+.rkwc-fieldpick__fixed {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-width: 720px;
+	margin-bottom: 4px;
+}
+
+.rkwc-chipopt {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-self: flex-start;
+	padding: 4px 10px 4px 8px;
+	background: #fafaf9;
+	border: 1px solid #d6d3d1;
+	border-radius: 999px;
+	color: #1c1917;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.rkwc-chipopt input[type="checkbox"] {
+	margin: 0;
+}
+
+.rkwc-chipopt .rkwc-chip__field {
+	font-weight: 400;
+}
+
+.rkwc-fieldpick [hidden] {
+	display: none !important;
 }
 
 .rkwc-settings-foot {

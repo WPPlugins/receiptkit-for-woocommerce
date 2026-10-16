@@ -191,6 +191,8 @@ class RKWC_Diagnostics {
 			'settings'     => array(
 				'metaKeys'        => array_values( array_map( 'strval', is_array( $options['meta_keys'] ) ? $options['meta_keys'] : array() ) ),
 				'hideNameOptions' => ! empty( $options['hide_name_options'] ),
+				'itemMetaKeys'    => array_values( array_map( 'strval', isset( $options['item_meta_keys'] ) && is_array( $options['item_meta_keys'] ) ? $options['item_meta_keys'] : array() ) ),
+				'variantField'    => ! empty( $options['variant_field'] ),
 				'rulesSynced'     => ! RKWC_Rules_Sync::needs_sync( $options ),
 			),
 			'rules'        => RKWC_Rules_Sync::payload( $options['rules'] ),

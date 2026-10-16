@@ -98,8 +98,12 @@ class RKWC_Plugin {
 			'api_base'          => RKWC_DEFAULT_API_BASE,
 			'api_key'           => '',
 			'meta_keys'         => array(),
-			// Leave out item options the product name already shows (RKWC_Order_Mapper::item_meta).
+			// Leave out item options the product name already shows (RKWC_Order_Mapper::split_item_meta).
 			'hide_name_options' => true,
+			// Custom item fields: item meta keys sent as their own item fields.
+			'item_meta_keys'    => array(),
+			// A variation's options as their own `variant` item field.
+			'variant_field'     => false,
 		);
 		$stored  = get_option( self::OPTION_KEY, array() );
 		$stored  = is_array( $stored ) ? $stored : array();

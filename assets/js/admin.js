@@ -1225,36 +1225,371 @@
 } )();
 
 /* ──────────────────────── Extra order fields picker ───────────────────────── */
-// "Fields found on your recent orders": Add appends "meta_key | Label" to the
-// Extra order fields box (once). The merchant still saves the form.
+// Settings: Extra order fields and Custom item fields as chip pickers. The
+// textarea ("meta_key | Label" per line) stays the form field; the chips and
+// the "Add a field" list edit it. Without JS the textarea shows instead.
 ( function () {
 	'use strict';
 
-	var box = document.getElementById( 'rkwc_meta_keys' );
-	if ( ! box ) {
+	var pickers = document.querySelectorAll( '[data-rkwc-fieldpick]' );
+	if ( ! pickers.length ) {
 		return;
 	}
-	var keyOf = function ( line ) {
-		return line.split( '|' )[ 0 ].trim();
+
+	// The PHP mapper's naming (RKWC_Order_Mapper::camelize_meta_key /
+	// humanize_meta_key / item_field_specs): ASCII case only, like PHP.
+	var lower = function ( s ) {
+		return s.replace( /[A-Z]/g, function ( c ) {
+			return c.toLowerCase();
+		} );
 	};
-	document.addEventListener( 'click', function ( e ) {
-		var btn = e.target && e.target.closest ? e.target.closest( '[data-rkwc-add-meta]' ) : null;
-		if ( ! btn ) {
+	var ucfirst = function ( s ) {
+		return s.charAt( 0 ).replace( /[a-z]/, function ( c ) {
+			return c.toUpperCase();
+		} ) + s.slice( 1 );
+	};
+	var words = function ( key ) {
+		return String( key ).replace( /^[_\- \t]+|[_\- \t]+$/g, '' ).split( /[_\-\s]+/ ).filter( function ( w ) {
+			return w !== '';
+		} );
+	};
+	var camelize = function ( key ) {
+		var w = words( key );
+		if ( ! w.length ) {
+			return '';
+		}
+		return lower( w[ 0 ] ) + w.slice( 1 ).map( function ( x ) {
+			return ucfirst( lower( x ) );
+		} ).join( '' );
+	};
+	var humanize = function ( key ) {
+		return words( key ).map( ucfirst ).join( ' ' );
+	};
+	var bareItemKey = function ( key ) {
+		return key.replace( /^(attribute_)?(pa_)?/i, '' ).replace( /^_+/, '' );
+	};
+	var RESERVED = [ 'name', 'sku', 'qty', 'price', 'total', 'priceInclTax', 'totalInclTax', 'meta', 'variant', 'id', 'title' ];
+
+	var fmt = function ( str ) {
+		var args = Array.prototype.slice.call( arguments, 1 );
+		var i = 0;
+		return String( str || '' ).replace( /%(?:(\d+)\$)?[sd]/g, function ( m, n ) {
+			var v = n ? args[ parseInt( n, 10 ) - 1 ] : args[ i++ ];
+			return v === undefined ? '' : String( v );
+		} );
+	};
+	var parse = function ( json, fallback ) {
+		try {
+			var v = JSON.parse( json || '' );
+			return v && typeof v === 'object' ? v : fallback;
+		} catch ( e ) {
+			return fallback;
+		}
+	};
+	var el = function ( tag, cls, text ) {
+		var n = document.createElement( tag );
+		if ( cls ) {
+			n.className = cls;
+		}
+		if ( text !== undefined ) {
+			n.textContent = text;
+		}
+		return n;
+	};
+
+	Array.prototype.forEach.call( pickers, function ( root ) {
+		var item = root.getAttribute( 'data-rkwc-fieldpick' ) === 'item';
+		var t = parse( root.getAttribute( 'data-i18n' ), {} );
+		var suggestions = parse( root.getAttribute( 'data-suggestions' ), [] );
+		var total = parseInt( root.getAttribute( 'data-total' ), 10 ) || 0;
+		var source = root.querySelector( '.rkwc-fieldpick__source' );
+		var ui = root.querySelector( '.rkwc-fieldpick__ui' );
+		if ( ! source || ! ui || ! Array.isArray( suggestions ) ) {
 			return;
 		}
-		var line = btn.getAttribute( 'data-rkwc-add-meta' ) || '';
-		var lines = box.value.split( /\r?\n/ ).filter( function ( l ) {
-			return l.trim() !== '';
-		} );
-		var exists = lines.some( function ( l ) {
-			return keyOf( l ) === keyOf( line );
-		} );
-		if ( ! exists ) {
-			lines.push( line );
-			box.value = lines.join( '\n' );
-			box.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		var chipsEl = ui.querySelector( '.rkwc-fieldpick__chips' );
+		var noneEl = ui.querySelector( '.rkwc-fieldpick__none' );
+		var suggestEl = ui.querySelector( '.rkwc-fieldpick__suggest' );
+		var noSuggestEl = ui.querySelector( '.rkwc-fieldpick__nosuggest' );
+		var filterEl = ui.querySelector( '.rkwc-fieldpick__filter' );
+		var manualKey = ui.querySelector( '.rkwc-fieldpick__manualkey' );
+		var manualAdd = ui.querySelector( '.rkwc-fieldpick__manualadd' );
+		var status = ui.querySelector( '[data-rkwc-fieldpick-status]' );
+
+		// The frow label named the textarea; now it names the chip list.
+		var label = document.querySelector( 'label[for="' + source.id + '"]' );
+		if ( label ) {
+			label.removeAttribute( 'for' );
 		}
-		btn.disabled = true;
-		btn.textContent = btn.getAttribute( 'data-added-label' ) || 'Added: save to keep';
+		source.hidden = true;
+		ui.hidden = false;
+
+		// [{ key, label }] from the textarea lines.
+		var read = function () {
+			var seen = {};
+			return source.value.split( /\r?\n/ ).map( function ( line ) {
+				var at = line.indexOf( '|' );
+				var key = ( at < 0 ? line : line.slice( 0, at ) ).trim();
+				return { key: key, label: at < 0 ? '' : line.slice( at + 1 ).trim() };
+			} ).filter( function ( f ) {
+				if ( f.key === '' || seen[ f.key ] ) {
+					return false;
+				}
+				seen[ f.key ] = true;
+				return true;
+			} );
+		};
+		var fields = read();
+		var write = function () {
+			source.value = fields.map( function ( f ) {
+				return f.label !== '' ? f.key + ' | ' + f.label : f.key;
+			} ).join( '\n' );
+			source.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		};
+		var has = function ( key ) {
+			return fields.some( function ( f ) {
+				return f.key === key;
+			} );
+		};
+		var fieldName = function ( key ) {
+			return camelize( item ? bareItemKey( key ) : key );
+		};
+		var defaultLabel = function ( key ) {
+			return humanize( item ? bareItemKey( key ) : key );
+		};
+		var shownLabel = function ( f ) {
+			return f.label !== '' ? f.label : defaultLabel( f.key );
+		};
+		var announce = function ( msg ) {
+			if ( status ) {
+				status.textContent = msg;
+			}
+		};
+
+		var renderChips = function ( focusKey, focusWhat ) {
+			chipsEl.textContent = '';
+			var used = {};
+			fields.forEach( function ( f ) {
+				var name = fieldName( f.key );
+				var warn = '';
+				if ( item && RESERVED.indexOf( name ) >= 0 ) {
+					warn = t.reserved;
+				} else if ( name !== '' && used[ name ] ) {
+					warn = t.duplicate;
+				}
+				used[ name ] = true;
+				var shown = shownLabel( f );
+
+				var li = el( 'li', 'rkwc-chip' + ( warn ? ' rkwc-chip--warn' : '' ) );
+				li.setAttribute( 'data-key', f.key );
+				li.title = fmt( t.key, f.key ) + ( warn ? '\n' + warn : '' );
+
+				var edit = el( 'button', 'rkwc-chip__label' );
+				edit.type = 'button';
+				edit.setAttribute( 'aria-label', fmt( t.edit, shown ) );
+				edit.appendChild( el( 'span', 'rkwc-chip__text', shown ) );
+				var pencil = el( 'span', 'rkwc-chip__pencil dashicons dashicons-edit' );
+				pencil.setAttribute( 'aria-hidden', 'true' );
+				edit.appendChild( pencil );
+				edit.addEventListener( 'click', function () {
+					startEdit( li, f );
+				} );
+				li.appendChild( edit );
+
+				li.appendChild( el( 'code', 'rkwc-chip__field', name !== '' ? '{{' + ( item ? 'items.' : '' ) + name + '}}' : '' ) );
+				if ( warn ) {
+					li.appendChild( el( 'span', 'rkwc-chip__warn', warn ) );
+				}
+
+				var remove = el( 'button', 'rkwc-chip__remove' );
+				remove.type = 'button';
+				remove.setAttribute( 'aria-label', fmt( t.remove, shown ) );
+				remove.appendChild( el( 'span', '', '×' ) ).setAttribute( 'aria-hidden', 'true' );
+				remove.addEventListener( 'click', function () {
+					var at = fields.indexOf( f );
+					fields.splice( at, 1 );
+					write();
+					render();
+					announce( fmt( t.removed, shown ) );
+					// Keep focus in the list: the next chip's remove, else the filter/list.
+					var next = chipsEl.querySelectorAll( '.rkwc-chip__remove' )[ Math.min( at, fields.length - 1 ) ];
+					( next || filterEl && ! filterEl.hidden && filterEl || suggestEl.querySelector( 'button' ) || manualKey ).focus();
+				} );
+				li.appendChild( remove );
+				chipsEl.appendChild( li );
+
+				if ( focusKey === f.key ) {
+					( focusWhat === 'remove' ? remove : edit ).focus();
+				}
+			} );
+			noneEl.hidden = fields.length > 0;
+		};
+
+		var startEdit = function ( li, f ) {
+			var edit = li.querySelector( '.rkwc-chip__label' );
+			var input = el( 'input', 'rkwc-chip__input' );
+			input.type = 'text';
+			input.value = f.label;
+			input.placeholder = defaultLabel( f.key );
+			input.setAttribute( 'aria-label', fmt( t.labelFor, f.key ) );
+			input.title = t.labelHint || '';
+			input.size = Math.max( 8, Math.min( 30, ( f.label || input.placeholder ).length + 2 ) );
+			var done = false;
+			var finish = function ( save ) {
+				if ( done ) {
+					return;
+				}
+				done = true;
+				if ( save ) {
+					var v = input.value.replace( /[\r\n|]+/g, ' ' ).trim();
+					// The default label needs no "| Label".
+					f.label = v === defaultLabel( f.key ) ? '' : v;
+					write();
+				}
+				renderChips( f.key, 'edit' );
+			};
+			input.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Enter' ) {
+					e.preventDefault();
+					finish( true );
+				} else if ( e.key === 'Escape' ) {
+					e.preventDefault();
+					finish( false );
+				}
+			} );
+			input.addEventListener( 'blur', function () {
+				finish( true );
+			} );
+			li.replaceChild( input, edit );
+			input.focus();
+			input.select();
+		};
+
+		var renderSuggestions = function () {
+			suggestEl.textContent = '';
+			var q = filterEl ? filterEl.value.trim().toLowerCase() : '';
+			var open = suggestions.filter( function ( s ) {
+				return s && s.key && ! has( s.key );
+			} );
+			if ( filterEl ) {
+				filterEl.hidden = open.length <= 8 && q === '';
+			}
+			var shown = open.filter( function ( s ) {
+				return q === '' || ( s.label + ' ' + s.key ).toLowerCase().indexOf( q ) >= 0;
+			} );
+			shown.forEach( function ( s ) {
+				var b = el( 'button', 'rkwc-chip rkwc-chip--add' );
+				b.type = 'button';
+				b.setAttribute( 'aria-label', fmt( t.add, s.label + ' (' + s.key + ')' ) );
+				var tip = [];
+				if ( s.example ) {
+					tip.push( fmt( t.example, s.example ) );
+				}
+				tip.push( s.count > 0 ? fmt( t.onRecent, s.count, total ) : t.notOrdered );
+				b.title = tip.join( ' · ' );
+				var plus = el( 'span', 'rkwc-chip__plus', '+' );
+				plus.setAttribute( 'aria-hidden', 'true' );
+				b.appendChild( plus );
+				b.appendChild( el( 'span', 'rkwc-chip__text', s.label ) );
+				if ( s.label !== s.key ) {
+					b.appendChild( el( 'span', 'rkwc-chip__key', s.key ) );
+				}
+				b.addEventListener( 'click', function () {
+					var at = Array.prototype.indexOf.call( suggestEl.children, b );
+					addField( s.key, s.label );
+					// Stay in the list, on the next field to add; else on the new chip.
+					var left = suggestEl.querySelectorAll( 'button' );
+					var next = left[ Math.min( at, left.length - 1 ) ];
+					if ( next && ! suggestEl.hidden ) {
+						next.focus();
+					} else {
+						var chips = chipsEl.querySelectorAll( '.rkwc-chip__remove' );
+						if ( chips.length ) {
+							chips[ chips.length - 1 ].focus();
+						}
+					}
+				} );
+				suggestEl.appendChild( b );
+			} );
+			if ( noSuggestEl ) {
+				if ( ! suggestions.length ) {
+					noSuggestEl.hidden = false;
+				} else {
+					noSuggestEl.hidden = shown.length > 0;
+					noSuggestEl.textContent = open.length ? t.noMatch : t.allAdded;
+				}
+			}
+			suggestEl.hidden = ! shown.length;
+		};
+
+		var render = function ( focusKey, focusWhat ) {
+			renderChips( focusKey, focusWhat );
+			renderSuggestions();
+		};
+
+		var addField = function ( key, lbl ) {
+			key = String( key || '' ).replace( /[\r\n|]+/g, ' ' ).trim();
+			if ( key === '' ) {
+				return false;
+			}
+			lbl = String( lbl || '' ).trim();
+			if ( ! has( key ) ) {
+				fields.push( { key: key, label: lbl === defaultLabel( key ) ? '' : lbl } );
+				write();
+			}
+			render();
+			announce( fmt( t.added, lbl || defaultLabel( key ) ) );
+			return true;
+		};
+
+		if ( filterEl ) {
+			filterEl.addEventListener( 'input', renderSuggestions );
+			filterEl.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Enter' ) {
+					e.preventDefault(); // Not the settings form.
+					var first = suggestEl.querySelector( 'button' );
+					if ( first ) {
+						first.click();
+					}
+				}
+			} );
+		}
+		if ( manualKey && manualAdd ) {
+			var addManual = function () {
+				if ( addField( manualKey.value, '' ) ) {
+					manualKey.value = '';
+				}
+			};
+			manualAdd.addEventListener( 'click', addManual );
+			manualKey.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Enter' ) {
+					e.preventDefault();
+					addManual();
+				}
+			} );
+		}
+
+		render();
 	} );
+} )();
+
+// Line items: "Don’t repeat options already in the product name" doesn't
+// apply while variations go in their own Variant field (the name has none).
+( function () {
+	'use strict';
+
+	var variant = document.getElementById( 'rkwc_variant_field' );
+	var row = document.getElementById( 'rkwc_hide_name_options_row' );
+	if ( ! variant || ! row ) {
+		return;
+	}
+	var note = row.querySelector( '.rkwc-variant-note' );
+	var sync = function () {
+		row.classList.toggle( 'rkwc-frow--muted', variant.checked );
+		if ( note ) {
+			note.hidden = ! variant.checked;
+		}
+	};
+	variant.addEventListener( 'change', sync );
+	sync();
 } )();

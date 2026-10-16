@@ -462,7 +462,8 @@ class RKWC_Store_Sample {
 	 * @return array
 	 */
 	private static function lines( array $picked ) {
-		$lines = array();
+		$lines  = array();
+		$config = RKWC_Order_Mapper::item_config();
 		foreach ( $picked as $pick ) {
 			$product = $pick['product'];
 			$qty     = (int) $pick['qty'];
@@ -478,21 +479,25 @@ class RKWC_Store_Sample {
 				$taxes = WC_Tax::calc_tax( $total, $rates, false );
 			}
 
+			$parts   = self::item_parts( $product, $config, empty( $lines ) );
 			$lines[] = array(
 				'qty'        => $qty,
 				'unit'       => $unit,
 				'total'      => $total,
 				'total_incl' => $total_incl,
 				'taxes'      => $taxes,
-				'item'       => array(
-					'name'         => $product->get_name(),
-					'sku'          => (string) $product->get_sku(),
-					'qty'          => (string) $qty,
-					'price'        => self::money( $unit ),
-					'total'        => self::money( $total ),
-					'priceInclTax' => self::money( $unit_incl ),
-					'totalInclTax' => self::money( $total_incl ),
-					'meta'         => self::variation_meta( $product ),
+				'item'       => array_merge(
+					array(
+						'name'         => $parts['name'],
+						'sku'          => (string) $product->get_sku(),
+						'qty'          => (string) $qty,
+						'price'        => self::money( $unit ),
+						'total'        => self::money( $total ),
+						'priceInclTax' => self::money( $unit_incl ),
+						'totalInclTax' => self::money( $total_incl ),
+						'meta'         => $parts['meta'],
+					),
+					$parts['fields']
 				),
 			);
 		}
@@ -500,34 +505,57 @@ class RKWC_Store_Sample {
 	}
 
 	/**
-	 * A variation's attributes as the mapper prints item meta: "Size: Large",
-	 * one per line, leaving out options the name already shows when the mapper
-	 * does (RKWC_Order_Mapper::hide_name_options). Empty for simple products.
+	 * A product's name, meta and item fields as the mapper sends them
+	 * (RKWC_Order_Mapper::split_item_meta): a variation's attributes as its
+	 * options ("Size: Large"), by the Line items settings. A Custom item field
+	 * the product doesn't have shows "…" on the first line, so the designer
+	 * shows where it prints, and is blank on the others.
 	 *
 	 * @param WC_Product $product Product or variation.
-	 * @return string
+	 * @param array      $config  RKWC_Order_Mapper::item_config().
+	 * @param bool       $first   The sample's first line.
+	 * @return array{name: string, meta: string, fields: array}
 	 */
-	private static function variation_meta( $product ) {
-		if ( ! $product->is_type( 'variation' ) ) {
-			return '';
+	private static function item_parts( $product, array $config, $first ) {
+		$name    = $product->get_name();
+		$entries = array();
+		if ( $product->is_type( 'variation' ) ) {
+			foreach ( $product->get_variation_attributes( false ) as $attr => $value ) {
+				if ( '' === (string) $value ) {
+					continue;
+				}
+				$label = wc_attribute_label( $attr, $product );
+				if ( taxonomy_exists( $attr ) ) {
+					$term  = get_term_by( 'slug', $value, $attr );
+					$value = $term && ! is_wp_error( $term ) ? $term->name : $value;
+				}
+				$entries[] = array(
+					'key'       => strtolower( (string) $attr ),
+					'label'     => (string) $label,
+					'value'     => (string) $value,
+					'in_name'   => wc_is_attribute_in_product_name( $value, $name ),
+					'variation' => true,
+				);
+			}
+			if ( $config['variant'] ) {
+				$title = (string) $product->get_title();
+				$name  = '' !== $title ? $title : $name;
+			}
 		}
-		$hide  = RKWC_Order_Mapper::hide_name_options();
-		$lines = array();
-		foreach ( $product->get_variation_attributes( false ) as $name => $value ) {
-			if ( '' === (string) $value ) {
-				continue;
+		$split  = RKWC_Order_Mapper::split_item_meta( $entries, $config );
+		$fields = $split['fields'];
+		if ( $first ) {
+			foreach ( $config['fields'] as $spec ) {
+				if ( '' === $fields[ $spec['field'] ] ) {
+					$fields[ $spec['field'] ] = '…';
+				}
 			}
-			$label = wc_attribute_label( $name, $product );
-			if ( taxonomy_exists( $name ) ) {
-				$term  = get_term_by( 'slug', $value, $name );
-				$value = $term && ! is_wp_error( $term ) ? $term->name : $value;
-			}
-			if ( $hide && wc_is_attribute_in_product_name( $value, $product->get_name() ) ) {
-				continue;
-			}
-			$lines[] = $label . ': ' . $value;
 		}
-		return implode( "\n", $lines );
+		return array(
+			'name'   => $name,
+			'meta'   => $split['meta'],
+			'fields' => $fields,
+		);
 	}
 
 	/**

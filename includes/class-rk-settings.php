@@ -436,6 +436,21 @@ class RKWC_Settings {
 			$hide_name_options = RKWC_Order_Mapper::hide_name_options();
 		}
 
+		// Custom item fields and the Variant field: like the two above, only
+		// the settings form posts them; other writers keep what is stored.
+		$stored_items = get_option( RKWC_Plugin::OPTION_KEY, array() );
+		$stored_items = is_array( $stored_items ) ? $stored_items : array();
+		if ( array_key_exists( 'item_meta_keys', $input ) ) {
+			$item_meta_keys = self::sanitize_meta_keys( $input['item_meta_keys'] );
+		} else {
+			$item_meta_keys = ! empty( $stored_items['item_meta_keys'] ) && is_array( $stored_items['item_meta_keys'] ) ? $stored_items['item_meta_keys'] : array();
+		}
+		if ( array_key_exists( 'variant_field', $input ) ) {
+			$variant_field = ! empty( $input['variant_field'] );
+		} else {
+			$variant_field = ! empty( $stored_items['variant_field'] );
+		}
+
 		$api_key = isset( $input['api_key'] ) ? trim( sanitize_text_field( $input['api_key'] ) ) : '';
 
 		// A different key or host means a different org: cached templates are stale.
@@ -452,6 +467,8 @@ class RKWC_Settings {
 			'rules'             => $rules,
 			'meta_keys'         => $meta_keys,
 			'hide_name_options' => $hide_name_options,
+			'item_meta_keys'    => $item_meta_keys,
+			'variant_field'     => $variant_field,
 		);
 	}
 
@@ -475,98 +492,243 @@ class RKWC_Settings {
 	}
 
 	/**
-	 * Order meta keys found on the store's recent orders, for the Extra order
-	 * fields picker. Read here and shown only on this page: nothing leaves the
-	 * store until the merchant adds a key and saves (then only that key's value
-	 * is sent, with each print). Cached for 10 minutes.
+	 * Fields the store's recent orders actually carry, for the Extra order
+	 * fields and Custom item fields pickers. Read here and shown only on this
+	 * page: nothing leaves the store until the merchant adds a field and saves
+	 * (then only that field's value is sent, with each print). Two small
+	 * queries per kind on WooCommerce's own tables; cached for 10 minutes.
+	 * Fields already chosen are left in: the picker hides them, so removing
+	 * one puts it back in the list.
 	 *
-	 * @param array $configured Lines already in the Extra order fields box.
-	 * @return array{total:int, keys:array<int, array{key:string, label:string, field:string, example:string, count:int}>}
+	 * @return array{orders: array{total:int, keys:array}, items: array{total:int, keys:array}}
 	 */
-	private static function meta_key_suggestions( array $configured ) {
-		$scan = get_transient( 'rkwc_meta_key_suggestions' );
-		if ( ! is_array( $scan ) || ! isset( $scan['total'], $scan['keys'] ) ) {
-			$scan   = array(
-				'total' => 0,
-				'keys'  => array(),
-			);
-			$orders = wc_get_orders(
-				array(
-					'limit'   => 20,
-					'orderby' => 'date',
-					'order'   => 'DESC',
-					'type'    => 'shop_order',
-					'return'  => 'objects',
-				)
-			);
-			$scan['total'] = count( $orders );
-			foreach ( $orders as $order ) {
-				$seen = array();
-				foreach ( $order->get_meta_data() as $meta ) {
-					$data = $meta->get_data();
-					$key  = isset( $data['key'] ) ? (string) $data['key'] : '';
-					if ( '' === $key || isset( $seen[ $key ] ) || self::is_internal_meta_key( $key ) ) {
-						continue;
-					}
-					$seen[ $key ] = true;
-					if ( ! isset( $scan['keys'][ $key ] ) ) {
-						$scan['keys'][ $key ] = array(
-							'count'   => 0,
-							'example' => '',
-						);
-					}
-					++$scan['keys'][ $key ]['count'];
-					if ( '' === $scan['keys'][ $key ]['example'] ) {
-						$value = isset( $data['value'] ) ? $data['value'] : '';
-						$text  = is_scalar( $value ) ? trim( wp_strip_all_tags( (string) $value ) ) : __( '(a list of values)', 'receiptkit-for-woocommerce' );
-						$scan['keys'][ $key ]['example'] = mb_strlen( $text ) > 40 ? mb_substr( $text, 0, 39 ) . '…' : $text;
-					}
-				}
-			}
-			set_transient( 'rkwc_meta_key_suggestions', $scan, 10 * MINUTE_IN_SECONDS );
+	private static function field_suggestions() {
+		$cached = get_transient( 'rkwc_field_suggestions' );
+		if ( is_array( $cached ) && isset( $cached['orders'], $cached['items'] ) ) {
+			return $cached;
 		}
-
-		$taken = array();
-		foreach ( $configured as $line ) {
-			$parts   = explode( '|', (string) $line, 2 );
-			$taken[] = trim( $parts[0] );
-		}
-
-		$keys = array();
-		foreach ( $scan['keys'] as $key => $info ) {
-			if ( in_array( (string) $key, $taken, true ) ) {
-				continue;
-			}
-			$keys[] = array(
-				'key'     => (string) $key,
-				'label'   => RKWC_Order_Mapper::humanize_meta_key( $key ),
-				'field'   => RKWC_Order_Mapper::camelize_meta_key( $key ),
-				'example' => (string) $info['example'],
-				'count'   => (int) $info['count'],
-			);
-		}
-		usort(
-			$keys,
-			static function ( $a, $b ) {
-				return $b['count'] - $a['count'];
-			}
+		$out = array(
+			'orders' => self::order_field_suggestions(),
+			'items'  => self::item_field_suggestions(),
 		);
+		set_transient( 'rkwc_field_suggestions', $out, 10 * MINUTE_IN_SECONDS );
+		return $out;
+	}
 
+	/**
+	 * Order meta keys on the last 100 orders (HPOS orders meta, or post meta
+	 * for the legacy store), WooCommerce bookkeeping and fields already sent
+	 * on their own left out.
+	 *
+	 * @return array{total:int, keys:array<int, array{key:string, label:string, example:string, count:int}>}
+	 */
+	private static function order_field_suggestions() {
+		global $wpdb;
+
+		$hpos = class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' )
+			&& method_exists( '\Automattic\WooCommerce\Utilities\OrderUtil', 'custom_orders_table_usage_is_enabled' )
+			&& \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- read-only scan, cached in a transient by the caller.
+		if ( $hpos ) {
+			$ids  = $wpdb->get_col( "SELECT id FROM {$wpdb->prefix}wc_orders WHERE type = 'shop_order' ORDER BY date_created_gmt DESC, id DESC LIMIT 100" );
+			$ids  = array_map( 'absint', (array) $ids );
+			$rows = empty( $ids ) ? array() : $wpdb->get_results(
+				'SELECT order_id AS parent, meta_key, LEFT(meta_value, 300) AS meta_value FROM ' . $wpdb->prefix . 'wc_orders_meta WHERE order_id IN (' . implode( ',', $ids ) . ') ORDER BY order_id DESC, id ASC', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer ids only.
+				ARRAY_A
+			);
+		} else {
+			$ids  = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'shop_order' AND post_status NOT IN ('auto-draft', 'trash') ORDER BY post_date_gmt DESC, ID DESC LIMIT 100" );
+			$ids  = array_map( 'absint', (array) $ids );
+			$rows = empty( $ids ) ? array() : $wpdb->get_results(
+				'SELECT post_id AS parent, meta_key, LEFT(meta_value, 300) AS meta_value FROM ' . $wpdb->postmeta . ' WHERE post_id IN (' . implode( ',', $ids ) . ') ORDER BY post_id DESC, meta_id ASC', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer ids only.
+				ARRAY_A
+			);
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+
+		$scan = self::scan_meta_rows( (array) $rows, array( __CLASS__, 'is_internal_meta_key' ) );
+		$keys = array();
+		foreach ( $scan as $key => $info ) {
+			// A key that is already words ("Gift message") is its own label.
+			$key    = (string) $key;
+			$keys[] = array(
+				'key'     => $key,
+				'label'   => preg_match( '/[_-]/', $key ) || strtolower( $key ) === $key ? RKWC_Order_Mapper::humanize_meta_key( $key ) : $key,
+				'example' => $info['example'],
+				'count'   => $info['count'],
+			);
+		}
 		return array(
-			'total' => (int) $scan['total'],
-			'keys'  => array_slice( $keys, 0, 30 ),
+			'total' => count( $ids ),
+			'keys'  => self::sort_suggestions( $keys, 40 ),
 		);
 	}
 
 	/**
-	 * Meta that is WooCommerce bookkeeping, payment-gateway internals, or already
-	 * sent as its own field: not useful on a receipt, so the picker hides it.
+	 * Item meta keys on the last 200 product lines (WooCommerce's order item
+	 * tables, the same with HPOS and without), plus the store's global
+	 * attributes ("pa_size"). Labels are what WooCommerce shows on the order
+	 * ("Size", an add-on's name); the example is the newest line's value.
+	 *
+	 * @return array{total:int, keys:array<int, array{key:string, label:string, example:string, count:int}>}
+	 */
+	private static function item_field_suggestions() {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- read-only scan, cached in a transient by the caller.
+		$ids  = $wpdb->get_col( "SELECT order_item_id FROM {$wpdb->prefix}woocommerce_order_items WHERE order_item_type = 'line_item' ORDER BY order_item_id DESC LIMIT 200" );
+		$ids  = array_map( 'absint', (array) $ids );
+		$rows = empty( $ids ) ? array() : $wpdb->get_results(
+			'SELECT order_item_id AS parent, meta_key, LEFT(meta_value, 300) AS meta_value FROM ' . $wpdb->prefix . 'woocommerce_order_itemmeta WHERE order_item_id IN (' . implode( ',', $ids ) . ') ORDER BY order_item_id DESC, meta_id ASC', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer ids only.
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+
+		$scan = self::scan_meta_rows( (array) $rows, array( __CLASS__, 'is_internal_item_meta_key' ) );
+
+		// What WooCommerce shows for the visible keys: read from the newest line
+		// carrying each (a few lines at most).
+		$shown = array();
+		$lines = array();
+		foreach ( $scan as $key => $info ) {
+			if ( '_' !== substr( (string) $key, 0, 1 ) ) {
+				$lines[ $info['parent'] ] = true;
+			}
+		}
+		foreach ( array_slice( array_keys( $lines ), 0, 25 ) as $item_id ) {
+			$item = WC_Order_Factory::get_order_item( (int) $item_id );
+			if ( ! $item || ! is_callable( array( $item, 'get_formatted_meta_data' ) ) ) {
+				continue;
+			}
+			foreach ( $item->get_formatted_meta_data( '_', true ) as $meta ) {
+				if ( ! isset( $shown[ (string) $meta->key ] ) ) {
+					$shown[ (string) $meta->key ] = array(
+						'label' => RKWC_Order_Mapper::money_text( $meta->display_key ),
+						'value' => RKWC_Order_Mapper::money_text( $meta->display_value ),
+					);
+				}
+			}
+		}
+
+		$keys = array();
+		foreach ( $scan as $key => $info ) {
+			$key = (string) $key;
+			if ( $info['serialized'] && '_' === substr( $key, 0, 1 ) ) {
+				continue; // A hidden list (an add-on plugin's own data): prints nothing as a field.
+			}
+			// WooCommerce's label, unless it's only the raw slug ("spice-level").
+			if ( isset( $shown[ $key ] ) && '' !== $shown[ $key ]['label'] && ( $shown[ $key ]['label'] !== $key || ! preg_match( '/[_-]/', $key ) ) ) {
+				$label = $shown[ $key ]['label'];
+			} elseif ( 0 === strpos( $key, 'pa_' ) ) {
+				$label = wc_attribute_label( $key );
+			} else {
+				$label = RKWC_Order_Mapper::humanize_meta_key( (string) preg_replace( '/^(attribute_)?(pa_)?/i', '', $key ) );
+			}
+			$example = isset( $shown[ $key ] ) && '' !== $shown[ $key ]['value'] ? $shown[ $key ]['value'] : $info['example'];
+			$keys[ $key ] = array(
+				'key'     => $key,
+				'label'   => $label,
+				'example' => self::shorten( $example ),
+				'count'   => $info['count'],
+			);
+		}
+
+		// The store's global attributes, ordered or not yet.
+		foreach ( (array) wc_get_attribute_taxonomies() as $tax ) {
+			$key = 'pa_' . (string) $tax->attribute_name;
+			if ( ! isset( $keys[ $key ] ) ) {
+				$keys[ $key ] = array(
+					'key'     => $key,
+					'label'   => (string) $tax->attribute_label,
+					'example' => '',
+					'count'   => 0,
+				);
+			}
+		}
+
+		return array(
+			'total' => count( $ids ),
+			'keys'  => self::sort_suggestions( array_values( $keys ), 60 ),
+		);
+	}
+
+	/**
+	 * Meta rows (newest parent first) → per key: how many parents carry it, the
+	 * newest example and that parent's id.
+	 *
+	 * @param array    $rows   Rows of { parent, meta_key, meta_value }.
+	 * @param callable $hidden Returns true for keys to leave out.
+	 * @return array<string, array{count:int, example:string, parent:int, serialized:bool}>
+	 */
+	private static function scan_meta_rows( array $rows, $hidden ) {
+		$scan = array();
+		$seen = array();
+		foreach ( $rows as $row ) {
+			$key    = isset( $row['meta_key'] ) ? (string) $row['meta_key'] : '';
+			$parent = isset( $row['parent'] ) ? (int) $row['parent'] : 0;
+			if ( '' === $key || isset( $seen[ $parent ][ $key ] ) || call_user_func( $hidden, $key ) ) {
+				continue;
+			}
+			$seen[ $parent ][ $key ] = true;
+			$value                   = isset( $row['meta_value'] ) ? (string) $row['meta_value'] : '';
+			if ( ! isset( $scan[ $key ] ) ) {
+				$serialized   = is_serialized( $value ) || ( strlen( $value ) >= 300 && preg_match( '/^[aOs]:\d+:/', $value ) );
+				$scan[ $key ] = array(
+					'count'      => 0,
+					'example'    => $serialized ? __( '(a list of values)', 'receiptkit-for-woocommerce' ) : self::shorten( wp_strip_all_tags( $value ) ),
+					'parent'     => $parent,
+					'serialized' => (bool) $serialized,
+				);
+			}
+			++$scan[ $key ]['count'];
+		}
+		return $scan;
+	}
+
+	/**
+	 * Most used first, then by label; at most $limit.
+	 *
+	 * @param array $keys  Suggestions.
+	 * @param int   $limit Cap.
+	 * @return array
+	 */
+	private static function sort_suggestions( array $keys, $limit ) {
+		usort(
+			$keys,
+			static function ( $a, $b ) {
+				return $b['count'] !== $a['count'] ? $b['count'] - $a['count'] : strcasecmp( $a['label'], $b['label'] );
+			}
+		);
+		return array_slice( $keys, 0, $limit );
+	}
+
+	/**
+	 * A one-line example, at most 40 characters.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function shorten( $text ) {
+		$text = trim( (string) preg_replace( '/\s+/u', ' ', (string) $text ) );
+		return mb_strlen( $text ) > 40 ? mb_substr( $text, 0, 39 ) . '…' : $text;
+	}
+
+	/**
+	 * Order meta that is WooCommerce bookkeeping, payment-gateway internals, or
+	 * already sent as its own field: not useful on a receipt, so the picker
+	 * hides it. Kept narrow: a plugin's own keys (_delivery_time, pickup_date)
+	 * always show.
 	 *
 	 * @param string $key Meta key.
 	 * @return bool
 	 */
 	private static function is_internal_meta_key( $key ) {
-		if ( preg_match( '/^_?(wc_|_wc|stripe|ppcp|paypal|wcpay|square|braintree|mollie|klarna|afterpay|payment_|transaction|order_stock|recorded_|new_order_email|download_permissions|cart_hash|edit_lock|customer_user|created_via|order_version|order_key|prices_include_tax|billing_|shipping_|date_|paid_date|completed_date|wp_)/i', $key ) ) {
+		if ( preg_match( '/^_?(wc_|_wc|rkwc_|stripe|ppcp|paypal|wcpay|square|braintree|mollie|klarna|afterpay|payment_|transaction|order_stock|recorded_|new_order_email|download_permissions|cart_hash|cart_discount|edit_lock|edit_last|customer_user|customer_ip_address|created_via|order_version|order_key|order_currency|order_total|order_shipping|order_tax|order_number|prices_include_tax|is_vat_exempt|date_paid|date_completed|paid_date|completed_date|wp_)/i', $key ) ) {
+			return true;
+		}
+		// Address parts: already sent as the billing / shipping fields.
+		if ( preg_match( '/^_?(billing|shipping)_(first_name|last_name|company|address_1|address_2|city|state|postcode|country|email|phone|address_index)$/i', $key ) ) {
 			return true;
 		}
 		if ( preg_match( '/(token|fingerprint|intent|secret|_hash$)/i', $key ) ) {
@@ -577,6 +739,21 @@ class RKWC_Settings {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Line item meta WooCommerce keeps for itself (product, quantity, totals,
+	 * stock and refund bookkeeping, shipping/tax line fields).
+	 *
+	 * @param string $key Meta key.
+	 * @return bool
+	 */
+	private static function is_internal_item_meta_key( $key ) {
+		return in_array(
+			strtolower( (string) $key ),
+			array( '_product_id', '_variation_id', '_qty', '_tax_class', '_line_subtotal', '_line_subtotal_tax', '_line_total', '_line_tax', '_line_tax_data', '_reduced_stock', '_restock_refunded_items', '_refunded_item_id', 'method_id', 'cost', 'total_tax', 'taxes' ),
+			true
+		);
 	}
 
 	/**
@@ -1091,62 +1268,42 @@ class RKWC_Settings {
 					</div>
 				</details>
 
+				<?php $rkwc_suggest = self::field_suggestions(); ?>
 				<h2 class="rkwc-settings-section"><?php esc_html_e( 'Extra order fields', 'receiptkit-for-woocommerce' ); ?></h2>
 				<div class="rkwc-frow">
-					<label class="rkwc-frow__label" for="rkwc_meta_keys"><?php esc_html_e( 'Order meta keys to print', 'receiptkit-for-woocommerce' ); ?></label>
-					<textarea name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[meta_keys]" id="rkwc_meta_keys" class="large-text code" rows="4" placeholder="<?php echo esc_attr( "_delivery_date | Delivery date\npickup_time" ); ?>"><?php echo esc_textarea( implode( "\n", ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ) ); ?></textarea>
+					<label class="rkwc-frow__label" for="rkwc_meta_keys" id="rkwc_meta_keys_label"><?php esc_html_e( 'Order fields to send', 'receiptkit-for-woocommerce' ); ?></label>
 					<span class="rkwc-frow__hint description">
-						<?php esc_html_e( 'One meta key per line, with an optional label after a “|”. Great for data other plugins attach to orders — delivery or pickup times, tips, gift flags. Only the keys you list are sent, never a dump of hidden fields. In templates they appear as the repeatable “metaFields” list (label + value), and each key also gets its own field — e.g. “_delivery_time” becomes {{deliveryTime}}.', 'receiptkit-for-woocommerce' ); ?>
+						<?php esc_html_e( 'Data other plugins attach to orders: delivery or pickup times, tips, gift messages. Each field you add gets its own template field (shown on its chip) and also comes in the repeatable “metaFields” list (label + value). Only the fields you add are sent, never a dump of hidden fields.', 'receiptkit-for-woocommerce' ); ?>
 					</span>
+					<?php $this->render_field_picker( 'order', ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array(), $rkwc_suggest['orders'] ); ?>
 				</div>
-				<?php $rkwc_suggest = self::meta_key_suggestions( ! empty( $o['meta_keys'] ) && is_array( $o['meta_keys'] ) ? $o['meta_keys'] : array() ); ?>
-				<details class="rkwc-disclosure rkwc-metapicker">
-					<summary>
-						<?php
-						/* translators: %d: number of order fields found. */
-						echo esc_html( sprintf( _n( 'Fields found on your recent orders (%d)', 'Fields found on your recent orders (%d)', count( $rkwc_suggest['keys'] ), 'receiptkit-for-woocommerce' ), count( $rkwc_suggest['keys'] ) ) );
-						?>
-					</summary>
-					<p class="description">
-						<?php
-						/* translators: %d: number of recent orders scanned. */
-						echo esc_html( sprintf( _n( 'Read from your last %d order and shown only here. Nothing is sent until you add a field and save.', 'Read from your last %d orders and shown only here. Nothing is sent until you add a field and save.', $rkwc_suggest['total'], 'receiptkit-for-woocommerce' ), $rkwc_suggest['total'] ) );
-						?>
-					</p>
-					<?php if ( empty( $rkwc_suggest['keys'] ) ) : ?>
-						<p><?php esc_html_e( 'No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them.', 'receiptkit-for-woocommerce' ); ?></p>
-					<?php else : ?>
-						<table class="widefat striped rkwc-metapicker__table">
-							<thead>
-								<tr>
-									<th><?php esc_html_e( 'Field', 'receiptkit-for-woocommerce' ); ?></th>
-									<th><?php esc_html_e( 'Example', 'receiptkit-for-woocommerce' ); ?></th>
-									<th><?php esc_html_e( 'On orders', 'receiptkit-for-woocommerce' ); ?></th>
-									<th><span class="screen-reader-text"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></span></th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php foreach ( $rkwc_suggest['keys'] as $row ) : ?>
-									<tr>
-										<td><strong><?php echo esc_html( $row['label'] ); ?></strong><br /><code><?php echo esc_html( '{{' . $row['field'] . '}}' ); ?></code> <span class="description"><?php echo esc_html( $row['key'] ); ?></span></td>
-										<td><?php echo esc_html( $row['example'] ); ?></td>
-										<td><?php echo esc_html( sprintf( '%d / %d', $row['count'], $rkwc_suggest['total'] ) ); ?></td>
-										<td><button type="button" class="button button-small" data-rkwc-add-meta="<?php echo esc_attr( $row['key'] . ' | ' . $row['label'] ); ?>" data-added-label="<?php esc_attr_e( 'Added: save to keep', 'receiptkit-for-woocommerce' ); ?>"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></button></td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-					<?php endif; ?>
-				</details>
 
 				<h2 class="rkwc-settings-section"><?php esc_html_e( 'Line items', 'receiptkit-for-woocommerce' ); ?></h2>
 				<div class="rkwc-frow">
+					<label class="rkwc-frow__label" for="rkwc_item_meta_keys" id="rkwc_item_meta_keys_label"><?php esc_html_e( 'Item fields to send', 'receiptkit-for-woocommerce' ); ?></label>
+					<span class="rkwc-frow__hint description">
+						<?php esc_html_e( 'Each field you add becomes its own item field (shown on its chip) and is taken out of the item details (meta), so it doesn’t print twice. Add the field to your template to print it.', 'receiptkit-for-woocommerce' ); ?>
+					</span>
+					<div class="rkwc-fieldpick__fixed">
+						<input type="hidden" name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[variant_field]" value="0" />
+						<label class="rkwc-chipopt" for="rkwc_variant_field">
+							<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[variant_field]" id="rkwc_variant_field" type="checkbox" value="1" <?php checked( ! empty( $o['variant_field'] ) ); ?> />
+							<span class="rkwc-chipopt__label"><?php esc_html_e( 'Variant (all of a variation’s options)', 'receiptkit-for-woocommerce' ); ?></span>
+							<span aria-hidden="true">→</span>
+							<code class="rkwc-chip__field">{{items.variant}}</code>
+						</label>
+						<span class="rkwc-frow__hint description"><?php esc_html_e( '{{items.variant}} always has a variation’s options (“Small”). When on, the product name prints without them (“Ramen”, not “Ramen - Small”) and the item details leave them out too. Add a Variant line to your template first, or the options won’t print.', 'receiptkit-for-woocommerce' ); ?></span>
+					</div>
+					<?php $this->render_field_picker( 'item', ! empty( $o['item_meta_keys'] ) && is_array( $o['item_meta_keys'] ) ? $o['item_meta_keys'] : array(), $rkwc_suggest['items'] ); ?>
+				</div>
+				<div class="rkwc-frow<?php echo ! empty( $o['variant_field'] ) ? ' rkwc-frow--muted' : ''; ?>" id="rkwc_hide_name_options_row">
 					<input type="hidden" name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[hide_name_options]" value="0" />
 					<label for="rkwc_hide_name_options">
 						<input name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY ); ?>[hide_name_options]" id="rkwc_hide_name_options" type="checkbox" value="1" <?php checked( ! empty( $o['hide_name_options'] ) ); ?> />
 						<?php esc_html_e( 'Don’t repeat options that are already in the product name', 'receiptkit-for-woocommerce' ); ?>
 					</label>
 					<span class="rkwc-frow__hint description"><?php esc_html_e( 'Example: for “Ramen - Small”, the “Size: Small” line is left out because the name already says it. Other options and add-ons still print. WooCommerce’s order emails do the same.', 'receiptkit-for-woocommerce' ); ?></span>
+					<span class="rkwc-frow__hint description rkwc-variant-note"<?php echo empty( $o['variant_field'] ) ? ' hidden' : ''; ?>><?php esc_html_e( 'Not needed while variations are sent as their own Variant field: the name no longer shows the options.', 'receiptkit-for-woocommerce' ); ?></span>
 				</div>
 
 				<h2 class="rkwc-settings-section"><?php esc_html_e( 'Advanced', 'receiptkit-for-woocommerce' ); ?></h2>
@@ -1167,6 +1324,102 @@ class RKWC_Settings {
 				<summary><?php esc_html_e( 'Setup guide', 'receiptkit-for-woocommerce' ); ?></summary>
 				<?php $this->render_getting_started_steps(); ?>
 			</details>
+		</div>
+		<?php
+	}
+
+	/**
+	 * A field picker (Extra order fields or Custom item fields): the chosen
+	 * fields as chips, the fields found on recent orders to add, and a key
+	 * typed by hand. admin.js draws it from the textarea, which stays the form
+	 * field ("meta_key | Label" per line) and is what shows without JS.
+	 *
+	 * @param string $kind    "order" or "item".
+	 * @param array  $lines   Stored lines.
+	 * @param array  $suggest { total, keys } from field_suggestions().
+	 */
+	private function render_field_picker( $kind, array $lines, array $suggest ) {
+		$item = 'item' === $kind;
+		$name = $item ? 'item_meta_keys' : 'meta_keys';
+		$id   = 'rkwc_' . $name;
+		$i18n = array(
+			/* translators: %s: field label. */
+			'remove'     => __( 'Remove %s', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: field label. */
+			'edit'       => __( 'Change the label of %s', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: meta key. */
+			'labelFor'   => __( 'Label for %s (leave empty for the default)', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: field label. */
+			'add'        => __( 'Add %s', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: field label. */
+			'added'      => __( '%s added. Save to keep it.', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: field label. */
+			'removed'    => __( '%s removed. Save to keep the change.', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: example value. */
+			'example'    => __( 'e.g. %s', 'receiptkit-for-woocommerce' ),
+			/* translators: 1: number of orders or items with the field, 2: number scanned. */
+			'onRecent'   => $item ? __( 'on %1$s of the last %2$s items', 'receiptkit-for-woocommerce' ) : __( 'on %1$s of the last %2$s orders', 'receiptkit-for-woocommerce' ),
+			'notOrdered' => __( 'a store attribute, not on recent orders yet', 'receiptkit-for-woocommerce' ),
+			'none'       => __( 'No fields added yet.', 'receiptkit-for-woocommerce' ),
+			'noMatch'    => __( 'No fields match.', 'receiptkit-for-woocommerce' ),
+			'allAdded'   => __( 'Every field found is added.', 'receiptkit-for-woocommerce' ),
+			'reserved'   => __( 'Not sent: a standard item field already has this name.', 'receiptkit-for-woocommerce' ),
+			'duplicate'  => __( 'Not sent: another field above has the same name.', 'receiptkit-for-woocommerce' ),
+			/* translators: %s: meta key. */
+			'key'        => __( 'Meta key: %s', 'receiptkit-for-woocommerce' ),
+			'labelHint'  => __( 'Enter to save, Esc to cancel', 'receiptkit-for-woocommerce' ),
+		);
+		if ( $item ) {
+			$empty = __( 'No item fields found on your recent orders. Options, attributes and add-ons show up here once orders carry them.', 'receiptkit-for-woocommerce' );
+		} else {
+			$empty = __( 'No extra fields on your recent orders. Other plugins add them (delivery dates, gift messages, pickup times); they will show up here once orders carry them.', 'receiptkit-for-woocommerce' );
+		}
+		?>
+		<div class="rkwc-fieldpick" data-rkwc-fieldpick="<?php echo esc_attr( $kind ); ?>" data-total="<?php echo esc_attr( (string) (int) $suggest['total'] ); ?>" data-suggestions="<?php echo esc_attr( (string) wp_json_encode( array_values( $suggest['keys'] ) ) ); ?>" data-i18n="<?php echo esc_attr( (string) wp_json_encode( $i18n ) ); ?>">
+			<textarea name="<?php echo esc_attr( RKWC_Plugin::OPTION_KEY . '[' . $name . ']' ); ?>" id="<?php echo esc_attr( $id ); ?>" class="large-text code rkwc-fieldpick__source" rows="3" placeholder="<?php echo esc_attr( $item ? "pa_size | Size\n_monogram" : "_delivery_date | Delivery date\npickup_time" ); ?>"><?php echo esc_textarea( implode( "\n", $lines ) ); ?></textarea>
+			<div class="rkwc-fieldpick__ui" hidden>
+				<ul class="rkwc-fieldpick__chips" aria-labelledby="<?php echo esc_attr( $id . '_label' ); ?>"></ul>
+				<p class="rkwc-fieldpick__none description" hidden><?php echo esc_html( $i18n['none'] ); ?></p>
+				<div class="rkwc-fieldpick__add">
+					<div class="rkwc-fieldpick__addhead">
+						<span class="rkwc-fieldpick__addlabel" id="<?php echo esc_attr( $id . '_addlabel' ); ?>"><?php esc_html_e( 'Add a field', 'receiptkit-for-woocommerce' ); ?></span>
+						<input type="search" class="rkwc-fieldpick__filter" placeholder="<?php esc_attr_e( 'Filter…', 'receiptkit-for-woocommerce' ); ?>" aria-label="<?php esc_attr_e( 'Filter the fields to add', 'receiptkit-for-woocommerce' ); ?>" hidden />
+					</div>
+					<div class="rkwc-fieldpick__suggest" role="group" aria-labelledby="<?php echo esc_attr( $id . '_addlabel' ); ?>"></div>
+					<p class="rkwc-fieldpick__nosuggest description" hidden><?php echo esc_html( $empty ); ?></p>
+					<?php if ( $suggest['total'] > 0 ) : ?>
+						<p class="rkwc-fieldpick__from description">
+							<?php
+							if ( $item ) {
+								/* translators: %d: number of recent order items scanned. */
+								echo esc_html( sprintf( _n( 'Found on your last %d order item and shown only here. Nothing is sent until you add a field and save.', 'Found on your last %d order items and shown only here. Nothing is sent until you add a field and save.', (int) $suggest['total'], 'receiptkit-for-woocommerce' ), (int) $suggest['total'] ) );
+							} else {
+								/* translators: %d: number of recent orders scanned. */
+								echo esc_html( sprintf( _n( 'Found on your last %d order and shown only here. Nothing is sent until you add a field and save.', 'Found on your last %d orders and shown only here. Nothing is sent until you add a field and save.', (int) $suggest['total'], 'receiptkit-for-woocommerce' ), (int) $suggest['total'] ) );
+							}
+							?>
+						</p>
+					<?php endif; ?>
+					<details class="rkwc-fieldpick__manual">
+						<summary><?php esc_html_e( 'Can’t find it? Add a key by hand', 'receiptkit-for-woocommerce' ); ?></summary>
+						<div class="rkwc-fieldpick__manualrow">
+							<label class="screen-reader-text" for="<?php echo esc_attr( $id . '_manual' ); ?>"><?php esc_html_e( 'Meta key', 'receiptkit-for-woocommerce' ); ?></label>
+							<input type="text" id="<?php echo esc_attr( $id . '_manual' ); ?>" class="regular-text code rkwc-fieldpick__manualkey" autocomplete="off" spellcheck="false" placeholder="<?php echo esc_attr( $item ? '_monogram' : '_delivery_time' ); ?>" />
+							<button type="button" class="button rkwc-fieldpick__manualadd"><?php esc_html_e( 'Add', 'receiptkit-for-woocommerce' ); ?></button>
+						</div>
+						<span class="description">
+							<?php
+							if ( $item ) {
+								esc_html_e( 'The item meta key exactly as WooCommerce stores it, e.g. “pa_size” for a global attribute or “_monogram” for a hidden add-on field. For a field orders don’t have yet.', 'receiptkit-for-woocommerce' );
+							} else {
+								esc_html_e( 'The order meta key exactly as the plugin that adds it stores it, e.g. “_delivery_time”. For a field orders don’t have yet.', 'receiptkit-for-woocommerce' );
+							}
+							?>
+						</span>
+					</details>
+				</div>
+				<p class="screen-reader-text" aria-live="polite" data-rkwc-fieldpick-status></p>
+			</div>
 		</div>
 		<?php
 	}

@@ -26,25 +26,31 @@ class RKWC_Order_Mapper {
 	public static function map( WC_Order $order, array $extra_meta_keys = array() ) {
 		$items             = array();
 		$subtotal_incl_tax = 0.0;
+		$item_config       = self::item_config();
 		foreach ( $order->get_items() as $item ) {
 			/** @var WC_Order_Item_Product $item */
 			$product = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
 			$sku     = ( $product && is_callable( array( $product, 'get_sku' ) ) ) ? $product->get_sku() : '';
+			$parts   = self::item_parts( $item, $item, $product, $item_config );
 
 			$subtotal_incl_tax += (float) $order->get_line_subtotal( $item, true );
-			$items[]            = array(
-				'name'         => $item->get_name(),
-				'sku'          => $sku ? $sku : '',
-				'qty'          => (string) $item->get_quantity(),
-				'price'        => self::money( $order, (float) $order->get_item_subtotal( $item, false ) ),
-				'total'        => self::money( $order, (float) $item->get_total() ),
-				// Tax-inclusive twins for stores that show prices with tax
-				// (EU/UK/AU): with these the lines add up to `total`.
-				'priceInclTax' => self::money( $order, (float) $order->get_item_subtotal( $item, true ) ),
-				'totalInclTax' => self::money( $order, (float) $order->get_line_total( $item, true ) ),
-				// Variations and product add-ons ("Size: Large", "No onions"),
-				// newline-separated so kitchen tickets can list them per line.
-				'meta'         => self::item_meta( $item ),
+			$items[]            = array_merge(
+				array(
+					'name'         => $parts['name'],
+					'sku'          => $sku ? $sku : '',
+					'qty'          => (string) $item->get_quantity(),
+					'price'        => self::money( $order, (float) $order->get_item_subtotal( $item, false ) ),
+					'total'        => self::money( $order, (float) $item->get_total() ),
+					// Tax-inclusive twins for stores that show prices with tax
+					// (EU/UK/AU): with these the lines add up to `total`.
+					'priceInclTax' => self::money( $order, (float) $order->get_item_subtotal( $item, true ) ),
+					'totalInclTax' => self::money( $order, (float) $order->get_line_total( $item, true ) ),
+					// Variations and product add-ons ("Size: Large", "No onions"),
+					// newline-separated so kitchen tickets can list them per line.
+					'meta'         => $parts['meta'],
+				),
+				// The Variant field and the Custom item fields, when set up.
+				$parts['fields']
 			);
 		}
 
@@ -276,29 +282,261 @@ class RKWC_Order_Mapper {
 	}
 
 	/**
-	 * Item variations/add-ons as one newline-separated plain string
-	 * (e.g. "Size: Large\nExtras: No onions"). With "Hide options already in
-	 * the product name" on (the default), a variation's options that its name
-	 * already shows ("Ramen - Small") are left out, by WooCommerce's own rule
-	 * (wc_is_attribute_in_product_name, as in its order emails).
+	 * Standard item keys a Custom item field can't take over.
 	 *
-	 * @param WC_Order_Item $item The line item.
-	 * @return string
+	 * @var string[]
 	 */
-	private static function item_meta( $item ) {
-		if ( ! is_callable( array( $item, 'get_formatted_meta_data' ) ) ) {
-			return '';
-		}
-		$lines = array();
-		foreach ( $item->get_formatted_meta_data( '_', ! self::hide_name_options() ) as $meta ) {
-			$key   = self::plain( $meta->display_key );
-			$value = self::plain( $meta->display_value );
-			if ( '' === $value ) {
+	const RESERVED_ITEM_FIELDS = array( 'name', 'sku', 'qty', 'price', 'total', 'priceInclTax', 'totalInclTax', 'meta', 'variant', 'details', 'id', 'title' );
+
+	/**
+	 * The item settings the mapper applies (read once per order): the Custom
+	 * item fields, the Variant field and "Don’t repeat options that are
+	 * already in the product name".
+	 *
+	 * @return array{fields: array, variant: bool, hide_name_options: bool}
+	 */
+	public static function item_config() {
+		$options = get_option( RKWC_Plugin::OPTION_KEY, array() );
+		$options = is_array( $options ) ? $options : array();
+		return array(
+			'fields'            => self::item_field_specs( isset( $options['item_meta_keys'] ) && is_array( $options['item_meta_keys'] ) ? $options['item_meta_keys'] : array() ),
+			'variant'           => ! empty( $options['variant_field'] ),
+			'hide_name_options' => self::hide_name_options(),
+		);
+	}
+
+	/**
+	 * The Custom item fields setting as field specs: "pa_size | Size" →
+	 * { key: "pa_size", field: "size", label: "Size", match: ["pa_size", "size"] }. The field
+	 * name is the meta key without a leading "pa_" / "attribute_", camelCased;
+	 * names a standard item key already uses are skipped.
+	 *
+	 * @param array $lines Lines of "meta_key" or "meta_key | Label".
+	 * @return array List of { key, field, label, match }.
+	 */
+	public static function item_field_specs( array $lines ) {
+		$specs = array();
+		foreach ( $lines as $line ) {
+			$parts = array_map( 'trim', explode( '|', (string) $line, 2 ) );
+			$key   = $parts[0];
+			$bare  = ltrim( (string) preg_replace( '/^(attribute_)?(pa_)?/i', '', $key ), '_' );
+			$field = self::camelize_meta_key( $bare );
+			if ( '' === $field || isset( $specs[ $field ] ) || in_array( $field, self::RESERVED_ITEM_FIELDS, true ) ) {
 				continue;
 			}
-			$lines[] = '' !== $key ? $key . ': ' . $value : $value;
+			$match           = array_unique( array( strtolower( $key ), strtolower( $bare ), 'pa_' . strtolower( $bare ) ) );
+			$specs[ $field ] = array(
+				'key'   => $key,
+				'field' => $field,
+				'label' => isset( $parts[1] ) && '' !== $parts[1] ? $parts[1] : self::humanize_meta_key( $bare ),
+				'match' => array_values( $match ),
+			);
 		}
-		return implode( "\n", $lines );
+		return array_values( $specs );
+	}
+
+	/**
+	 * The fields the item settings add to every item, for ReceiptKit's
+	 * designer (sent with the rules sync): names and labels only. Variant and
+	 * Details are always sent (1.9.0+), so always listed: the designer offers
+	 * them to stores whose plugin sends them.
+	 *
+	 * @param array $config From item_config().
+	 * @return array List of { key, label }.
+	 */
+	public static function item_fields( array $config ) {
+		$out = array(
+			array(
+				'key'   => 'variant',
+				'label' => __( 'Variant', 'receiptkit-for-woocommerce' ),
+			),
+			array(
+				'key'   => 'details',
+				'label' => __( 'Details', 'receiptkit-for-woocommerce' ),
+			),
+		);
+		foreach ( $config['fields'] as $spec ) {
+			$out[] = array(
+				'key'   => $spec['field'],
+				'label' => $spec['label'],
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * An item's name, meta and extra fields, by the item settings.
+	 *
+	 * @param WC_Order_Item   $item      The line (its name).
+	 * @param WC_Order_Item   $meta_item The line whose options to read (a refund line reads its order line).
+	 * @param WC_Product|null $product   The product or variation.
+	 * @param array           $config    From item_config().
+	 * @return array{name: string, meta: string, fields: array}
+	 */
+	private static function item_parts( $item, $meta_item, $product, array $config ) {
+		$name    = (string) $item->get_name();
+		$entries = array();
+		if ( is_callable( array( $meta_item, 'get_formatted_meta_data' ) ) ) {
+			// Everything, then what WooCommerce shows with the options already in
+			// the name left out (wc_is_attribute_in_product_name, as in its order
+			// emails): the difference is "in the name".
+			$all   = $meta_item->get_formatted_meta_data( '_', true );
+			$shown = $meta_item->get_formatted_meta_data( '_', false );
+			$attrs = self::variation_keys( $product, $all );
+			foreach ( $all as $id => $meta ) {
+				$key       = strtolower( str_replace( 'attribute_', '', (string) $meta->key ) );
+				$entries[] = array(
+					'key'       => $key,
+					'label'     => self::plain( $meta->display_key ),
+					'value'     => self::plain( $meta->display_value ),
+					'in_name'   => ! isset( $shown[ $id ] ),
+					'variation' => in_array( $key, $attrs, true ),
+				);
+			}
+		}
+		// A listed hidden key ("_monogram"): not in the formatted meta, so read it.
+		foreach ( $config['fields'] as $spec ) {
+			if ( '_' !== substr( $spec['key'], 0, 1 ) || ! is_callable( array( $meta_item, 'get_meta' ) ) ) {
+				continue;
+			}
+			$value = $meta_item->get_meta( $spec['key'] );
+			if ( is_scalar( $value ) && '' !== self::plain( (string) $value ) ) {
+				$entries[] = array(
+					'key'       => strtolower( $spec['key'] ),
+					'label'     => $spec['label'],
+					'value'     => self::plain( (string) $value ),
+					'in_name'   => false,
+					'variation' => false,
+				);
+			}
+		}
+		$split = self::split_item_meta( $entries, $config );
+		if ( $config['variant'] && $product && ( $product->is_type( 'variation' ) || ( $product->is_type( 'variable' ) && '' !== $split['fields']['variant'] ) ) ) {
+			// The product's own title, without the options ("Ramen", not "Ramen - Small").
+			// A deleted variation's line points at its variable parent: the same title.
+			$title = (string) $product->get_title();
+			$name  = '' !== $title ? $title : $name;
+		} elseif ( $config['variant'] && ! $product && '' !== $split['fields']['variant'] ) {
+			// The variation is gone: drop the options from the name WooCommerce saved.
+			$suffix = ' - ' . $split['fields']['variant'];
+			if ( strlen( $name ) > strlen( $suffix ) && substr( $name, -strlen( $suffix ) ) === $suffix ) {
+				$name = substr( $name, 0, -strlen( $suffix ) );
+			}
+		}
+		return array(
+			'name'   => $name,
+			'meta'   => $split['meta'],
+			'fields' => $split['fields'],
+		);
+	}
+
+	/**
+	 * The meta keys of a variation's own options ("pa_size", "size"): from the
+	 * variation; when it's gone, from its variable parent (WooCommerce points
+	 * the line at the parent then), or with no product at all, the global
+	 * attributes ("pa_…") on the line.
+	 *
+	 * @param WC_Product|null $product The product or variation.
+	 * @param array           $all     The line's formatted meta.
+	 * @return string[] Lower-case keys.
+	 */
+	private static function variation_keys( $product, array $all ) {
+		if ( $product && $product->is_type( 'variation' ) ) {
+			return array_map( 'strtolower', array_keys( (array) $product->get_variation_attributes( false ) ) );
+		}
+		$keys = array();
+		if ( $product && $product->is_type( 'variable' ) ) {
+			// Line meta keys are the attribute slugs ("pa_size", "spice-level").
+			foreach ( $product->get_attributes() as $attribute ) {
+				if ( is_object( $attribute ) && $attribute->get_variation() ) {
+					$keys[] = strtolower( sanitize_title( $attribute->get_name() ) );
+				}
+			}
+			return $keys;
+		}
+		if ( ! $product ) {
+			foreach ( $all as $meta ) {
+				$key = strtolower( str_replace( 'attribute_', '', (string) $meta->key ) );
+				if ( 0 === strpos( $key, 'pa_' ) ) {
+					$keys[] = $key;
+				}
+			}
+		}
+		return $keys;
+	}
+
+	/**
+	 * Pure: an item's options split by the item settings.
+	 *
+	 *   - Custom item fields: each listed key's value as its own field ("" when
+	 *     the item has none; several matches joined ", "), taken out of meta.
+	 *   - variant: the variation's options (joined ", ", as WooCommerce names
+	 *     variations), always. With the Variant setting on they're also taken
+	 *     out of meta (and item_parts takes them out of the name).
+	 *   - meta: the rest as "Label: Value" lines, newline-separated; with
+	 *     hide_name_options, options the product name already shows are left
+	 *     out (unless Variant is on: then the name doesn't show them).
+	 *   - details: meta's lines keyed, always.
+	 *
+	 * @param array $entries List of { key, label, value, in_name, variation }.
+	 * @param array $config  { fields, variant, hide_name_options } (item_config()).
+	 * @return array{meta: string, fields: array}
+	 */
+	public static function split_item_meta( array $entries, array $config ) {
+		$fields  = array();
+		$taken   = array();
+		$variant = array();
+		foreach ( $config['fields'] as $spec ) {
+			$values = array();
+			foreach ( $entries as $i => $entry ) {
+				if ( '' === $entry['value'] ) {
+					continue;
+				}
+				if ( in_array( $entry['key'], $spec['match'], true ) || in_array( strtolower( $entry['label'] ), $spec['match'], true ) ) {
+					$values[]    = $entry['value'];
+					$taken[ $i ] = true;
+				}
+			}
+			$fields[ $spec['field'] ] = implode( ', ', $values );
+		}
+		$lines   = array();
+		$details = array();
+		foreach ( $entries as $i => $entry ) {
+			if ( '' === $entry['value'] ) {
+				continue;
+			}
+			if ( $entry['variation'] ) {
+				$variant[] = $entry['value'];
+				if ( ! empty( $config['variant'] ) ) {
+					continue;
+				}
+			}
+			if ( isset( $taken[ $i ] ) || ( ! empty( $config['hide_name_options'] ) && $entry['in_name'] ) ) {
+				continue;
+			}
+			$lines[] = '' !== $entry['label'] ? $entry['label'] . ': ' . $entry['value'] : $entry['value'];
+			// The same line, keyed (unique per item: "size", "size2"), so a template can place or style one.
+			$base = self::camelize_meta_key( (string) preg_replace( '/^(attribute_)?(pa_)?/i', '', '' !== $entry['key'] ? $entry['key'] : $entry['label'] ) );
+			$base = '' !== $base ? $base : 'detail';
+			$key  = $base;
+			for ( $n = 2; isset( $details[ $key ] ); $n++ ) {
+				$key = $base . $n;
+			}
+			$details[ $key ] = array(
+				'key'   => $key,
+				'label' => $entry['label'],
+				'value' => $entry['value'],
+			);
+		}
+		// Always sent (1.9.0+), as Shopify sends them: `variant` (the
+		// variation's options, "Small, Red"; "" for a simple product) and
+		// `details` (meta's lines as {key, label, value}). Both are new keys,
+		// so templates made before print as they did; only the Variant
+		// setting changes `name` and `meta` (it takes the options out).
+		return array(
+			'meta'   => implode( "\n", $lines ),
+			'fields' => array_merge( array( 'variant' => implode( ', ', $variant ) ), $fields, array( 'details' => array_values( $details ) ) ),
+		);
 	}
 
 	/**
@@ -397,9 +635,10 @@ class RKWC_Order_Mapper {
 		};
 		$incl_tax = (bool) $order->get_prices_include_tax();
 
-		$items     = array();
-		$sub_total = 0.0;
-		$sub_incl  = 0.0;
+		$items       = array();
+		$sub_total   = 0.0;
+		$sub_incl    = 0.0;
+		$item_config = self::item_config();
 		foreach ( $refund->get_items() as $item ) {
 			/** @var WC_Order_Item_Product $item */
 			$product = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
@@ -414,15 +653,19 @@ class RKWC_Order_Mapper {
 			$sub_total += $total;
 			$sub_incl  += $total_incl;
 
-			$items[] = array(
-				'name'         => $item->get_name(),
-				'sku'          => $sku ? $sku : '',
-				'qty'          => $qty ? (string) $qty : '',
-				'price'        => $qty ? self::money( $order, $total / $qty ) : '',
-				'total'        => self::money( $order, $total ),
-				'priceInclTax' => $qty ? self::money( $order, $total_incl / $qty ) : '',
-				'totalInclTax' => self::money( $order, $total_incl ),
-				'meta'         => self::item_meta( $original ? $original : $item ),
+			$parts   = self::item_parts( $item, $original ? $original : $item, $product, $item_config );
+			$items[] = array_merge(
+				array(
+					'name'         => $parts['name'],
+					'sku'          => $sku ? $sku : '',
+					'qty'          => $qty ? (string) $qty : '',
+					'price'        => $qty ? self::money( $order, $total / $qty ) : '',
+					'total'        => self::money( $order, $total ),
+					'priceInclTax' => $qty ? self::money( $order, $total_incl / $qty ) : '',
+					'totalInclTax' => self::money( $order, $total_incl ),
+					'meta'         => $parts['meta'],
+				),
+				$parts['fields']
 			);
 		}
 

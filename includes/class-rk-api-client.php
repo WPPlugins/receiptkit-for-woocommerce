@@ -207,9 +207,10 @@ class RKWC_Api_Client {
 	 *
 	 * @param array $rules        Rules as RKWC_Rules_Sync::payload() builds them.
 	 * @param array $extra_fields The Extra order fields as { key, label } (names only).
+	 * @param array $item_fields  The fields every item gets (Variant, Custom item fields) as { key, label } (names only).
 	 * @return array|WP_Error { ok, rules, changed } or error.
 	 */
-	public function sync_rules( array $rules, array $extra_fields = array() ) {
+	public function sync_rules( array $rules, array $extra_fields = array(), array $item_fields = array() ) {
 		return $this->request(
 			'PUT',
 			'/api/integrations/woocommerce/rules',
@@ -217,6 +218,7 @@ class RKWC_Api_Client {
 				'version'     => 1,
 				'rules'       => $rules,
 				'extraFields' => $extra_fields,
+				'itemFields'  => $item_fields,
 			),
 			10
 		);

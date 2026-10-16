@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.3
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,13 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.9.0 =
+* New: every item also sends its variation's options as {{items.variant}} ("Small") and each option or add-on as its own detail line ({{items.details}}), so a template can place or style one option on its own. Templates you already have print exactly as before.
+* New: "Item fields to send" under Settings → Line items. Pick an option or add-on found on your recent orders (for example Spice level) to send it as its own item field, such as {{items.spiceLevel}}. It's taken out of the item's other details so it doesn't print twice.
+* New: a "Variant" setting that prints the product name without its options ("Ramen", not "Ramen - Small"). The options are still in {{items.variant}}. Off unless you turn it on.
+* Changed: Extra order fields are picked from a list of the fields found on your recent orders, or added by hand.
+* Fixed: the print rule editor no longer scrolls sideways when a rule has no conditions.
 
 = 1.8.3 =
 * Fixed: a print rule set to print when an order comes in now prints the complete order. Orders placed through the classic checkout page, and orders created by other plugins or the REST API, could print with no items, fees or shipping and a subtotal of 0.
