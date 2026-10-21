@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,12 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.10.0 =
+* New: the order's Print history now shows whether a Receipt Bridge print actually printed: ✓ printed, ⏳ sent and waiting for the printer, or ✕ not printed with the reason (the bridge was offline, it couldn't reach the printer for an hour, or it never confirmed the print). Prints that didn't print have a Reprint button.
+* New: when a print rule sends an order to a bridge that is offline, the order note now says the order was not printed and why, instead of "sent to printer". A print that fails later adds one note.
+* New: a rule's Test button and the order screen's Print button say when the bridge is offline.
+* Prints are checked when you open the order, never in the background, and checkout never waits for them. Your existing print history is unchanged.
 
 = 1.9.0 =
 * New: every item also sends its variation's options as {{items.variant}} ("Small") and each option or add-on as its own detail line ({{items.details}}), so a template can place or style one option on its own. Templates you already have print exactly as before.

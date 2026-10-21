@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-16 20:18+0000\n"
+"PO-Revision-Date: 2026-10-21 01:37+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Dutch\n"
 "Language: nl_NL\n"
@@ -2587,3 +2587,51 @@ msgstr "ReceiptKit gaf onverwachte sjabloongegevens terug."
 #: receiptkit-for-woocommerce.php:87
 msgid "ReceiptKit for WooCommerce requires WooCommerce to be installed and active."
 msgstr "ReceiptKit for WooCommerce vereist dat WooCommerce geïnstalleerd en actief is."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge was offline. Start the bridge, then reprint."
+msgstr "De bridge was offline. Start de bridge en druk opnieuw af."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge this print goes to is no longer on your ReceiptKit account. Choose another bridge for the rule under WooCommerce → ReceiptKit → Print rules."
+msgstr "De bridge waar deze afdruk naartoe gaat, staat niet meer in je ReceiptKit-account. Kies een andere bridge voor de regel onder WooCommerce → ReceiptKit → Afdrukregels."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge could not reach the printer for an hour and gave up."
+msgstr "De bridge kon de printer een uur lang niet bereiken en is gestopt."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge never confirmed it. It may have been off or asleep."
+msgstr "De bridge heeft het nooit bevestigd. Misschien stond hij uit of in de slaapstand."
+
+#. translators: %s: error code from the bridge.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "The bridge reported an error (%s)."
+msgstr "De bridge meldde een fout (%s)."
+
+#. translators: 1: template or rule name, 2: reason.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "ReceiptKit: “%1$s” was not printed. %2$s"
+msgstr "ReceiptKit: ‘%1$s’ is niet afgedrukt. %2$s"
+
+#: includes/class-rk-order-ui.php
+msgid "printer unreachable, the bridge is retrying"
+msgstr "printer onbereikbaar, de bridge probeert het opnieuw"
+
+#: includes/class-rk-order-ui.php
+msgid "sent, waiting for the printer"
+msgstr "verzonden, wacht op de printer"
+
+#: includes/class-rk-order-ui.php
+msgid "printed"
+msgstr "afgedrukt"
+
+#: includes/class-rk-order-ui.php
+msgid "not printed"
+msgstr "niet afgedrukt"
+
+#: includes/class-rk-order-ui.php
+msgid "Reprint"
+msgstr "Opnieuw afdrukken"

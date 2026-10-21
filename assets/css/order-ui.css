@@ -109,9 +109,19 @@
 	color: #646970;
 }
 
+.rkwc-mb-log li.is-waiting .rkwc-mb-log__status {
+	color: #996800;
+	font-weight: 400;
+}
+
 .rkwc-mb-log__error {
 	color: #b32d2e;
 	word-break: break-word;
+}
+
+.rkwc-mb-log__reprint {
+	align-self: flex-start;
+	margin-top: 4px !important;
 }
 
 /* Orders list: "Receipt" column */

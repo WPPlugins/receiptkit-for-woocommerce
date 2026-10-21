@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-16 20:18+0000\n"
+"PO-Revision-Date: 2026-10-21 01:37+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Vietnamese\n"
 "Language: vi\n"
@@ -2576,3 +2576,51 @@ msgstr "ReceiptKit trả về dữ liệu mẫu không như mong đợi."
 #: receiptkit-for-woocommerce.php:87
 msgid "ReceiptKit for WooCommerce requires WooCommerce to be installed and active."
 msgstr "ReceiptKit for WooCommerce cần WooCommerce được cài đặt và kích hoạt."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge was offline. Start the bridge, then reprint."
+msgstr "Bridge đang ngoại tuyến. Hãy khởi động bridge rồi in lại."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge this print goes to is no longer on your ReceiptKit account. Choose another bridge for the rule under WooCommerce → ReceiptKit → Print rules."
+msgstr "Bridge mà bản in này được gửi đến không còn trong tài khoản ReceiptKit của bạn. Hãy chọn bridge khác cho quy tắc trong WooCommerce → ReceiptKit → Quy tắc in."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge could not reach the printer for an hour and gave up."
+msgstr "Bridge không thể kết nối với máy in trong một giờ và đã dừng."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge never confirmed it. It may have been off or asleep."
+msgstr "Bridge chưa bao giờ xác nhận. Có thể nó đã tắt hoặc đang ngủ."
+
+#. translators: %s: error code from the bridge.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "The bridge reported an error (%s)."
+msgstr "Bridge đã báo lỗi (%s)."
+
+#. translators: 1: template or rule name, 2: reason.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "ReceiptKit: “%1$s” was not printed. %2$s"
+msgstr "ReceiptKit: “%1$s” chưa được in. %2$s"
+
+#: includes/class-rk-order-ui.php
+msgid "printer unreachable, the bridge is retrying"
+msgstr "không kết nối được máy in, bridge đang thử lại"
+
+#: includes/class-rk-order-ui.php
+msgid "sent, waiting for the printer"
+msgstr "đã gửi, đang chờ máy in"
+
+#: includes/class-rk-order-ui.php
+msgid "printed"
+msgstr "đã in"
+
+#: includes/class-rk-order-ui.php
+msgid "not printed"
+msgstr "chưa in"
+
+#: includes/class-rk-order-ui.php
+msgid "Reprint"
+msgstr "In lại"

@@ -375,7 +375,8 @@ class RKWC_Rule_Engine {
 				)
 			);
 
-			$failed = is_wp_error( $result );
+			$failed   = is_wp_error( $result );
+			$delivery = $failed ? null : RKWC_Print_Delivery::from_result( $result );
 
 			if ( $failed ) {
 				$order->add_order_note( sprintf(
@@ -384,6 +385,9 @@ class RKWC_Rule_Engine {
 					$rule['name'],
 					$result->get_error_message()
 				) );
+			} elseif ( '' !== $delivery['warning'] ) {
+				// ReceiptKit took the job, but the bridge is offline or gone: it won't print.
+				$order->add_order_note( RKWC_Print_Delivery::failure_note( $rule['name'], $delivery['warning'] ) );
 			} else {
 				$order->add_order_note( sprintf(
 					/* translators: 1: rule name, 2: printer endpoint. */
@@ -396,16 +400,19 @@ class RKWC_Rule_Engine {
 			// Per-order print history (shown in the order's ReceiptKit meta box).
 			RKWC_Print_Log::append(
 				$order,
-				array(
-					'mode'             => 'bridge',
-					'template_id'      => $rule['template_id'],
-					'template_name'    => $this->template_name( $rule['template_id'] ),
-					'rule_id'          => $rule['id'],
-					'rule_name'        => $rule['name'],
-					'ok'               => ! $failed,
-					'error'            => $failed ? $result->get_error_message() : '',
-					'printer_endpoint' => $rule['printer_endpoint'],
-					'refund_id'        => $is_refund ? $args['refund']->get_id() : 0,
+				array_merge(
+					array(
+						'mode'             => 'bridge',
+						'template_id'      => $rule['template_id'],
+						'template_name'    => $this->template_name( $rule['template_id'] ),
+						'rule_id'          => $rule['id'],
+						'rule_name'        => $rule['name'],
+						'ok'               => ! $failed,
+						'error'            => $failed ? $result->get_error_message() : '',
+						'printer_endpoint' => $rule['printer_endpoint'],
+						'refund_id'        => $is_refund ? $args['refund']->get_id() : 0,
+					),
+					$delivery ? RKWC_Print_Delivery::log_fields( $delivery ) : array()
 				)
 			);
 		}

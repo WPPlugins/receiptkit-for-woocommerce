@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-16 20:18+0000\n"
+"PO-Revision-Date: 2026-10-21 01:37+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Portuguese (Brazil)\n"
 "Language: pt_BR\n"
@@ -2587,3 +2587,51 @@ msgstr "O ReceiptKit retornou um conteúdo de modelo inesperado."
 #: receiptkit-for-woocommerce.php:87
 msgid "ReceiptKit for WooCommerce requires WooCommerce to be installed and active."
 msgstr "O ReceiptKit for WooCommerce precisa que o WooCommerce esteja instalado e ativo."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge was offline. Start the bridge, then reprint."
+msgstr "O bridge estava offline. Inicie o bridge e imprima novamente."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge this print goes to is no longer on your ReceiptKit account. Choose another bridge for the rule under WooCommerce → ReceiptKit → Print rules."
+msgstr "O bridge para onde esta impressão vai não está mais na sua conta ReceiptKit. Escolha outro bridge para a regra em WooCommerce → ReceiptKit → Regras de impressão."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge could not reach the printer for an hour and gave up."
+msgstr "O bridge não conseguiu alcançar a impressora por uma hora e desistiu."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge never confirmed it. It may have been off or asleep."
+msgstr "O bridge nunca confirmou. Ele pode ter estado desligado ou em repouso."
+
+#. translators: %s: error code from the bridge.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "The bridge reported an error (%s)."
+msgstr "O bridge informou um erro (%s)."
+
+#. translators: 1: template or rule name, 2: reason.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "ReceiptKit: “%1$s” was not printed. %2$s"
+msgstr "ReceiptKit: “%1$s” não foi impresso. %2$s"
+
+#: includes/class-rk-order-ui.php
+msgid "printer unreachable, the bridge is retrying"
+msgstr "impressora inacessível, o bridge está tentando novamente"
+
+#: includes/class-rk-order-ui.php
+msgid "sent, waiting for the printer"
+msgstr "enviado, aguardando a impressora"
+
+#: includes/class-rk-order-ui.php
+msgid "printed"
+msgstr "impresso"
+
+#: includes/class-rk-order-ui.php
+msgid "not printed"
+msgstr "não impresso"
+
+#: includes/class-rk-order-ui.php
+msgid "Reprint"
+msgstr "Imprimir novamente"

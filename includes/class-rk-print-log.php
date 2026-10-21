@@ -35,6 +35,10 @@ class RKWC_Print_Log {
 	 *     @type string $error            Optional error message.
 	 *     @type string $printer_endpoint Optional printer endpoint (bridge prints).
 	 *     @type int    $refund_id        Optional refund id.
+	 *     @type string $job_token        Bridge prints (1.10+): ReceiptKit's job token.
+	 *     @type string $state            Bridge prints (1.10+): sent | retrying | printed | failed (RKWC_Print_Delivery).
+	 *     @type string $reason           Why it didn't print (bridge_offline, queue_expired, not_confirmed, …).
+	 *     @type bool   $noted            An order note already says it didn't print.
 	 * }
 	 */
 	public static function append( WC_Order $order, array $entry ) {
@@ -61,8 +65,27 @@ class RKWC_Print_Log {
 		if ( ! empty( $entry['refund_id'] ) ) {
 			$clean['refund_id'] = (int) $entry['refund_id'];
 		}
+		foreach ( array( 'job_token', 'state', 'reason' ) as $key ) {
+			if ( ! empty( $entry[ $key ] ) ) {
+				$clean[ $key ] = sanitize_text_field( (string) $entry[ $key ] );
+			}
+		}
+		if ( ! empty( $entry['noted'] ) ) {
+			$clean['noted'] = true;
+		}
 
 		$log[] = $clean;
+		self::replace( $order, $log );
+	}
+
+	/**
+	 * Save the whole log (entries as entries() returns them), capped.
+	 *
+	 * @param WC_Order $order   Order.
+	 * @param array    $entries Entries, oldest first.
+	 */
+	public static function replace( WC_Order $order, array $entries ) {
+		$log = array_values( $entries );
 		if ( count( $log ) > self::MAX_ENTRIES ) {
 			$log = array_slice( $log, -self::MAX_ENTRIES );
 		}

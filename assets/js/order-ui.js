@@ -127,6 +127,13 @@
 				} else {
 					report( opts, ( i18n.failed || 'Print failed:' ) + ' ' + ( ( j && j.data && j.data.message ) || '' ), 'error' );
 				}
+				// Order screen: show the new history entry, and follow it until the bridge confirms.
+				if ( opts.logWrap && j && j.data && j.data.log ) {
+					opts.logWrap.innerHTML = j.data.log;
+					if ( j.success && j.data.pending ) {
+						followStatus( opts.logWrap, 0, 5000 );
+					}
+				}
 			} )
 			.catch( function () {
 				report( opts, i18n.network || 'Could not reach the site. Try again.', 'error' );
@@ -137,6 +144,65 @@
 				}
 			} );
 	}
+
+	/*
+	 * Bridge prints are "sent" until the bridge confirms them. Ask how they
+	 * ended when the order opens and a few times after a print (never more:
+	 * nothing polls in the background), and swap in the updated history.
+	 */
+	var STATUS_TRIES = 8;
+	var following = new WeakMap();
+	function followStatus( wrap, tries, delay ) {
+		var t = following.get( wrap );
+		if ( t ) {
+			window.clearTimeout( t );
+		}
+		following.set( wrap, window.setTimeout( function () {
+			following.delete( wrap );
+			post( cfg.statusAction || 'rkwc_print_status', { order_id: wrap.getAttribute( 'data-order' ) } )
+				.then( function ( r ) { return r.json(); } )
+				.then( function ( j ) {
+					if ( ! j || ! j.success || ! j.data ) {
+						return;
+					}
+					if ( j.data.changed && j.data.log ) {
+						wrap.innerHTML = j.data.log;
+					}
+					if ( j.data.pending && tries + 1 < STATUS_TRIES ) {
+						followStatus( wrap, tries + 1, 15000 );
+					}
+				} )
+				.catch( function () {} );
+		}, delay ) );
+	}
+
+	document.querySelectorAll( '[data-rkwc-log]' ).forEach( function ( wrap ) {
+		if ( wrap.getAttribute( 'data-pending' ) === '1' ) {
+			followStatus( wrap, 0, 0 );
+		}
+		// Reprint a print that didn't print: same receipt and printer, through the box's chooser.
+		wrap.addEventListener( 'click', function ( ev ) {
+			var btn = ev.target.closest( '[data-rkwc-reprint]' );
+			if ( ! btn ) {
+				return;
+			}
+			ev.preventDefault();
+			var box     = wrap.closest( '.rkwc-mb' );
+			var chooser = box ? box.querySelector( '[data-rkwc-chooser]' ) : null;
+			btn.disabled = true;
+			doPrint( {
+				order: wrap.getAttribute( 'data-order' ),
+				browserUrl: chooser ? chooser.getAttribute( 'data-browser-url' ) : '',
+				template: btn.getAttribute( 'data-template' ),
+				printer: btn.getAttribute( 'data-printer' ),
+				refund: btn.getAttribute( 'data-refund' ) || '0',
+				status: chooser ? chooser.querySelector( '.rkwc-chooser__status' ) : null,
+				badge: null,
+				button: btn,
+				logWrap: wrap
+			} );
+		} );
+	} );
 
 	function chooserSelection( chooser ) {
 		var t = chooser.querySelector( '[data-rkwc-template]' );
@@ -184,7 +250,8 @@
 					refund: sel.refund,
 					status: chooser.querySelector( '.rkwc-chooser__status' ),
 					badge: ( chooser.closest( '[data-rkwc-row]' ) || chooser ).querySelector( '.rkwc-row__status' ),
-					button: printBtn
+					button: printBtn,
+					logWrap: chooser.closest( '.rkwc-mb' ) ? chooser.closest( '.rkwc-mb' ).querySelector( '[data-rkwc-log]' ) : null
 				} );
 			} );
 		}

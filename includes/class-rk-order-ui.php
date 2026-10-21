@@ -34,6 +34,7 @@ class RKWC_Order_UI {
 	const COLUMN_KEY      = 'rkwc_print';
 	const AJAX_PRINT      = 'rkwc_print_now';
 	const AJAX_DEFAULTS   = 'rkwc_print_defaults';
+	const AJAX_STATUS     = 'rkwc_print_status';
 	const NONCE           = 'rkwc_print_now';
 	const DEFAULTS_OPTION = 'rkwc_manual_print_defaults';
 	const BROWSER_PRINTER = 'browser';
@@ -64,6 +65,7 @@ class RKWC_Order_UI {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'wp_ajax_' . self::AJAX_PRINT, array( $this, 'ajax_print_now' ) );
 		add_action( 'wp_ajax_' . self::AJAX_DEFAULTS, array( $this, 'ajax_save_defaults' ) );
+		add_action( 'wp_ajax_' . self::AJAX_STATUS, array( $this, 'ajax_print_status' ) );
 
 		// Orders list column — legacy posts table and the HPOS table.
 		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_column' ), 20 );
@@ -260,55 +262,105 @@ class RKWC_Order_UI {
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
-		$log = RKWC_Print_Log::recent( $order, 10 );
 		?>
 		<div class="rkwc-mb">
 			<?php $this->render_chooser( $order, 'box' ); ?>
 
 			<h4 class="rkwc-mb-logtitle"><?php esc_html_e( 'Print history', 'receiptkit-for-woocommerce' ); ?></h4>
-			<?php if ( empty( $log ) ) : ?>
-				<p class="description"><?php esc_html_e( 'No prints yet.', 'receiptkit-for-woocommerce' ); ?></p>
-			<?php else : ?>
-				<ul class="rkwc-mb-log">
-					<?php foreach ( $log as $entry ) : ?>
-						<?php
-						$ok    = ! empty( $entry['ok'] );
-						$user  = ! empty( $entry['user_id'] ) ? get_userdata( (int) $entry['user_id'] ) : false;
-						$who   = $user ? $user->display_name : '';
-						$mode  = ( isset( $entry['mode'] ) && 'browser' === $entry['mode'] ) ? __( 'This computer', 'receiptkit-for-woocommerce' ) : '';
-						if ( '' === $mode ) {
-							$mode = ! empty( $entry['printer_endpoint'] ) ? $this->printer_label( $entry['printer_endpoint'] ) : __( 'Bridge', 'receiptkit-for-woocommerce' );
-						}
-						$when  = ! empty( $entry['ts'] ) ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['ts'] ) : '';
-						$tname = ! empty( $entry['template_name'] ) ? $entry['template_name'] : ( ! empty( $entry['template_id'] ) ? $entry['template_id'] : '' );
-						?>
-						<li class="<?php echo $ok ? 'is-ok' : 'is-failed'; ?>">
-							<span class="rkwc-mb-log__status" aria-hidden="true"><?php echo $ok ? '✓' : '✕'; ?></span>
-							<span class="rkwc-mb-log__body">
-								<strong><?php echo esc_html( $tname ); ?></strong>
-								<span class="rkwc-mb-log__meta">
-									<?php echo esc_html( $mode ); ?>
-									<?php if ( ! empty( $entry['rule_name'] ) ) : ?>
-										· <?php echo esc_html( sprintf( /* translators: %s: rule name. */ __( 'rule “%s”', 'receiptkit-for-woocommerce' ), $entry['rule_name'] ) ); ?>
-									<?php endif; ?>
-									<?php if ( ! empty( $entry['refund_id'] ) ) : ?>
-										· <?php echo esc_html( sprintf( /* translators: %d: refund id. */ __( 'refund #%d', 'receiptkit-for-woocommerce' ), (int) $entry['refund_id'] ) ); ?>
-									<?php endif; ?>
-									<?php if ( '' !== $who ) : ?>
-										· <?php echo esc_html( $who ); ?>
-									<?php endif; ?>
-								</span>
-								<span class="rkwc-mb-log__time"><?php echo esc_html( $when ); ?><?php echo $ok ? '' : ' · ' . esc_html__( 'failed', 'receiptkit-for-woocommerce' ); ?></span>
-								<?php if ( ! $ok && ! empty( $entry['error'] ) ) : ?>
-									<span class="rkwc-mb-log__error"><?php echo esc_html( $entry['error'] ); ?></span>
-								<?php endif; ?>
-							</span>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
+			<div class="rkwc-mb-logwrap" data-rkwc-log data-order="<?php echo (int) $order->get_id(); ?>" data-pending="<?php echo RKWC_Print_Delivery::has_pending( $order ) ? '1' : '0'; ?>">
+				<?php $this->render_log( $order ); ?>
+			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The order's print history. Bridge prints from 1.10 show printed (✓),
+	 * waiting (⏳) or not printed (✕, with the reason and a Reprint button);
+	 * older entries keep their sent ✓ / failed ✕.
+	 *
+	 * @param WC_Order $order Order.
+	 */
+	private function render_log( WC_Order $order ) {
+		$log = RKWC_Print_Log::recent( $order, 10 );
+		if ( empty( $log ) ) {
+			echo '<p class="description">' . esc_html__( 'No prints yet.', 'receiptkit-for-woocommerce' ) . '</p>';
+			return;
+		}
+		?>
+		<ul class="rkwc-mb-log">
+			<?php foreach ( $log as $entry ) : ?>
+				<?php
+				$ok      = ! empty( $entry['ok'] );
+				$state   = isset( $entry['state'] ) ? (string) $entry['state'] : '';
+				$waiting = in_array( $state, array( 'sent', 'retrying' ), true );
+				$user    = ! empty( $entry['user_id'] ) ? get_userdata( (int) $entry['user_id'] ) : false;
+				$who     = $user ? $user->display_name : '';
+				$browser = isset( $entry['mode'] ) && 'browser' === $entry['mode'];
+				$mode    = $browser ? __( 'This computer', 'receiptkit-for-woocommerce' ) : '';
+				if ( '' === $mode ) {
+					$mode = ! empty( $entry['printer_endpoint'] ) ? $this->printer_label( $entry['printer_endpoint'] ) : __( 'Bridge', 'receiptkit-for-woocommerce' );
+				}
+				$when  = ! empty( $entry['ts'] ) ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['ts'] ) : '';
+				$tname = ! empty( $entry['template_name'] ) ? $entry['template_name'] : ( ! empty( $entry['template_id'] ) ? $entry['template_id'] : '' );
+
+				if ( $waiting ) {
+					$class = 'is-waiting';
+					$icon  = '⏳';
+					$label = 'retrying' === $state
+						? __( 'printer unreachable, the bridge is retrying', 'receiptkit-for-woocommerce' )
+						: __( 'sent, waiting for the printer', 'receiptkit-for-woocommerce' );
+				} elseif ( $ok ) {
+					$class = 'is-ok';
+					$icon  = '✓';
+					$label = 'printed' === $state ? __( 'printed', 'receiptkit-for-woocommerce' ) : '';
+				} else {
+					$class = 'is-failed';
+					$icon  = '✕';
+					$label = '' !== $state ? __( 'not printed', 'receiptkit-for-woocommerce' ) : __( 'failed', 'receiptkit-for-woocommerce' );
+				}
+				$can_reprint = ! $ok && ! $waiting && ! $browser && ! empty( $entry['template_id'] ) && ! empty( $entry['printer_endpoint'] );
+				?>
+				<li class="<?php echo esc_attr( $class ); ?>">
+					<span class="rkwc-mb-log__status" aria-hidden="true"><?php echo esc_html( $icon ); ?></span>
+					<span class="rkwc-mb-log__body">
+						<strong><?php echo esc_html( $tname ); ?></strong>
+						<span class="rkwc-mb-log__meta">
+							<?php echo esc_html( $mode ); ?>
+							<?php if ( ! empty( $entry['rule_name'] ) ) : ?>
+								· <?php echo esc_html( sprintf( /* translators: %s: rule name. */ __( 'rule “%s”', 'receiptkit-for-woocommerce' ), $entry['rule_name'] ) ); ?>
+							<?php endif; ?>
+							<?php if ( ! empty( $entry['refund_id'] ) ) : ?>
+								· <?php echo esc_html( sprintf( /* translators: %d: refund id. */ __( 'refund #%d', 'receiptkit-for-woocommerce' ), (int) $entry['refund_id'] ) ); ?>
+							<?php endif; ?>
+							<?php if ( '' !== $who ) : ?>
+								· <?php echo esc_html( $who ); ?>
+							<?php endif; ?>
+						</span>
+						<span class="rkwc-mb-log__time"><?php echo esc_html( $when ); ?><?php echo '' !== $label ? ' · ' . esc_html( $label ) : ''; ?></span>
+						<?php if ( ! $ok && ! empty( $entry['error'] ) ) : ?>
+							<span class="rkwc-mb-log__error"><?php echo esc_html( $entry['error'] ); ?></span>
+						<?php endif; ?>
+						<?php if ( $can_reprint ) : ?>
+							<button type="button" class="button button-small rkwc-mb-log__reprint" data-rkwc-reprint data-template="<?php echo esc_attr( $entry['template_id'] ); ?>" data-printer="<?php echo esc_attr( $entry['printer_endpoint'] ); ?>" data-refund="<?php echo esc_attr( ! empty( $entry['refund_id'] ) ? (int) $entry['refund_id'] : 0 ); ?>"><?php esc_html_e( 'Reprint', 'receiptkit-for-woocommerce' ); ?></button>
+						<?php endif; ?>
+					</span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php
+	}
+
+	/**
+	 * The print history as HTML, for AJAX responses.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return string
+	 */
+	private function log_html( WC_Order $order ) {
+		ob_start();
+		$this->render_log( $order );
+		return (string) ob_get_clean();
 	}
 
 	/* ─────────────────────────── Orders list column ──────────────────────── */
@@ -488,6 +540,8 @@ class RKWC_Order_UI {
 		$data      = $refund ? RKWC_Order_Mapper::map_refund( $order, $refund ) : RKWC_Order_Mapper::map( $order, $meta_keys );
 		$result    = $client->print_receipt( $printer, $template_id, $data, 'NONE', $bridge_id, array( 'kind' => 'order_screen' ) );
 		$failed    = is_wp_error( $result );
+		$delivery  = $failed ? null : RKWC_Print_Delivery::from_result( $result );
+		$offline   = $delivery && '' !== $delivery['warning'];
 
 		if ( $failed ) {
 			$order->add_order_note( sprintf(
@@ -497,6 +551,8 @@ class RKWC_Order_UI {
 				$label,
 				$result->get_error_message()
 			) );
+		} elseif ( $offline ) {
+			$order->add_order_note( RKWC_Print_Delivery::failure_note( $template_name, $delivery['warning'] ) );
 		} else {
 			$order->add_order_note( sprintf(
 				/* translators: 1: template name, 2: printer name. */
@@ -507,14 +563,17 @@ class RKWC_Order_UI {
 		}
 		RKWC_Print_Log::append(
 			$order,
-			array(
-				'mode'             => 'bridge',
-				'template_id'      => $template_id,
-				'template_name'    => $template_name,
-				'ok'               => ! $failed,
-				'error'            => $failed ? $result->get_error_message() : '',
-				'printer_endpoint' => $printer,
-				'refund_id'        => $refund_id,
+			array_merge(
+				array(
+					'mode'             => 'bridge',
+					'template_id'      => $template_id,
+					'template_name'    => $template_name,
+					'ok'               => ! $failed,
+					'error'            => $failed ? $result->get_error_message() : '',
+					'printer_endpoint' => $printer,
+					'refund_id'        => $refund_id,
+				),
+				$delivery ? RKWC_Print_Delivery::log_fields( $delivery ) : array()
 			)
 		);
 		$this->save_defaults( $template_id, $printer );
@@ -522,10 +581,45 @@ class RKWC_Order_UI {
 		if ( $failed ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
+		if ( $offline ) {
+			wp_send_json_error(
+				array(
+					'message' => RKWC_Print_Delivery::reason_text( $delivery['warning'] ),
+					'log'     => $this->log_html( $order ),
+				)
+			);
+		}
 		wp_send_json_success(
 			array(
 				/* translators: %s: printer name. */
 				'message' => sprintf( __( 'Sent to %s.', 'receiptkit-for-woocommerce' ), $label ),
+				'log'     => $this->log_html( $order ),
+				'pending' => '' !== $delivery['job_token'],
+			)
+		);
+	}
+
+	/**
+	 * AJAX: ask ReceiptKit how the order's waiting bridge prints ended, and
+	 * return the updated print history. Runs when the order screen opens and
+	 * a few times after a print, never in the background.
+	 */
+	public function ajax_print_status() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'receiptkit-for-woocommerce' ) ), 403 );
+		}
+		check_ajax_referer( self::NONCE );
+		$order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+		$order    = $order_id ? wc_get_order( $order_id ) : false;
+		if ( ! $order instanceof WC_Order ) {
+			wp_send_json_error( array( 'message' => __( 'Order not found.', 'receiptkit-for-woocommerce' ) ), 404 );
+		}
+		$changed = RKWC_Print_Delivery::refresh( $order, new RKWC_Api_Client( $this->api_base(), $this->options['api_key'] ) );
+		wp_send_json_success(
+			array(
+				'changed' => $changed,
+				'pending' => RKWC_Print_Delivery::has_pending( $order ),
+				'log'     => $changed ? $this->log_html( $order ) : '',
 			)
 		);
 	}
@@ -626,6 +720,7 @@ class RKWC_Order_UI {
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
 				'printAction'    => self::AJAX_PRINT,
 				'defaultsAction' => self::AJAX_DEFAULTS,
+				'statusAction'   => self::AJAX_STATUS,
 				'nonce'          => wp_create_nonce( self::NONCE ),
 				'browserPrinter' => self::BROWSER_PRINTER,
 				'i18n'           => array(

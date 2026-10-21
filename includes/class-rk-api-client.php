@@ -202,6 +202,18 @@ class RKWC_Api_Client {
 	}
 
 	/**
+	 * How bridge prints ended: printed, retrying, failed, sent, not_confirmed
+	 * or unknown per job token. Short timeout: it runs while someone looks at
+	 * an order, and a miss just leaves the prints waiting.
+	 *
+	 * @param string[] $job_tokens Up to 50 job tokens from print_receipt().
+	 * @return array|WP_Error { jobs: [ { jobToken, status, reason?, at? } ] } or error.
+	 */
+	public function print_status( array $job_tokens ) {
+		return $this->request( 'POST', '/api/bridge/print/status', array( 'jobTokens' => array_values( $job_tokens ) ), 3 );
+	}
+
+	/**
 	 * Send the store's print rules (RKWC_Rules_Sync::payload()) so the
 	 * ReceiptKit dashboard can show them. Read-only copy on ReceiptKit's side.
 	 *

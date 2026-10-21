@@ -1766,6 +1766,11 @@ class RKWC_Settings {
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
+		// Accepted, but the rule's bridge is offline or gone: the test won't print.
+		$delivery = RKWC_Print_Delivery::from_result( $result );
+		if ( '' !== $delivery['warning'] ) {
+			wp_send_json_error( array( 'message' => RKWC_Print_Delivery::reason_text( $delivery['warning'] ) ) );
+		}
 
 		wp_send_json_success( array( 'elapsedMs' => $elapsed_ms ) );
 	}

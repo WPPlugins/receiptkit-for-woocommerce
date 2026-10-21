@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-16 20:18+0000\n"
+"PO-Revision-Date: 2026-10-21 01:37+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
@@ -2631,3 +2631,51 @@ msgstr "أرجع ReceiptKit بيانات قالب غير متوقعة."
 #: receiptkit-for-woocommerce.php:87
 msgid "ReceiptKit for WooCommerce requires WooCommerce to be installed and active."
 msgstr "تتطلب ReceiptKit for WooCommerce أن تكون WooCommerce مثبّتة ومفعّلة."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge was offline. Start the bridge, then reprint."
+msgstr "كان الـ Bridge غير متصل. شغّل الـ Bridge ثم أعد الطباعة."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge this print goes to is no longer on your ReceiptKit account. Choose another bridge for the rule under WooCommerce → ReceiptKit → Print rules."
+msgstr "الـ Bridge الذي تُرسل إليه هذه الطباعة لم يعد في حساب ReceiptKit الخاص بك. اختر Bridge آخر للقاعدة من WooCommerce ← ReceiptKit ← قواعد الطباعة."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge could not reach the printer for an hour and gave up."
+msgstr "لم يتمكن الـ Bridge من الوصول إلى الطابعة لمدة ساعة فتوقف عن المحاولة."
+
+#: includes/class-rk-print-delivery.php
+msgid "The bridge never confirmed it. It may have been off or asleep."
+msgstr "لم يؤكد الـ Bridge الطباعة أبدًا. ربما كان مطفأً أو في وضع السكون."
+
+#. translators: %s: error code from the bridge.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "The bridge reported an error (%s)."
+msgstr "أبلغ الـ Bridge عن خطأ (%s)."
+
+#. translators: 1: template or rule name, 2: reason.
+#: includes/class-rk-print-delivery.php
+#, php-format
+msgid "ReceiptKit: “%1$s” was not printed. %2$s"
+msgstr "ReceiptKit: لم تتم طباعة «%1$s». %2$s"
+
+#: includes/class-rk-order-ui.php
+msgid "printer unreachable, the bridge is retrying"
+msgstr "تعذّر الوصول إلى الطابعة، والـ Bridge يعيد المحاولة"
+
+#: includes/class-rk-order-ui.php
+msgid "sent, waiting for the printer"
+msgstr "أُرسلت، في انتظار الطابعة"
+
+#: includes/class-rk-order-ui.php
+msgid "printed"
+msgstr "طُبعت"
+
+#: includes/class-rk-order-ui.php
+msgid "not printed"
+msgstr "لم تُطبع"
+
+#: includes/class-rk-order-ui.php
+msgid "Reprint"
+msgstr "إعادة الطباعة"
