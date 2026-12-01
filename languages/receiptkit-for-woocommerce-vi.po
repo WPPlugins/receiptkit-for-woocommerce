@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-21 01:37+0000\n"
+"PO-Revision-Date: 2026-12-01 15:28+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Vietnamese\n"
 "Language: vi\n"
@@ -2624,3 +2624,47 @@ msgstr "chưa in"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "In lại"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."
+msgstr "ReceiptKit: máy in của một quy tắc in không còn được kết nối — các đơn hàng của quy tắc đó không được in."
+
+#: includes/class-rk-print-health.php
+msgid "Pick a connected printer for the rule, or check that the Receipt Bridge computer is on and still has the printer."
+msgstr "Hãy chọn một máy in đang kết nối cho quy tắc, hoặc kiểm tra máy tính chạy Receipt Bridge đang bật và vẫn có máy in."
+
+#: includes/class-rk-print-health.php
+msgid "Open print rules"
+msgstr "Mở quy tắc in"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: your auto-print rule is on, but no printer is connected — new orders aren’t printing."
+msgstr "ReceiptKit: quy tắc in tự động của bạn đang bật, nhưng chưa có máy in nào được kết nối — đơn hàng mới không được in."
+
+#: includes/class-rk-print-health.php
+msgid "Install the free Receipt Bridge on the computer next to your printer (about 5 minutes) and orders print by themselves."
+msgstr "Cài Receipt Bridge miễn phí trên máy tính cạnh máy in của bạn (khoảng 5 phút) và đơn hàng sẽ tự in."
+
+#: includes/class-rk-print-health.php
+msgid "Connect a printer"
+msgstr "Kết nối máy in"
+
+#: includes/class-rk-print-health.php
+msgid "Remind me in 7 days"
+msgstr "Nhắc tôi sau 7 ngày"
+
+#: includes/class-rk-print-health.php
+msgid "Print these automatically:"
+msgstr "In tự động:"
+
+#: includes/class-rk-print-health.php
+msgid "install Receipt Bridge on the computer next to your printer (about 5 minutes)."
+msgstr "cài Receipt Bridge trên máy tính cạnh máy in của bạn (khoảng 5 phút)."
+
+#: includes/class-rk-print-health.php
+msgid "Set it up"
+msgstr "Thiết lập"
+
+#: includes/class-rk-print-health.php
+msgid "Don’t show again"
+msgstr "Không hiển thị lại"

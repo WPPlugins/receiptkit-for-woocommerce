@@ -570,6 +570,7 @@ class RKWC_Browser_Print {
 		}
 
 		if ( $ok ) {
+			RKWC_Print_Health::count_browser_print();
 			$this->client()->send_event(
 				array(
 					'type'       => 'browser_print',

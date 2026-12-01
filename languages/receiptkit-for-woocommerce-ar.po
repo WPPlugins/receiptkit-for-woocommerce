@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-21 01:37+0000\n"
+"PO-Revision-Date: 2026-12-01 15:28+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
@@ -2679,3 +2679,47 @@ msgstr "لم تُطبع"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "إعادة الطباعة"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."
+msgstr "ReceiptKit: طابعة إحدى قواعد الطباعة لم تعد متصلة — لا تتم طباعة الطلبات الخاصة بهذه القاعدة."
+
+#: includes/class-rk-print-health.php
+msgid "Pick a connected printer for the rule, or check that the Receipt Bridge computer is on and still has the printer."
+msgstr "اختر طابعة متصلة للقاعدة، أو تحقق من أن جهاز الكمبيوتر الذي يعمل عليه Receipt Bridge قيد التشغيل وما زالت الطابعة مضافة إليه."
+
+#: includes/class-rk-print-health.php
+msgid "Open print rules"
+msgstr "فتح قواعد الطباعة"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: your auto-print rule is on, but no printer is connected — new orders aren’t printing."
+msgstr "ReceiptKit: قاعدة الطباعة التلقائية مفعّلة، لكن لا توجد طابعة متصلة — لا تتم طباعة الطلبات الجديدة."
+
+#: includes/class-rk-print-health.php
+msgid "Install the free Receipt Bridge on the computer next to your printer (about 5 minutes) and orders print by themselves."
+msgstr "ثبّت Receipt Bridge المجاني على الكمبيوتر الموجود بجوار طابعتك (حوالي 5 دقائق) وستُطبع الطلبات تلقائيًا."
+
+#: includes/class-rk-print-health.php
+msgid "Connect a printer"
+msgstr "توصيل طابعة"
+
+#: includes/class-rk-print-health.php
+msgid "Remind me in 7 days"
+msgstr "ذكّرني بعد 7 أيام"
+
+#: includes/class-rk-print-health.php
+msgid "Print these automatically:"
+msgstr "اطبعها تلقائيًا:"
+
+#: includes/class-rk-print-health.php
+msgid "install Receipt Bridge on the computer next to your printer (about 5 minutes)."
+msgstr "ثبّت Receipt Bridge على الكمبيوتر الموجود بجوار طابعتك (حوالي 5 دقائق)."
+
+#: includes/class-rk-print-health.php
+msgid "Set it up"
+msgstr "إعداده"
+
+#: includes/class-rk-print-health.php
+msgid "Don’t show again"
+msgstr "عدم العرض مرة أخرى"

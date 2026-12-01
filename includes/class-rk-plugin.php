@@ -84,6 +84,11 @@ class RKWC_Plugin {
 		$order_ui = new RKWC_Order_UI( $options, $browser_print );
 		$order_ui->register();
 
+		// "Your auto-print rule is on, but no printer is connected": a warning on
+		// every admin page, from a state cached for an hour (never an API call
+		// inline on an ordinary admin page).
+		( new RKWC_Print_Health( $options ) )->register();
+
 		// "Settings" link on the Plugins screen.
 		add_filter( 'plugin_action_links_' . RKWC_PLUGIN_BASENAME, array( $this, 'action_links' ) );
 	}

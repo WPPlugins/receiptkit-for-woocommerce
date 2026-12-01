@@ -765,6 +765,8 @@ class RKWC_Settings {
 	private function get_config() {
 		if ( null === $this->config_cache ) {
 			$this->config_cache = RKWC_Api_Client::get_config_cached( $this->options['api_base'], $this->options['api_key'] );
+			// This page has the config anyway: refresh the site-wide "no printer" state.
+			RKWC_Print_Health::record_from_config( $this->config_cache );
 		}
 		return $this->config_cache;
 	}
@@ -1884,6 +1886,10 @@ class RKWC_Settings {
 		}
 		$dismissed_until = (int) get_option( self::NUDGE_DISMISS_OPTION, 0 );
 		if ( $dismissed_until > time() ) {
+			return;
+		}
+		// The site-wide "auto-print rule on, no printer" warning already says this.
+		if ( ( new RKWC_Print_Health( $this->options ) )->notice_visible() ) {
 			return;
 		}
 

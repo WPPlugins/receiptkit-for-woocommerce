@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-21 01:37+0000\n"
+"PO-Revision-Date: 2026-12-01 15:28+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Persian\n"
 "Language: fa_IR\n"
@@ -2635,3 +2635,47 @@ msgstr "چاپ نشد"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "چاپ دوباره"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."
+msgstr "ReceiptKit: چاپگرِ یکی از قاعده‌های چاپ دیگر وصل نیست — سفارش‌های آن قاعده چاپ نمی‌شوند."
+
+#: includes/class-rk-print-health.php
+msgid "Pick a connected printer for the rule, or check that the Receipt Bridge computer is on and still has the printer."
+msgstr "برای قاعده یک چاپگر وصل‌شده انتخاب کنید، یا بررسی کنید رایانه‌ای که Receipt Bridge روی آن است روشن باشد و هنوز چاپگر را داشته باشد."
+
+#: includes/class-rk-print-health.php
+msgid "Open print rules"
+msgstr "باز کردن قاعده‌های چاپ"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: your auto-print rule is on, but no printer is connected — new orders aren’t printing."
+msgstr "ReceiptKit: قاعدهٔ چاپ خودکار شما روشن است، اما هیچ چاپگری وصل نیست — سفارش‌های جدید چاپ نمی‌شوند."
+
+#: includes/class-rk-print-health.php
+msgid "Install the free Receipt Bridge on the computer next to your printer (about 5 minutes) and orders print by themselves."
+msgstr "Receipt Bridge رایگان را روی رایانهٔ کنار چاپگرتان نصب کنید (حدود ۵ دقیقه) تا سفارش‌ها خودشان چاپ شوند."
+
+#: includes/class-rk-print-health.php
+msgid "Connect a printer"
+msgstr "وصل کردن چاپگر"
+
+#: includes/class-rk-print-health.php
+msgid "Remind me in 7 days"
+msgstr "۷ روز دیگر یادآوری کن"
+
+#: includes/class-rk-print-health.php
+msgid "Print these automatically:"
+msgstr "این‌ها را خودکار چاپ کنید:"
+
+#: includes/class-rk-print-health.php
+msgid "install Receipt Bridge on the computer next to your printer (about 5 minutes)."
+msgstr "Receipt Bridge را روی رایانهٔ کنار چاپگرتان نصب کنید (حدود ۵ دقیقه)."
+
+#: includes/class-rk-print-health.php
+msgid "Set it up"
+msgstr "راه‌اندازی"
+
+#: includes/class-rk-print-health.php
+msgid "Don’t show again"
+msgstr "دیگر نشان نده"

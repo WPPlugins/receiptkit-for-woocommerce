@@ -226,6 +226,16 @@ class RKWC_Order_UI {
 			</div>
 			<p class="rkwc-chooser__status" role="status" aria-live="polite"></p>
 			<p class="rkwc-chooser__hint description" data-rkwc-hint-browser><?php esc_html_e( '“This computer” opens your browser’s print dialog — any printer installed here, no bridge needed. Named printers print through your Receipt Bridge with no dialog.', 'receiptkit-for-woocommerce' ); ?></p>
+			<?php
+			if ( 'box' === $context && $this->has_key() ) {
+				// Same briefly cached config the template and printer lists just used.
+				$config = RKWC_Api_Client::get_config_cached( $this->api_base(), $this->options['api_key'] );
+				RKWC_Print_Health::record_from_config( $config );
+				if ( RKWC_Print_Health::show_order_nudge( $printers, $config ) ) {
+					RKWC_Print_Health::render_order_nudge();
+				}
+			}
+			?>
 		</div>
 		<?php
 	}

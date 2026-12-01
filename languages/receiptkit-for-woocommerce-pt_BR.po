@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-21 01:37+0000\n"
+"PO-Revision-Date: 2026-12-01 15:28+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Portuguese (Brazil)\n"
 "Language: pt_BR\n"
@@ -2635,3 +2635,47 @@ msgstr "não impresso"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "Imprimir novamente"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."
+msgstr "ReceiptKit: a impressora de uma regra de impressão não está mais conectada — os pedidos dessa regra não estão sendo impressos."
+
+#: includes/class-rk-print-health.php
+msgid "Pick a connected printer for the rule, or check that the Receipt Bridge computer is on and still has the printer."
+msgstr "Escolha uma impressora conectada para a regra ou verifique se o computador do Receipt Bridge está ligado e ainda tem a impressora."
+
+#: includes/class-rk-print-health.php
+msgid "Open print rules"
+msgstr "Abrir regras de impressão"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: your auto-print rule is on, but no printer is connected — new orders aren’t printing."
+msgstr "ReceiptKit: sua regra de impressão automática está ativada, mas nenhuma impressora está conectada — os novos pedidos não estão sendo impressos."
+
+#: includes/class-rk-print-health.php
+msgid "Install the free Receipt Bridge on the computer next to your printer (about 5 minutes) and orders print by themselves."
+msgstr "Instale o Receipt Bridge gratuito no computador ao lado da sua impressora (cerca de 5 minutos) e os pedidos se imprimem sozinhos."
+
+#: includes/class-rk-print-health.php
+msgid "Connect a printer"
+msgstr "Conectar uma impressora"
+
+#: includes/class-rk-print-health.php
+msgid "Remind me in 7 days"
+msgstr "Lembrar em 7 dias"
+
+#: includes/class-rk-print-health.php
+msgid "Print these automatically:"
+msgstr "Imprima automaticamente:"
+
+#: includes/class-rk-print-health.php
+msgid "install Receipt Bridge on the computer next to your printer (about 5 minutes)."
+msgstr "instale o Receipt Bridge no computador ao lado da sua impressora (cerca de 5 minutos)."
+
+#: includes/class-rk-print-health.php
+msgid "Set it up"
+msgstr "Configurar"
+
+#: includes/class-rk-print-health.php
+msgid "Don’t show again"
+msgstr "Não mostrar novamente"

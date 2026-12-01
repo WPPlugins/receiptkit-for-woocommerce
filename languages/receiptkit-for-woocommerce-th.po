@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-10-21 01:37+0000\n"
+"PO-Revision-Date: 2026-12-01 15:28+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Thai\n"
 "Language: th\n"
@@ -2624,3 +2624,47 @@ msgstr "ไม่ได้พิมพ์"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "พิมพ์ใหม่"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."
+msgstr "ReceiptKit: เครื่องพิมพ์ของกฎการพิมพ์ไม่ได้เชื่อมต่ออยู่แล้ว — คำสั่งซื้อของกฎนั้นจะไม่ถูกพิมพ์"
+
+#: includes/class-rk-print-health.php
+msgid "Pick a connected printer for the rule, or check that the Receipt Bridge computer is on and still has the printer."
+msgstr "เลือกเครื่องพิมพ์ที่เชื่อมต่ออยู่ให้กฎ หรือตรวจสอบว่าคอมพิวเตอร์ที่ใช้ Receipt Bridge เปิดอยู่และยังมีเครื่องพิมพ์อยู่"
+
+#: includes/class-rk-print-health.php
+msgid "Open print rules"
+msgstr "เปิดกฎการพิมพ์"
+
+#: includes/class-rk-print-health.php
+msgid "ReceiptKit: your auto-print rule is on, but no printer is connected — new orders aren’t printing."
+msgstr "ReceiptKit: กฎการพิมพ์อัตโนมัติของคุณเปิดอยู่ แต่ยังไม่มีเครื่องพิมพ์ที่เชื่อมต่อ — คำสั่งซื้อใหม่จะไม่ถูกพิมพ์"
+
+#: includes/class-rk-print-health.php
+msgid "Install the free Receipt Bridge on the computer next to your printer (about 5 minutes) and orders print by themselves."
+msgstr "ติดตั้ง Receipt Bridge ฟรีบนคอมพิวเตอร์ข้างเครื่องพิมพ์ของคุณ (ประมาณ 5 นาที) แล้วคำสั่งซื้อจะพิมพ์ออกมาเอง"
+
+#: includes/class-rk-print-health.php
+msgid "Connect a printer"
+msgstr "เชื่อมต่อเครื่องพิมพ์"
+
+#: includes/class-rk-print-health.php
+msgid "Remind me in 7 days"
+msgstr "เตือนฉันอีกใน 7 วัน"
+
+#: includes/class-rk-print-health.php
+msgid "Print these automatically:"
+msgstr "พิมพ์รายการเหล่านี้โดยอัตโนมัติ:"
+
+#: includes/class-rk-print-health.php
+msgid "install Receipt Bridge on the computer next to your printer (about 5 minutes)."
+msgstr "ติดตั้ง Receipt Bridge บนคอมพิวเตอร์ข้างเครื่องพิมพ์ของคุณ (ประมาณ 5 นาที)"
+
+#: includes/class-rk-print-health.php
+msgid "Set it up"
+msgstr "ตั้งค่า"
+
+#: includes/class-rk-print-health.php
+msgid "Don’t show again"
+msgstr "ไม่ต้องแสดงอีก"
