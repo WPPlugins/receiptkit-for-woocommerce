@@ -385,7 +385,7 @@
 			return {
 				cls: 'warn',
 				chip: i18n.templateMissingChip || 'Template unavailable',
-				detail: i18n.templateMissingNote || 'This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe.'
+				detail: i18n.templateMissingNote || 'This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template.'
 			};
 		}
 		var h = deviceHealth( rule );
@@ -854,7 +854,7 @@
 		wrap.appendChild( fieldRow( i18n.template || 'Template', templateSel ) );
 		if ( templateMissing ) {
 			wrap.appendChild( el( 'p', { 'class': 'rkwc-field-note rkwc-field-note--warn',
-				text: i18n.templateMissingNote || 'This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe.' } ) );
+				text: i18n.templateMissingNote || 'This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template.' } ) );
 		}
 
 		/* Drawer + copies */

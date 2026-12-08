@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-12-01 15:28+0000\n"
+"PO-Revision-Date: 2026-12-08 03:13+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Thai\n"
 "Language: th\n"
@@ -1624,8 +1624,8 @@ msgid "Template unavailable"
 msgstr "เทมเพลตใช้ไม่ได้"
 
 #: includes/class-rk-settings.php:281
-msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
-msgstr "เทมเพลตนี้ไม่มีใน ReceiptKit แล้ว (ถูกเก็บถาวรหรือลบ) งานพิมพ์ที่มีอยู่อาจยังใช้ได้ แต่เพื่อความปลอดภัยให้เลือกเทมเพลตที่ใช้อยู่ปัจจุบัน"
+msgid "This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template."
+msgstr "เทมเพลตนี้ไม่มีในบัญชี ReceiptKit ของคุณ (ถูกเก็บถาวร ถูกลบ หรือมาจากบัญชีอื่น เช่น การตั้งค่าที่คัดลอกมาจากเว็บไซต์ทดสอบ) คำสั่งซื้อของกฎนี้อาจไม่ถูกพิมพ์: เลือกเทมเพลตที่ใช้งานอยู่"
 
 #: includes/class-rk-settings.php:282
 msgid "Choose a template and printer"
@@ -2624,6 +2624,14 @@ msgstr "ไม่ได้พิมพ์"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "พิมพ์ใหม่"
+
+#: includes/class-rk-print-health.php:275
+msgid "ReceiptKit: a print rule’s template isn’t in your ReceiptKit account — orders for that rule aren’t printing."
+msgstr "ReceiptKit: เทมเพลตของกฎการพิมพ์ไม่อยู่ในบัญชี ReceiptKit ของคุณ — คำสั่งซื้อของกฎนั้นไม่ถูกพิมพ์"
+
+#: includes/class-rk-print-health.php:276
+msgid "This happens when settings were copied from a site connected to a different account, or the template was deleted. Choose a template for the rule."
+msgstr "เกิดขึ้นเมื่อคัดลอกการตั้งค่ามาจากเว็บไซต์ที่เชื่อมต่อกับบัญชีอื่น หรือเมื่อเทมเพลตถูกลบ เลือกเทมเพลตสำหรับกฎนี้"
 
 #: includes/class-rk-print-health.php
 msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."

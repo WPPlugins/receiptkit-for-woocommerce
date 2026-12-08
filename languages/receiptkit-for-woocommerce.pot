@@ -1622,7 +1622,7 @@ msgid "Template unavailable"
 msgstr ""
 
 #: includes/class-rk-settings.php:281
-msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
+msgid "This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template."
 msgstr ""
 
 #: includes/class-rk-settings.php:282
@@ -2632,6 +2632,14 @@ msgstr ""
 
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
+msgstr ""
+
+#: includes/class-rk-print-health.php:275
+msgid "ReceiptKit: a print rule’s template isn’t in your ReceiptKit account — orders for that rule aren’t printing."
+msgstr ""
+
+#: includes/class-rk-print-health.php:276
+msgid "This happens when settings were copied from a site connected to a different account, or the template was deleted. Choose a template for the rule."
 msgstr ""
 
 #: includes/class-rk-print-health.php

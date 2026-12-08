@@ -55,6 +55,7 @@ class RKWC_Print_Health {
 	const OK         = 'ok';
 	const NO_PRINTER = 'no_printer';
 	const MISSING    = 'missing_printer';
+	const NO_TEMPLATE = 'missing_template';
 	const UNKNOWN    = 'unknown';
 
 	/** @var array Plugin options. */
@@ -112,6 +113,9 @@ class RKWC_Print_Health {
 	 *
 	 * no_printer      an automatic rule is on and the account has no printer at all
 	 * missing_printer a rule points at a printer the account no longer has
+	 * missing_template a rule's template isn't one of the account's templates
+	 *                 (deleted, or from another ReceiptKit account, e.g. settings
+	 *                 copied from a test site): the bridge can't load it
 	 * ok              otherwise (including no enabled rules)
 	 *
 	 * @param array               $rules  Enabled automatic rules.
@@ -141,10 +145,30 @@ class RKWC_Print_Health {
 				$missing++;
 			}
 		}
-		return array(
-			'state' => $missing > 0 ? self::MISSING : self::OK,
-			'rules' => $missing,
-		);
+		if ( $missing > 0 ) {
+			return array( 'state' => self::MISSING, 'rules' => $missing );
+		}
+		// Templates: only when the config lists them (an older or partial
+		// config must never raise a false alarm).
+		if ( isset( $config['templates'] ) && is_array( $config['templates'] ) ) {
+			$template_ids = array();
+			foreach ( $config['templates'] as $t ) {
+				if ( is_array( $t ) && ! empty( $t['id'] ) ) {
+					$template_ids[] = (string) $t['id'];
+				}
+			}
+			$no_template = 0;
+			foreach ( $rules as $rule ) {
+				$tid = isset( $rule['template_id'] ) ? (string) $rule['template_id'] : '';
+				if ( '' !== $tid && ! in_array( $tid, $template_ids, true ) ) {
+					$no_template++;
+				}
+			}
+			if ( $no_template > 0 ) {
+				return array( 'state' => self::NO_TEMPLATE, 'rules' => $no_template );
+			}
+		}
+		return array( 'state' => self::OK, 'rules' => 0 );
 	}
 
 	/**
@@ -234,7 +258,7 @@ class RKWC_Print_Health {
 			return false;
 		}
 		$state = $this->cached_state();
-		return is_array( $state ) && in_array( $state['state'], array( self::NO_PRINTER, self::MISSING ), true );
+		return is_array( $state ) && in_array( $state['state'], array( self::NO_PRINTER, self::MISSING, self::NO_TEMPLATE ), true );
 	}
 
 	/**
@@ -247,7 +271,12 @@ class RKWC_Print_Health {
 		$state  = get_transient( self::TRANSIENT );
 		$snooze = wp_nonce_url( admin_url( 'admin-post.php?action=rkwc_snooze_print_health' ), 'rkwc_snooze_print_health' );
 
-		if ( is_array( $state ) && self::MISSING === $state['state'] ) {
+		if ( is_array( $state ) && self::NO_TEMPLATE === $state['state'] ) {
+			$headline = __( 'ReceiptKit: a print rule’s template isn’t in your ReceiptKit account — orders for that rule aren’t printing.', 'receiptkit-for-woocommerce' );
+			$body     = __( 'This happens when settings were copied from a site connected to a different account, or the template was deleted. Choose a template for the rule.', 'receiptkit-for-woocommerce' );
+			$cta      = __( 'Open print rules', 'receiptkit-for-woocommerce' );
+			$url      = admin_url( 'admin.php?page=' . RKWC_Settings::PAGE_SLUG ) . '#rules';
+		} elseif ( is_array( $state ) && self::MISSING === $state['state'] ) {
 			$headline = __( 'ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing.', 'receiptkit-for-woocommerce' );
 			$body     = __( 'Pick a connected printer for the rule, or check that the Receipt Bridge computer is on and still has the printer.', 'receiptkit-for-woocommerce' );
 			$cta      = __( 'Open print rules', 'receiptkit-for-woocommerce' );

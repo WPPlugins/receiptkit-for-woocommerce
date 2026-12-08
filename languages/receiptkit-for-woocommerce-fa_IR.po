@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-12-01 15:28+0000\n"
+"PO-Revision-Date: 2026-12-08 03:13+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Persian\n"
 "Language: fa_IR\n"
@@ -1624,8 +1624,8 @@ msgid "Template unavailable"
 msgstr "قالب در دسترس نیست"
 
 #: includes/class-rk-settings.php:281
-msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
-msgstr "این قالب دیگر در ReceiptKit در دسترس نیست (بایگانی یا حذف شده است). ممکن است چاپ‌های موجود همچنان کار کنند، اما برای اطمینان یک قالب فعلی انتخاب کنید."
+msgid "This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template."
+msgstr "این قالب در حساب ReceiptKit شما موجود نیست (بایگانی‌شده، حذف‌شده یا از حسابی دیگر، مثلاً تنظیماتی که از یک سایت آزمایشی کپی شده‌اند). ممکن است سفارش‌های این قانون چاپ نشوند: یک قالب فعلی انتخاب کنید."
 
 #: includes/class-rk-settings.php:282
 msgid "Choose a template and printer"
@@ -2635,6 +2635,14 @@ msgstr "چاپ نشد"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "چاپ دوباره"
+
+#: includes/class-rk-print-health.php:275
+msgid "ReceiptKit: a print rule’s template isn’t in your ReceiptKit account — orders for that rule aren’t printing."
+msgstr "ReceiptKit: قالب یکی از قوانین چاپ در حساب ReceiptKit شما نیست — سفارش‌های آن قانون چاپ نمی‌شوند."
+
+#: includes/class-rk-print-health.php:276
+msgid "This happens when settings were copied from a site connected to a different account, or the template was deleted. Choose a template for the rule."
+msgstr "این وقتی پیش می‌آید که تنظیمات از سایتی متصل به حساب دیگری کپی شده باشند یا قالب حذف شده باشد. برای قانون یک قالب انتخاب کنید."
 
 #: includes/class-rk-print-health.php
 msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-12-01 15:28+0000\n"
+"PO-Revision-Date: 2026-12-08 03:13+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Danish\n"
 "Language: da_DK\n"
@@ -1624,8 +1624,8 @@ msgid "Template unavailable"
 msgstr "Skabelon utilgængelig"
 
 #: includes/class-rk-settings.php:281
-msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
-msgstr "Denne skabelon er ikke længere tilgængelig i ReceiptKit (arkiveret eller slettet). Eksisterende udskrifter virker muligvis stadig, men vælg en aktuel skabelon for en sikkerheds skyld."
+msgid "This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template."
+msgstr "Denne skabelon findes ikke på din ReceiptKit-konto (arkiveret, slettet eller fra en anden konto, f.eks. indstillinger kopieret fra et testsite). Ordrer for denne regel bliver muligvis ikke udskrevet: vælg en aktuel skabelon."
 
 #: includes/class-rk-settings.php:282
 msgid "Choose a template and printer"
@@ -2635,6 +2635,14 @@ msgstr "ikke udskrevet"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "Udskriv igen"
+
+#: includes/class-rk-print-health.php:275
+msgid "ReceiptKit: a print rule’s template isn’t in your ReceiptKit account — orders for that rule aren’t printing."
+msgstr "ReceiptKit: en udskriftsregels skabelon findes ikke på din ReceiptKit-konto — ordrer for den regel bliver ikke udskrevet."
+
+#: includes/class-rk-print-health.php:276
+msgid "This happens when settings were copied from a site connected to a different account, or the template was deleted. Choose a template for the rule."
+msgstr "Det sker, når indstillinger er kopieret fra et site, der er forbundet til en anden konto, eller når skabelonen er slettet. Vælg en skabelon til reglen."
 
 #: includes/class-rk-print-health.php
 msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."

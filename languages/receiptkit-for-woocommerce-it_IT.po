@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: ReceiptKit for WooCommerce 1.8.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/receiptkit-for-woocommerce\n"
 "POT-Creation-Date: 2026-10-16T20:15:29+00:00\n"
-"PO-Revision-Date: 2026-12-01 15:28+0000\n"
+"PO-Revision-Date: 2026-12-08 03:13+0000\n"
 "Last-Translator: ReceiptKit <support@receiptkit.io>\n"
 "Language-Team: Italian\n"
 "Language: it_IT\n"
@@ -1624,8 +1624,8 @@ msgid "Template unavailable"
 msgstr "Modello non disponibile"
 
 #: includes/class-rk-settings.php:281
-msgid "This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe."
-msgstr "Questo modello non è più disponibile in ReceiptKit (archiviato o eliminato). Le stampe esistenti potrebbero funzionare ancora, ma per sicurezza scegli un modello attuale."
+msgid "This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template."
+msgstr "Questo modello non è disponibile nel tuo account ReceiptKit (archiviato, eliminato o di un altro account, ad es. impostazioni copiate da un sito di prova). Gli ordini di questa regola potrebbero non essere stampati: scegli un modello attuale."
 
 #: includes/class-rk-settings.php:282
 msgid "Choose a template and printer"
@@ -2635,6 +2635,14 @@ msgstr "non stampato"
 #: includes/class-rk-order-ui.php
 msgid "Reprint"
 msgstr "Ristampa"
+
+#: includes/class-rk-print-health.php:275
+msgid "ReceiptKit: a print rule’s template isn’t in your ReceiptKit account — orders for that rule aren’t printing."
+msgstr "ReceiptKit: il modello di una regola di stampa non è nel tuo account ReceiptKit — gli ordini di quella regola non vengono stampati."
+
+#: includes/class-rk-print-health.php:276
+msgid "This happens when settings were copied from a site connected to a different account, or the template was deleted. Choose a template for the rule."
+msgstr "Succede quando le impostazioni sono state copiate da un sito collegato a un altro account o quando il modello è stato eliminato. Scegli un modello per la regola."
 
 #: includes/class-rk-print-health.php
 msgid "ReceiptKit: a print rule’s printer is no longer connected — orders for that rule aren’t printing."

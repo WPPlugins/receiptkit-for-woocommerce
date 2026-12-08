@@ -278,7 +278,7 @@ class RKWC_Settings {
 			'nTemplate'       => __( 'template', 'receiptkit-for-woocommerce' ),
 				'templateMissingOption' => __( '⚠ Unavailable template', 'receiptkit-for-woocommerce' ),
 				'templateMissingChip'   => __( 'Template unavailable', 'receiptkit-for-woocommerce' ),
-				'templateMissingNote'   => __( 'This template is no longer available in ReceiptKit (archived or deleted). Existing prints may still work, but choose a current template to be safe.', 'receiptkit-for-woocommerce' ),
+				'templateMissingNote'   => __( 'This template isn’t available in your ReceiptKit account (archived, deleted, or from another account, e.g. settings copied from a test site). Orders for this rule may not print: choose a current template.', 'receiptkit-for-woocommerce' ),
 			'noPrinterYet'    => __( 'Choose a template and printer', 'receiptkit-for-woocommerce' ),
 			'destOnline'      => __( 'Bridge online', 'receiptkit-for-woocommerce' ),
 			'destOffline'     => __( 'Bridge offline — start the Receipt Bridge app', 'receiptkit-for-woocommerce' ),

@@ -4,7 +4,7 @@ Tags: thermal printer, receipt printer, order printing, pos, kitchen printer
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.11.0
+Stable tag: 1.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,10 @@ ReceiptKit: [terms of service](https://www.receiptkit.io/terms), [privacy policy
 5. The Printers & bridges tab — the browser print dialog, plus your Receipt Bridges and their printers with live status.
 
 == Changelog ==
+
+= 1.11.1 =
+* New: a warning across wp-admin when an automatic print rule uses a template that isn't in your ReceiptKit account (for example, settings copied from a test site connected to a different account). Orders for that rule couldn't print; the warning links straight to the print rules.
+* The "template unavailable" note on a print rule now explains the copied-settings case.
 
 = 1.11.0 =
 * New: when an automatic print rule is on but no printer is connected to your ReceiptKit account, a warning appears across wp-admin so orders don't go unprinted without anyone noticing. It links to Printers & bridges and has "Remind me in 7 days". It also warns when a rule's printer is no longer on your account.
